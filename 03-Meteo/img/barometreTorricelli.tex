@@ -35,9 +35,13 @@
   \def\H{1.0}
   \def\th{3.2*\H}   % tube height
   \def\ty{\mmHg/1000*\th} % tube level
-  \def\h{0.72*\H}   % water level height
-  \def\td{0.6*\h}   % tube depth
+  \def\hreference{0.72*\H}
+  \def\facteurMontee{3.3} % augmenter pour accentuer la montée dans le bocal
+  \pgfmathsetmacro{\h}{\hreference+\facteurMontee*(\rx/\Rx)^2*(760/1000*\th-\ty)}
+  \def\td{0.6*\hreference}   % tube depth at 760 mmHg
   \def\N{10}
+  
+    \draw[<->] (0.8*\Rx,\h) --++ (0,\ty) node[midway,fill=white,inner sep=1] {$h =\pgfmathparse{\mmHg}\pgfmathprintnumber{\pgfmathresult}~mm$};
   
   % WATER + CONTAINER
   \draw[vertical water] %rounded corners=2
@@ -52,7 +56,7 @@
   \draw[water]
     (0,\h+\ty) ellipse ({\rx} and {\ry});
   \draw[thick,line cap=round]
-    (-\rx,\h) --++ (0,\th) coordinate (T) arc(180:0:\rx) --++ (0,-\th);
+    (-\rx,\h) -- (-\rx,\hreference+\th) coordinate (T) arc(180:0:\rx) -- (\rx,\h);
   \draw[mydarkblue,line cap=round]
     (-1.09*\rx,\h-0.005) arc(180:360:{1.09*\rx} and 1.12*\ry);
   \foreach \i [evaluate={\y=1.12*\H+0.84*\th*\i/\N}] in {0,...,\N}{
@@ -61,14 +65,14 @@
   \begin{scope}
     \clip (-\Rx,\h) |-++ (2*\Rx,-\h) --++ (0,\h) arc(360:180:{\Rx} and {\Ry}) -- cycle;
     \draw[thick,line cap=round]
-      (-\rx,\h) --++ (0,-\td) (\rx,\h) --++ (0,-\td);
+      (-\rx,\h) -- (-\rx,\hreference-\td) (\rx,\h) -- (\rx,\hreference-\td);
       %(-\rx,\h) --++ (0,-\td) arc(180:360:{\rx} and {\ry}) --++ (0,\td);
     \draw[vertical water,opacity=0.5]
       (-\Rx,\h) --++ (0,-\h) arc(180:360:{\Rx} and {\Ry}) --++ (0,\h);
   \end{scope}
   \draw[mydarkblue]
     (-\Rx,\h) arc(180:360:{\Rx} and {\Ry});
-  \draw[<->] (0.8*\Rx,\h) --++ (0,\ty) node[midway,fill=white,inner sep=1] {$h =\pgfmathparse{\mmHg}\pgfmathprintnumber{\pgfmathresult}~mm$};
+
   \draw[very thin,line cap=round]
     (T)++(130:\rx) node[anchor=-19,inner sep=1] {$Vide$} to[out=-50,in=170]++ (-30:1.5*\rx);
   \node[above] at (-0.6*\Rx,\H) {$P_\mathrm{atm}$};
