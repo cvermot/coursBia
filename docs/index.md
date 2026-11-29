@@ -44,7 +44,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 [Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance04_BaseAerodynamique_handout.pdf
 )
 
-[Cours BIA](https://github.com/cvermot/coursBia/releases/latest/download/CoursBIA_complet.pdf) chapitre 3.1.1 à 3.1.8 <small class="maj-cours"></small>
+[Cours BIA](https://github.com/cvermot/coursBia/releases/latest/download/CoursBIA_complet.pdf) chapitre 4.1.1 à 4.1.8 <small class="maj-cours"></small>
 
 - [Simulation : la polaire](./polaireAile.html) ([Source](https://pedagogie.ac-montpellier.fr/activite-geogebra-comprendre-la-polaire-dun-avion))
 - [Simulation : construction de la polaire à partir du Cx et du Cz](./polaireCxCz.html) ([Source](https://pedagogie.ac-montpellier.fr/activite-geogebra-comprendre-la-construction-de-la-polaire))
