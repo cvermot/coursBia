@@ -110,6 +110,7 @@
 	\multiframe{\nbFramesAnime}{i=0+1}{%
 	\begin{tikzpicture}
 		\alti{(\altiDebut+(\pasPression*\i*\piedsParUniteDePression))}{(\pressionDebut+\pasPression*\i)};
+		\ifdefined\biaSVGextract\pgfresetboundingbox\path[use as bounding box] (-5,-5) rectangle (5,5);\fi
 	\end{tikzpicture}
 	}
 	\end{animateinline}
@@ -136,6 +137,7 @@
 	\multiframe{\nbFramesAnime}{i=0+1}{%
 	\begin{tikzpicture}
 		\altiHpa{(\altiDebut+(\pasPression*\i*\piedsParUniteDePression))}{(\pressionDebut+\pasPression*\i)};
+		\ifdefined\biaSVGextract\pgfresetboundingbox\path[use as bounding box] (-5,-5) rectangle (5,5);\fi
 			%\node[rotate={-5.5*\i}] at \boutonAltimetre {\pgfbox[center,center]{\pgfuseimage{altButton}}};
 	\end{tikzpicture}
 	}
@@ -162,6 +164,7 @@
 	\multiframe{\nbFramesAnime}{i=0+1}{%
 	\begin{tikzpicture}
 		\altiHpa{(\altiDebut+(\pasAlti*\i))}{#4};
+		\ifdefined\biaSVGextract\pgfresetboundingbox\path[use as bounding box] (-5,-5) rectangle (5,5);\fi
 	\end{tikzpicture}
 	}
 	\end{animateinline}

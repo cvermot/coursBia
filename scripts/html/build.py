@@ -56,6 +56,11 @@ def make_html(work, env):
     errors = re.findall(r"^.*(?:PostScript error|Segmentation fault|(?:pdf2svg|dvisvgm): not found).*$", output, re.MULTILINE)
     if errors:
         raise RuntimeError("La conversion HTML signale une erreur graphique :\n" + "\n".join(errors[:20]))
+    run(["lualatex", "-jobname=comparaison-html", "-interaction=nonstopmode", "-halt-on-error",
+         str(HTML_DIR / "comparaison.tex")], work, env, "comparaison-build.log")
+    run(["mutool", "draw", "-q", "-F", "png", "-r", "180", "-c", "rgba",
+         "-o", "comparaison-html.png", "comparaison-html.pdf", "1"],
+        work, env, "comparaison-png.log")
 
 
 def make_animations(work, env):
@@ -126,6 +131,9 @@ class PageParser(HTMLParser):
         self.chapter_href = None
         self.chapter_text = []
         self.chapters = []
+        self.toc = []
+        self.toc_level = None
+        self.toc_prefix = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -136,8 +144,14 @@ class PageParser(HTMLParser):
         if tag == "span":
             if self.chapter_depth:
                 self.chapter_depth += 1
-            elif set(attrs.get("class", "").split()) & {"chapterToc", "likechapterToc"}:
-                self.chapter_depth = 1
+            else:
+                levels = {"chapterToc": 1, "likechapterToc": 1, "appendixToc": 1,
+                          "sectionToc": 2, "likesectionToc": 2, "subsectionToc": 3}
+                self.toc_level = next((levels[name] for name in attrs.get("class", "").split()
+                                       if name in levels), None)
+                if self.toc_level is not None:
+                    self.chapter_depth = 1
+                    self.toc_prefix = []
         if tag == "a" and attrs.get("href"):
             self.links.append(attrs["href"])
             if self.chapter_depth:
@@ -153,11 +167,16 @@ class PageParser(HTMLParser):
     def handle_data(self, data):
         if self.chapter_href is not None:
             self.chapter_text.append(data)
+        elif self.chapter_depth:
+            self.toc_prefix.append(data)
 
     def handle_endtag(self, tag):
         if tag == "a" and self.chapter_href is not None:
             title = " ".join("".join(self.chapter_text).split())
-            self.chapters.append((self.chapter_href, title))
+            label = " ".join(("".join(self.toc_prefix) + " " + title).split())
+            self.toc.append((self.chapter_href, label, self.toc_level))
+            if self.toc_level == 1:
+                self.chapters.append((self.chapter_href, title))
             self.chapter_href = None
         if tag == "span" and self.chapter_depth:
             self.chapter_depth -= 1
@@ -216,15 +235,17 @@ def copy_svg_dependencies(source, target, work, output, seen):
                 copy_svg_dependencies(dependency, destination, work, output, seen)
 
 
-def navigation(chapters, current):
+def navigation(entries, current):
     items = []
+    chapters = [(url, title) for url, title, level in entries if level == 1]
     current_index = None
-    for index, (url, title) in enumerate(chapters):
-        active = unquote(urlsplit(url).path) == current
-        if active and current_index is None:
+    for index, (url, _) in enumerate(chapters):
+        if unquote(urlsplit(url).path) == current and current_index is None:
             current_index = index
+    for url, title, level in entries:
+        active = level == 1 and unquote(urlsplit(url).path) == current
         state = ' aria-current="page"' if active else ""
-        items.append(f'<li><a href="{html.escape(url, quote=True)}"{state}>{html.escape(title)}</a></li>')
+        items.append(f'<li class="niveau-{level}"><a href="{html.escape(url, quote=True)}"{state}>{html.escape(title)}</a></li>')
     menu = "".join(items)
     header = (
         '<a class="saut-contenu" href="#contenu">Aller au contenu</a>'
@@ -244,6 +265,63 @@ def navigation(chapters, current):
             next_link = f'<a href="{html.escape(url, quote=True)}">{html.escape(title)} →</a>'
     footer = f'<nav class="navigation-pages" aria-label="Pages du cours">{previous}{next_link}</nav>'
     return header, footer
+
+
+TOC_ENTRY = re.compile(
+    r"<span class=['\"](?:likechapter|chapter|appendix|section|likesection|subsection|likesubsection)Toc['\"]>"
+    r".*?</span>", re.DOTALL
+)
+
+
+def deduplicate_toc(text):
+    def clean_block(block):
+        previous = None
+        removals = []
+        matches = list(TOC_ENTRY.finditer(block))
+        for match in matches:
+            parser = parse_page(match.group())
+            if not parser.toc:
+                previous = None
+                continue
+            entry = parser.toc[0]
+            if previous and entry[1] == previous[1][1] and re.fullmatch(
+                    r"\s*(?:<br\s*/?>)?\s*", block[previous[0].end():match.start()]):
+                ids = re.findall(r"\bid=['\"]([^'\"]+)['\"]", previous[0].group())
+                removals.append((previous[0].start(), match.start(),
+                                 "".join(f'<a id="{html.escape(anchor, quote=True)}"></a>' for anchor in ids)))
+            previous = (match, entry)
+        for start, end, replacement in reversed(removals):
+            block = block[:start] + replacement + block[end:]
+        return block
+    return re.sub(r"<div class=['\"]tableofcontents['\"]>.*?</div>", lambda m: clean_block(m.group()),
+                  text, flags=re.DOTALL)
+
+
+def repair_glossary_toc(text, destination):
+    def replace(match):
+        entry = match.group()
+        parsed = parse_page(entry).toc
+        if len(parsed) == 1 and parsed[0][1] == "Glossaire":
+            return re.sub(r"href=(['\"])[^'\"]+\1",
+                          lambda m: f"href={m.group(1)}{html.escape(destination, quote=True)}{m.group(1)}",
+                          entry, count=1)
+        return entry
+    return TOC_ENTRY.sub(replace, text)
+
+
+def rewrite_static_images(text, work):
+    def image(match):
+        quote, url = match.group(1), match.group(2)
+        if url.endswith("-.svg") and (work / (url[:-4] + ".png")).is_file():
+            return f"src={quote}{url[:-4]}.png{quote}"
+        return match.group()
+    text = re.sub(r"src=(['\"])([^'\"]+)\1", image, text)
+    pattern = (r"(<p\b[^>]*id=['\"]comparaison-simplifiee-des-chaines-de-propulsion-thermique-et-electrique"
+               r"[^'\"]*['\"][^>]*>.*?<img\b[^>]*\bsrc=['\"])[^'\"]+")
+    text, count = re.subn(pattern, r"\1comparaison-html.png", text, flags=re.DOTALL)
+    if re.search(r"\bid=['\"]comparaison-simplifiee-des-chaines-de-propulsion-thermique-et-electrique", text) and count != 1:
+        raise RuntimeError("Schéma des motorisations introuvable dans le HTML.")
+    return text
 
 
 def repair_links(pages):
@@ -298,8 +376,22 @@ def assemble(work, output, animations):
         raise RuntimeError("La page d'accueil HTML n'a pas été générée.")
     pages = {name: (work / name).read_text(encoding="utf-8") for name in names}
     repair_links(pages)
-    chapters = list(dict.fromkeys(parse_page(pages["index.html"]).chapters))
-    if not chapters:
+    pages = {name: rewrite_static_images(deduplicate_toc(text), work) for name, text in pages.items()}
+    glossary = [url for url, title, level in parse_page(pages["index.html"]).toc
+                if title == "Glossaire" and level == 1]
+    if len(glossary) != 1:
+        raise RuntimeError("Entrée de glossaire absente ou ambiguë dans le sommaire.")
+    pages = {name: repair_glossary_toc(text, glossary[0]) for name, text in pages.items()}
+    entries = []
+    seen = set()
+    for url, title, level in parse_page(pages["index.html"]).toc:
+        if level > 2:
+            continue
+        key = (title, level)
+        if key not in seen:
+            seen.add(key)
+            entries.append((url, title, level))
+    if not entries:
         raise RuntimeError("La table des matières ne contient aucun chapitre.")
 
     referenced_animations = set()
@@ -336,7 +428,7 @@ def assemble(work, output, animations):
         animation_bounds[number] = animation_style(bounds)
 
     for name, text in pages.items():
-        header, footer = navigation(chapters, name)
+        header, footer = navigation(entries, name)
         text = text.replace("</head>", '<link rel="stylesheet" href="cours.css">'
                             '<script defer src="cours.js"></script></head>', 1)
         text = re.sub(r"<body(?:\s[^>]*)?>", lambda m: m.group(0) + header + '<main id="contenu">', text, count=1)

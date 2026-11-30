@@ -232,6 +232,7 @@
 		\noindent Les sources et licences détaillées figurent dans la bibliographie.
 	\end{titlepage}
 
+	\ifdefined\HCode\setcounter{tocdepth}{2}\fi
 	\tableofcontents
 	\newpage	
 	
@@ -404,7 +405,7 @@
 
 	
 %\chapter{Table des matières}
-	\setcounter{tocdepth}{7}
+	\ifdefined\HCode\setcounter{tocdepth}{2}\else\setcounter{tocdepth}{7}\fi
 	\tableofcontents
 	
 	\listoffigures

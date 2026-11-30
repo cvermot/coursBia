@@ -9,6 +9,52 @@ import build
 
 
 class HtmlBuildTests(unittest.TestCase):
+    def test_toc_deduplication_preserves_anchors_and_navigation_levels(self):
+        source = (
+            '<div class="tableofcontents">'
+            '<span class="likechapterToc"><a href="intro.html#a" id="keep">Table</a></span>'
+            '<br /><span class="chapterToc"><a href="intro.html#b">Table</a></span>'
+            '<br /><span class="appendixToc">A <a href="annexe.html#a">Annexe</a></span>'
+            '<br /><span class="sectionToc">A.1 <a href="annexe.html#s">Section</a></span>'
+            '<br /><span class="subsectionToc">A.1.1 <a href="annexe.html#sub">Détail</a></span>'
+            '</div>'
+        )
+        result = build.deduplicate_toc(source)
+        page = build.parse_page(result)
+        self.assertIn("keep", page.ids)
+        self.assertEqual(page.toc, [
+            ("intro.html#b", "Table", 1),
+            ("annexe.html#a", "A Annexe", 1),
+            ("annexe.html#s", "A.1 Section", 2),
+            ("annexe.html#sub", "A.1.1 Détail", 3),
+        ])
+        header, _ = build.navigation(page.toc[:3], "annexe.html")
+        self.assertIn('href="annexe.html#s"', header)
+        self.assertNotIn("#sub", header)
+
+    def test_glossary_entries_use_the_correct_page(self):
+        text = '<span class="chapterToc"><a href="figures.html#glossaire">Glossaire</a></span>'
+        fixed = build.repair_glossary_toc(text, "glossaire.html#glossaire1")
+        self.assertIn('href="glossaire.html#glossaire1"', fixed)
+
+    def test_rewrites_only_converted_static_images(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "figure-.png").write_bytes(b"png")
+            text = '<img src="figure-.svg"><img src="other.svg">'
+            self.assertEqual(build.rewrite_static_images(text, root),
+                             '<img src="figure-.png"><img src="other.svg">')
+
+    def test_replaces_motorisation_diagram_without_changing_other_images(self):
+        with tempfile.TemporaryDirectory() as temp:
+            text = ('<p><img src="before.svg"></p>'
+                    '<p id="comparaison-simplifiee-des-chaines-de-propulsion-thermique-et-electrique-source">'
+                    '<img src="index7x.svg"></p><p><img src="after.svg"></p>')
+            result = build.rewrite_static_images(text, Path(temp))
+            self.assertIn('src="comparaison-html.png"', result)
+            self.assertIn('src="before.svg"', result)
+            self.assertIn('src="after.svg"', result)
+
     def test_restores_shared_svg_controls_and_rejects_missing_definitions(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

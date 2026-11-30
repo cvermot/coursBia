@@ -1,3 +1,7 @@
 #!/bin/sh
 set -eu
-exec dvisvgm --pdf --no-fonts --exact "$1" --output="$2"
+case "$2" in
+  *.svg) output="${2%.svg}.png" ;;
+  *) echo "Extension SVG attendue : $2" >&2; exit 1 ;;
+esac
+exec mutool draw -q -F png -r 180 -c rgba -o "$output" "$1" 1

@@ -44,8 +44,9 @@ docker run --rm -v "$PWD:/repo" -w /repo --entrypoint sh \
 Le répertoire de sortie ne doit pas déjà exister. La génération utilise TeX4ht,
 Biber, LuaLaTeX, dvisvgm, extractbb et MuPDF ; elle est longue et demande
 plusieurs gigaoctets d'espace temporaire. Les animations sont conservées sous
-forme de SVG interactifs, et les illustrations PDF sont converties en SVG
-pour préserver leur caractère vectoriel. Certaines animations contiennent
+forme de SVG interactifs. Les illustrations PDF fixes sont converties en PNG
+transparent à 180 dpi pour mieux préserver leurs dégradés et leurs détails.
+Certaines animations contiennent
 beaucoup d'images : l'archive et son chargement peuvent donc être volumineux.
 
 Le contenu extrait peut ensuite être hébergé tel quel sur un site statique,

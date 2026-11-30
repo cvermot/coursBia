@@ -81,6 +81,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   box-shadow: 0 .4rem 1rem #0005;
 }
 .navigation-cours li { margin: .45rem 0; }
+.navigation-cours li.niveau-2 { margin-left: 1.25rem; }
 .navigation-cours a[aria-current="page"] { font-weight: bold; }
 .navigation-cours .police { margin-left: auto; }
 .saut-contenu {
