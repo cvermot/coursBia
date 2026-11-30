@@ -1,0 +1,33 @@
+name: Génération HTML - Cours complet
+
+on:
+  schedule:
+    - cron: "47 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  html:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v6
+
+      - name: Générer et vérifier le cours HTML
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/repo" \
+            --workdir /repo \
+            --entrypoint sh \
+            ghcr.io/xu-cheng/texlive-full@sha256:c06416ebbc69c8e90e07d1f1a6f7a3f9b334e773daa3543ce879ea533317c3a7 \
+            -c 'apk add --no-cache mupdf-tools && python3 scripts/html/build.py --output /repo/html-output'
+
+      - name: Publier l'archive HTML
+        uses: actions/upload-artifact@v7
+        with:
+          name: CoursBIA-HTML
+          path: html-output/
+          if-no-files-found: error

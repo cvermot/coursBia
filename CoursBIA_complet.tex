@@ -136,9 +136,25 @@
 %\newcommand{\activeranimations}{}
 %%%%%%%%%%%%%%%%%%%%Fin paramétrage
 \input{fonts/fonts.tex}
+\ifdefined\HCode
+\renewcommand{\contour}[2]{#2}
+\renewcommand{\createbox}[3]{\HCode{<aside class="encadre #2">}#1\HCode{</aside>}}
+\newcounter{animationhtml}
+\RenewDocumentEnvironment{animateinline}{O{} m +b}{%
+	\stepcounter{animationhtml}%
+	\HCode{<object type="image/svg+xml" data="animations/animation-\arabic{animationhtml}.svg">Animation indisponible</object>}%
+}{}
+\fi
 	
 	\begin{document}
-	
+
+	\ifdefined\HCode
+	\begin{center}
+		{\Huge Cours BIA}\par
+		Brevet d'initiation aéronautique\par
+		Clément Vermot-Desroches
+	\end{center}
+	\else
 	\begin{titlepage}
 		\definecolor{couvertureMarine}{HTML}{12304A}
 		\definecolor{couvertureBleu}{HTML}{267C9D}
@@ -199,6 +215,7 @@
 		\end{tikzpicture}
 		\null
 	\end{titlepage}
+	\fi
 
 	\begin{titlepage}
 		\null\vfill
@@ -289,7 +306,11 @@
 	\end{animateinline}
 	\end{figure}
 	
+	\ifdefined\HCode
+	Utilisez les commandes sous chaque illustration pour piloter l'animation.
+	\else
 	Ces animations ne sont pas supportées par tous les lecteurs PDF. En particulier, les lecteurs intégrés aux navigateurs (Chrome, Firefox, Edge...) ne prennent généralement pas en charge les animations. Le fonctionnement de celles-ci a été vérifié sur Adobe Acrobat Reader et Foxit Reader.
+	\fi
 	
 	\ifdefined\opendys 
 	\section{Notes concernant la version avec police OpenDyslexic}
@@ -411,6 +432,7 @@
 	\printbibliography[heading=subbibintoc,title={Polices},keyword=police]
 	\printbibliography[heading=subbibintoc,title={Logiciels},type=proceedings]
 
+	\ifdefined\HCode\else
 	\definecolor{couvertureMarine}{HTML}{12304A}
 	\definecolor{couvertureBleu}{HTML}{267C9D}
 	\definecolor{couvertureOr}{HTML}{E8A94A}
@@ -467,5 +489,6 @@
 		\end{tikzpicture}
 		\null
 	\end{titlepage}
+	\fi
 
 \end{document}

@@ -24,6 +24,33 @@ A noter : dans certaines configurations, la compilation peut entrainer le dépas
 
 Avec LuaLaTeX, les icônes des encadrés utilisent la police Font Awesome 7 fournie dans `fonts/`. Avec pdfLaTeX, elles utilisent les icônes Font Awesome 5 du package pour préserver la compatibilité.
 
+### Version HTML autonome
+
+L'action « Génération HTML - Cours complet » s'exécute chaque nuit et peut aussi
+être lancée manuellement depuis l'onglet Actions. Son artefact `CoursBIA-HTML`
+contient toutes les ressources nécessaires : extraire l'archive puis ouvrir
+`index.html` dans un navigateur récent, même sans connexion. Le menu permet de
+changer de chapitre et le bouton « Police OpenDyslexic » active la police locale.
+JavaScript doit être activé pour ce réglage et pour les animations interactives.
+
+Pour générer cette version localement avec Docker, à la racine du dépôt :
+
+```sh
+docker run --rm -v "$PWD:/repo" -w /repo --entrypoint sh \
+  ghcr.io/xu-cheng/texlive-full@sha256:c06416ebbc69c8e90e07d1f1a6f7a3f9b334e773daa3543ce879ea533317c3a7 \
+  -c 'apk add --no-cache mupdf-tools && python3 scripts/html/build.py --output /repo/html-output'
+```
+
+Le répertoire de sortie ne doit pas déjà exister. La génération utilise TeX4ht,
+Biber, LuaLaTeX, dvisvgm, extractbb et MuPDF ; elle est longue et demande
+plusieurs gigaoctets d'espace temporaire. Les animations sont conservées sous
+forme de SVG interactifs, et les illustrations PDF sont converties en SVG
+pour préserver leur caractère vectoriel. Certaines animations contiennent
+beaucoup d'images : l'archive et son chargement peuvent donc être volumineux.
+
+Le contenu extrait peut ensuite être hébergé tel quel sur un site statique,
+notamment GitHub Pages ; aucun déploiement n'est actuellement configuré.
+
 ### Images extraites d'un livre
 
 Pour une image issue d'un chapitre, utiliser une entrée `@misc` de sous-type `imageextrait`, reliée par `crossref` à une entrée `@inbook`, elle-même reliée au livre. Le chapitre sert uniquement à partager les données de source : `options = {dataonly=true}` évite son affichage et sa numérotation comme notice distincte, y compris avec `\nocite{*}`. Pour une image provenant d'un document sans chapitre (par exemple un numéro de magazine), l'image peut référencer directement l'entrée `@book` avec `crossref` et `userb` réglés sur la clé du livre ; le titre du chapitre est alors omis.

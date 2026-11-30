@@ -1,0 +1,143 @@
+@font-face {
+  font-family: OpenDyslexic;
+  src: url("fonts/OpenDyslexic-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: OpenDyslexic;
+  src: url("fonts/OpenDyslexic-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: OpenDyslexic;
+  src: url("fonts/OpenDyslexic-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: OpenDyslexic;
+  src: url("fonts/OpenDyslexic-Bold-Italic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+}
+
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  line-height: 1.65;
+  color: #172f42;
+  background: #f1f6f7;
+}
+html.opendys, html.opendys body, html.opendys main * {
+  font-family: OpenDyslexic, sans-serif !important;
+}
+body {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+a { color: #075c7d; }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 3px solid #e8a94a;
+  outline-offset: 3px;
+}
+.navigation-cours {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  padding: .8rem 1rem;
+  background: #12304a;
+  color: white;
+  border-bottom: 4px solid #e8a94a;
+}
+.navigation-cours a { color: white; }
+.navigation-cours button, .navigation-cours summary {
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #b8d4de;
+  border-radius: .3rem;
+  padding: .35rem .7rem;
+  font: inherit;
+}
+.navigation-cours details { position: relative; }
+.navigation-cours details ul {
+  position: absolute;
+  z-index: 11;
+  top: 100%;
+  left: 0;
+  width: min(30rem, 85vw);
+  max-height: 70vh;
+  overflow: auto;
+  margin: .25rem 0 0;
+  padding: .6rem 1.5rem;
+  background: #12304a;
+  box-shadow: 0 .4rem 1rem #0005;
+}
+.navigation-cours li { margin: .45rem 0; }
+.navigation-cours a[aria-current="page"] { font-weight: bold; }
+.navigation-cours .police { margin-left: auto; }
+.saut-contenu {
+  position: absolute;
+  left: -10000px;
+}
+.saut-contenu:focus {
+  left: 1rem;
+  top: .5rem;
+  z-index: 20;
+  padding: .5rem;
+  background: white;
+}
+main {
+  margin-top: 1.25rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: white;
+  border-radius: .4rem;
+  box-shadow: 0 .15rem 1rem #12304a14;
+}
+main h1, main h2, main h3, main h4 { color: #12304a; line-height: 1.3; }
+main img, main object, main svg { max-width: 100%; }
+main img { height: auto; }
+main object[type="image/svg+xml"] {
+  display: block;
+  width: min(100%, 42rem);
+  height: auto;
+  margin: 1rem auto;
+}
+main table { display: block; max-width: 100%; overflow-x: auto; }
+main .encadre {
+  margin: 1.2rem 0;
+  padding: 1rem 1.2rem;
+  border-left: .35rem solid #267c9d;
+  background: #edf6f8;
+}
+main .encadre::before { display: block; font-weight: bold; }
+main .encadre.blue::before { content: "Question"; }
+main .encadre.red { border-color: #b52e31; background: #fff3f3; }
+main .encadre.red::before { content: "Attention"; }
+main .encadre.darkspringgreen::before { content: "Information"; }
+main .encadre.black::before { content: "Histoire"; }
+main .encadre.violet::before { content: "Astuce"; }
+main .encadre.orange::before { content: "Exemple"; }
+main .encadre.magenta::before { content: "Définition"; }
+.crosslinks { display: none; }
+.navigation-pages {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #cbdde3;
+}
+@media (max-width: 40rem) {
+  body { padding: 0 0 2rem; }
+  .navigation-cours { position: static; }
+  .navigation-cours .police { margin-left: 0; }
+  main { margin: .5rem; }
+}
