@@ -31,7 +31,8 @@ L'action « Génération HTML - Cours complet » s'exécute chaque nuit et peut 
 contient toutes les ressources nécessaires : extraire l'archive puis ouvrir
 `index.html` dans un navigateur récent, même sans connexion. Le menu permet de
 changer de chapitre et le bouton « Police OpenDyslexic » active la police locale.
-JavaScript doit être activé pour ce réglage et pour les animations interactives.
+Cliquer sur une image permet de l'agrandir, puis de la refermer.
+JavaScript doit être activé pour ces fonctions et pour les animations interactives.
 
 Pour générer cette version localement avec Docker, à la racine du dépôt :
 
@@ -44,9 +45,9 @@ docker run --rm -v "$PWD:/repo" -w /repo --entrypoint sh \
 Le répertoire de sortie ne doit pas déjà exister. La génération utilise TeX4ht,
 Biber, LuaLaTeX, dvisvgm, extractbb et MuPDF ; elle est longue et demande
 plusieurs gigaoctets d'espace temporaire. Les animations sont conservées sous
-forme de SVG interactifs. Les illustrations PDF fixes sont converties en PNG
-transparent à 180 dpi pour mieux préserver leurs dégradés et leurs détails.
-Certaines animations contiennent
+forme de SVG interactifs. Les illustrations PDF fixes et les instruments TikZ
+composites sont convertis en PNG transparents haute définition pour mieux
+préserver leurs dégradés et leurs détails. Certaines animations contiennent
 beaucoup d'images : l'archive et son chargement peuvent donc être volumineux.
 
 Le contenu extrait peut ensuite être hébergé tel quel sur un site statique,

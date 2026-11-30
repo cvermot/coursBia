@@ -1,14 +1,33 @@
 import os
 import shutil
+import struct
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import build
 
 
 class HtmlBuildTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("mutool"), "MuPDF est nécessaire")
+    def test_pdf_conversion_preserves_detail_for_small_and_large_pages(self):
+        converter = build.ROOT / "scripts/html/pdf2svg"
+        sources = [
+            ("01-EtudeAeronefs/img/instruments/compteTour.pdf", 1200),
+            ("02-Navigation/img/altimetrieQnh1000hPaAvecStd.pdf", 2000),
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            for number, (source, minimum) in enumerate(sources):
+                requested = Path(temp) / f"figure-{number}.svg"
+                subprocess.run([str(converter), str(build.ROOT / source), str(requested)],
+                               check=True, capture_output=True)
+                with requested.with_suffix(".png").open("rb") as image:
+                    header = image.read(24)
+                self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertGreaterEqual(max(struct.unpack(">II", header[16:24])), minimum)
+
     def test_toc_deduplication_preserves_anchors_and_navigation_levels(self):
         source = (
             '<div class="tableofcontents">'
@@ -54,6 +73,27 @@ class HtmlBuildTests(unittest.TestCase):
             self.assertIn('src="comparaison-html.png"', result)
             self.assertIn('src="before.svg"', result)
             self.assertIn('src="after.svg"', result)
+
+    def test_replaces_composite_instruments_and_rejects_mismatched_counts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "index3x.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="70pt"/>', encoding="utf-8")
+            page = (
+                '<p id="un-badin-source-tikzinstrumentsbase"><img src="index1x.svg"></p>'
+                '<p><img src="index2x.svg"></p><table><tr><td><img src="index3x.svg"></td></tr></table>'
+                '<p id="un-ils-source-tikzinstrumentsbase"><img src="index4x.svg"></p>'
+                '<p id="disposition-typique-dune-planche-de-bord-source"><img src="index5x.svg"></p>'
+                '<p><img src="other.svg"></p>'
+            )
+            with patch.object(build, "instrument_pictures", return_value=(["p"] * 4, "dashboard")):
+                result = build.rewrite_instruments(page, root)
+                self.assertIn('style="width:70pt" src="instruments-html/instrument-3.png"', result)
+                self.assertIn('src="instruments-html/instrument-5.png"', result)
+                self.assertIn('src="other.svg"', result)
+            with patch.object(build, "instrument_pictures", return_value=(["p"], "dashboard")):
+                with self.assertRaisesRegex(RuntimeError, "images HTML"):
+                    build.rewrite_instruments(page, root)
 
     def test_restores_shared_svg_controls_and_rejects_missing_definitions(self):
         with tempfile.TemporaryDirectory() as temp:

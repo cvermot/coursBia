@@ -63,6 +63,37 @@ def make_html(work, env):
         work, env, "comparaison-png.log")
 
 
+def instrument_pictures(work):
+    source = (work / "01-EtudeAeronefs/05-Instrumentation.tex").read_text(encoding="utf-8")
+    source = re.sub(r"(?m)^\s*%.*$", "", source)
+    pattern = r"\\begin\{tikzpicture\}(?:\[[^\]]*\])?.*?\\end\{tikzpicture\}"
+    names = r"\\(?:horizon|indicateurVirage|conservateurCap|ils|badin|vario|altiHpaLow|altiHpa|alti)\{"
+    pictures = [match.group() for match in re.finditer(pattern, source, re.DOTALL)
+                if re.search(names, match.group())]
+    dashboard = re.search(r"\\dessinerTdB\{[^{}]*\}", source, re.DOTALL)
+    if not pictures or not dashboard:
+        raise RuntimeError("Figures des instruments introuvables dans les sources.")
+    pictures = [re.sub(r"\\begin\{tikzpicture\}\[[^\]]*\]",
+                       lambda _: r"\begin{tikzpicture}", picture, count=1) for picture in pictures]
+    return pictures, dashboard.group()
+
+
+def make_instrument_figures(work, env):
+    pictures, dashboard = instrument_pictures(work)
+    (work / "instruments-contenu.tex").write_text(
+        "\n".join(pictures + [dashboard]), encoding="utf-8")
+    run(["lualatex", "-jobname=instruments-html", "-interaction=nonstopmode", "-halt-on-error",
+         str(HTML_DIR / "instruments.tex")], work, env, "instruments-build.log")
+    (work / "instruments-html").mkdir()
+    run(["mutool", "draw", "-q", "-F", "png", "-r", "300", "-c", "rgba",
+         "-o", "instruments-html/instrument-%d.png", "instruments-html.pdf"],
+        work, env, "instruments-png.log")
+    missing = [number for number in range(1, len(pictures) + 2)
+               if not (work / f"instruments-html/instrument-{number}.png").is_file()]
+    if missing:
+        raise RuntimeError(f"Figures d'instruments manquantes : {missing}")
+
+
 def make_animations(work, env):
     run(
         ["lualatex", "--output-format=dvi", "-jobname=animations", "-interaction=nonstopmode",
@@ -324,6 +355,43 @@ def rewrite_static_images(text, work):
     return text
 
 
+def rewrite_instruments(text, work):
+    start = re.search(r"\bid=['\"]un-badin-source-tikzinstrumentsbase['\"]", text)
+    if not start:
+        return text
+    end = re.search(r"\bid=['\"]un-ils-source-tikzinstrumentsbase['\"][^>]*>.*?<img\b[^>]*>",
+                    text[start.start():], re.DOTALL)
+    if not end:
+        raise RuntimeError("Fin des figures d'instruments introuvable.")
+    pictures, _ = instrument_pictures(work)
+    finish = start.start() + end.end()
+    segment = text[start.start():finish]
+    image = re.compile(r"<img\b[^>]*\bsrc=(['\"])(index\d+x\.svg)\1[^>]*>")
+    matches = list(image.finditer(segment))
+    if len(matches) != len(pictures):
+        raise RuntimeError(f"Figures d'instruments : {len(matches)} images HTML pour {len(pictures)} sources.")
+    for number, match in reversed(list(enumerate(matches, 1))):
+        tag = match.group()
+        inside_table = segment.rfind("<table", 0, match.start()) > segment.rfind("</table", 0, match.start())
+        inside_figure = segment.rfind("<figure", 0, match.start()) > segment.rfind("</figure", 0, match.start())
+        if inside_table and not inside_figure:
+            svg = ET.parse(work / match.group(2)).getroot()
+            width = svg.get("width")
+            if not width or not re.fullmatch(r"[\d.]+pt", width):
+                raise RuntimeError(f"Largeur SVG invalide : {match.group(2)}")
+            tag = tag.replace("<img", f'<img style="width:{width}"', 1)
+        tag = tag.replace(match.group(2), f"instruments-html/instrument-{number}.png")
+        segment = segment[:match.start()] + tag + segment[match.end():]
+    text = text[:start.start()] + segment + text[finish:]
+    dashboard = (r"(<p\b[^>]*id=['\"]disposition-typique-dune-planche-de-bord"
+                 r"[^'\"]*['\"][^>]*>.*?<img\b[^>]*\bsrc=['\"])[^'\"]+")
+    text, count = re.subn(dashboard, rf"\1instruments-html/instrument-{len(pictures) + 1}.png",
+                          text, flags=re.DOTALL)
+    if count != 1:
+        raise RuntimeError("Figure de la planche de bord introuvable.")
+    return text
+
+
 def repair_links(pages):
     ids = {}
     parsed = {name: parse_page(text) for name, text in pages.items()}
@@ -376,7 +444,12 @@ def assemble(work, output, animations):
         raise RuntimeError("La page d'accueil HTML n'a pas été générée.")
     pages = {name: (work / name).read_text(encoding="utf-8") for name in names}
     repair_links(pages)
-    pages = {name: rewrite_static_images(deduplicate_toc(text), work) for name, text in pages.items()}
+    instrument_pages = [name for name, text in pages.items()
+                        if "un-badin-source-tikzinstrumentsbase" in parse_page(text).ids]
+    if len(instrument_pages) != 1:
+        raise RuntimeError("Page des instruments absente ou ambiguë dans le HTML.")
+    pages = {name: rewrite_instruments(rewrite_static_images(deduplicate_toc(text), work), work)
+             for name, text in pages.items()}
     glossary = [url for url, title, level in parse_page(pages["index.html"]).toc
                 if title == "Glossaire" and level == 1]
     if len(glossary) != 1:
@@ -431,7 +504,9 @@ def assemble(work, output, animations):
         header, footer = navigation(entries, name)
         text = text.replace("</head>", '<link rel="stylesheet" href="cours.css">'
                             '<script defer src="cours.js"></script></head>', 1)
-        text = re.sub(r"<body(?:\s[^>]*)?>", lambda m: m.group(0) + header + '<main id="contenu">', text, count=1)
+        main_class = ' class="frise-chronologique"' if "mythes-et-precurseurs" in parse_page(text).ids else ""
+        text = re.sub(r"<body(?:\s[^>]*)?>",
+                      lambda m: m.group(0) + header + f'<main id="contenu"{main_class}>', text, count=1)
         text = text.replace("</body>", footer + "</main></body>", 1)
         for number, style in animation_bounds.items():
             pattern = rf"(<object\b[^>]*data=['\"]animations/animation-{number}\.svg['\"][^>]*)(>)"
@@ -482,6 +557,7 @@ def main():
         env["PATH"] = str(work / HTML_DIR) + os.pathsep + env["PATH"]
         prepare_bounds(work, env)
         make_html(work, env)
+        make_instrument_figures(work, env)
         animations = make_animations(work, env)
         staging.mkdir()
         assemble(work, staging, animations)
