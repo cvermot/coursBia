@@ -115,6 +115,10 @@ main table figure.figure img[alt="PIC"],
 main table figure.figure img[alt="[Picture]"] {
   width: min(100%, 18rem, 65vw);
 }
+main figure.figure p[id^="comparaison-simplifiee-des-chaines-de-propulsion"] img {
+  width: min(100%, 55rem);
+  max-height: none;
+}
 main object[type="image/svg+xml"] {
   display: block;
   width: min(100%, 30rem, var(--animation-width, 30rem));
