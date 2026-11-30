@@ -4,12 +4,16 @@ on:
   schedule:
     - cron: "47 3 * * *"
   workflow_dispatch:
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   html:
+    # Essai de cette PR uniquement ; retirer ce déclenchement avant fusion.
+    if: github.event_name != 'pull_request' || github.head_ref == 'feature/cours-html-autonome'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
