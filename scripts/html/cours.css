@@ -17,6 +17,10 @@
   font-style: italic;
 }
 @font-face {
+  font-family: MaterialDesignIcons;
+  src: url("fonts/materialdesignicons-webfont.ttf") format("truetype");
+}
+@font-face {
   font-family: OpenDyslexic;
   src: url("fonts/OpenDyslexic-Bold-Italic.otf") format("opentype");
   font-weight: 700;
@@ -32,6 +36,11 @@
 }
 html.opendys, html.opendys body, html.opendys main * {
   font-family: OpenDyslexic, sans-serif !important;
+}
+main .icone-mdi, html.opendys main .icone-mdi {
+  font-family: MaterialDesignIcons !important;
+  font-size: 2em;
+  line-height: 1;
 }
 body {
   max-width: 76rem;
@@ -105,6 +114,7 @@ main {
 main h1, main h2, main h3, main h4 { color: #12304a; line-height: 1.3; }
 main img, main object, main svg { max-width: 100%; }
 main img { height: auto; }
+main img.instrument-calage { width: 6rem; }
 main figure.figure, main figure.figure .minipage { text-align: center; }
 main figure.figure img[alt="PIC"],
 main figure.figure img[alt="[Picture]"] {

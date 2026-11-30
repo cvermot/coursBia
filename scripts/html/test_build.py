@@ -77,23 +77,46 @@ class HtmlBuildTests(unittest.TestCase):
     def test_replaces_composite_instruments_and_rejects_mismatched_counts(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "index3x.svg").write_text(
-                '<svg xmlns="http://www.w3.org/2000/svg" width="70pt"/>', encoding="utf-8")
             page = (
                 '<p id="un-badin-source-tikzinstrumentsbase"><img src="index1x.svg"></p>'
-                '<p><img src="index2x.svg"></p><table><tr><td><img src="index3x.svg"></td></tr></table>'
+                '<p><img src="index2x.svg"></p><figure class="float"><table><tr><td>'
+                '<img src="index3x.svg"></td></tr></table></figure>'
                 '<p id="un-ils-source-tikzinstrumentsbase"><img src="index4x.svg"></p>'
                 '<p id="disposition-typique-dune-planche-de-bord-source"><img src="index5x.svg"></p>'
                 '<p><img src="other.svg"></p>'
             )
             with patch.object(build, "instrument_pictures", return_value=(["p"] * 4, "dashboard")):
                 result = build.rewrite_instruments(page, root)
-                self.assertIn('style="width:70pt" src="instruments-html/instrument-3.png"', result)
+                self.assertIn('class="instrument-calage" src="instruments-html/instrument-3.png"', result)
                 self.assertIn('src="instruments-html/instrument-5.png"', result)
                 self.assertIn('src="other.svg"', result)
             with patch.object(build, "instrument_pictures", return_value=(["p"], "dashboard")):
                 with self.assertRaisesRegex(RuntimeError, "images HTML"):
                     build.rewrite_instruments(page, root)
+
+    @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
+    def test_timeline_icons_keep_their_unicode_and_accessible_labels(self):
+        names = ("AirBalloon", "Parachute", "Rocket", "SpaceStation", "Brevet",
+                 "Trophy", "Militaire", "Green", "Female")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copy2(build.ROOT / "scripts/html/icones.tex", root / "icones.tex")
+            source = (r"\documentclass{article}" + "\n"
+                      + "\n".join(r"\newcommand{\mdi" + name + "}{}" for name in names)
+                      + "\n" + r"\ifdefined\HCode\input{icones.tex}\fi" + "\n"
+                      + r"\begin{document}" + "\n"
+                      + " ".join(r"\mdi" + name for name in names) + "\n"
+                      + r"\end{document}")
+            (root / "icons.tex").write_text(source, encoding="utf-8")
+            result = subprocess.run(["make4ht", "-l", "-f", "html5", "icons.tex", "2,mathml,svg"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            text = (root / "icons.html").read_text(encoding="utf-8")
+            for char, label in (("\U000f001c", "Aérostation"), ("\U000f029c", "Femmes"),
+                                ("\U000f14de", "Conquête spatiale")):
+                self.assertIn(char, text)
+                self.assertIn(f"aria-label='{label}'", text)
+            self.assertEqual(text.count("class='icone-mdi'"), len(names))
 
     def test_restores_shared_svg_controls_and_rejects_missing_definitions(self):
         with tempfile.TemporaryDirectory() as temp:

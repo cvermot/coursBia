@@ -24,6 +24,9 @@ FONT_FILES = (
     "OpenDyslexic-Italic.otf",
     "OpenDyslexic-Bold-Italic.otf",
     "OpenDyslexic-OFL.txt",
+    "materialdesignicons-webfont.ttf",
+    "MaterialDesignIcons-LICENSE.txt",
+    "Apache-2.0.txt",
 )
 
 
@@ -373,13 +376,10 @@ def rewrite_instruments(text, work):
     for number, match in reversed(list(enumerate(matches, 1))):
         tag = match.group()
         inside_table = segment.rfind("<table", 0, match.start()) > segment.rfind("</table", 0, match.start())
-        inside_figure = segment.rfind("<figure", 0, match.start()) > segment.rfind("</figure", 0, match.start())
+        inside_figure = segment.rfind("<figure", 0, match.start()) > max(
+            segment.rfind("</figure", 0, match.start()), segment.rfind("<table", 0, match.start()))
         if inside_table and not inside_figure:
-            svg = ET.parse(work / match.group(2)).getroot()
-            width = svg.get("width")
-            if not width or not re.fullmatch(r"[\d.]+pt", width):
-                raise RuntimeError(f"Largeur SVG invalide : {match.group(2)}")
-            tag = tag.replace("<img", f'<img style="width:{width}"', 1)
+            tag = tag.replace("<img", '<img class="instrument-calage"', 1)
         tag = tag.replace(match.group(2), f"instruments-html/instrument-{number}.png")
         segment = segment[:match.start()] + tag + segment[match.end():]
     text = text[:start.start()] + segment + text[finish:]
