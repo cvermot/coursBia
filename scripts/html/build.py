@@ -4,6 +4,7 @@
 import argparse
 import html
 from html.parser import HTMLParser
+import math
 import os
 from pathlib import Path
 import re
@@ -75,7 +76,44 @@ def make_animations(work, env):
             animations[number] = path
     if sorted(animations) != list(range(1, len(animations) + 1)):
         raise RuntimeError("Les pages d'animation extraites ne sont pas consécutives.")
+    restore_svg_definitions(animations)
     return animations
+
+
+def restore_svg_definitions(animations):
+    if not animations:
+        return
+    first = animations[min(animations)].read_text(encoding="utf-8")
+    definitions = {
+        match.group(2): match.group(1)
+        for match in re.finditer(
+            r"<defs>\s*(<g class=['\"]xform['\"] id=['\"](_obj\d+)['\"].*?</g>)\s*</defs>",
+            first, re.DOTALL,
+        )
+    }
+    id_pattern = re.compile(r"\bid=['\"]([^'\"]+)['\"]")
+    reference_pattern = re.compile(r"(?:\bhref=['\"]#|url\(#)([^'\")]+)")
+    for path in animations.values():
+        text = path.read_text(encoding="utf-8")
+        ids = set(id_pattern.findall(text))
+        missing = set(reference_pattern.findall(text)) - ids
+        copied = []
+        while missing:
+            unknown = missing - definitions.keys()
+            if unknown:
+                raise RuntimeError(f"Définitions SVG manquantes dans {path.name} : {sorted(unknown)}")
+            for name in sorted(missing):
+                fragment = definitions[name]
+                copied.append(fragment)
+                ids.update(id_pattern.findall(fragment))
+                ids.add(name)
+            missing = set(reference_pattern.findall("".join(copied))) - ids
+        if copied:
+            closing = text.rfind("</svg>")
+            if closing < 0:
+                raise RuntimeError(f"SVG invalide : {path.name}")
+            path.write_text(text[:closing] + "<defs>" + "".join(copied) + "</defs>" + text[closing:],
+                            encoding="utf-8")
 
 
 class PageParser(HTMLParser):
@@ -241,6 +279,18 @@ def repair_links(pages):
         )
 
 
+def animation_style(bounds):
+    if len(bounds) != 4:
+        raise RuntimeError("Dimensions absentes pour une animation.")
+    try:
+        width, height = (float(value) for value in bounds[2:])
+    except ValueError as error:
+        raise RuntimeError("Dimensions invalides pour une animation.") from error
+    if not all(math.isfinite(value) and value > 0 for value in (width, height)):
+        raise RuntimeError("Dimensions invalides pour une animation.")
+    return f"aspect-ratio: {width} / {height}; --animation-width: {28 * width / height:.4f}rem"
+
+
 def assemble(work, output, animations):
     log = (work / "index.lg").read_text(encoding="utf-8", errors="replace")
     names = list(dict.fromkeys(re.findall(r"^File: (.+\.html)\s*$", log, re.MULTILINE)))
@@ -283,9 +333,7 @@ def assemble(work, output, animations):
         copy_svg_dependencies(source, target, work, output, seen_svg)
         _, svg = next(ET.iterparse(source, events=("start",)))
         bounds = svg.get("viewBox", "").split()
-        if len(bounds) != 4:
-            raise RuntimeError(f"Dimensions absentes pour l'animation {number}.")
-        animation_bounds[number] = bounds
+        animation_bounds[number] = animation_style(bounds)
 
     for name, text in pages.items():
         header, footer = navigation(chapters, name)
@@ -293,9 +341,9 @@ def assemble(work, output, animations):
                             '<script defer src="cours.js"></script></head>', 1)
         text = re.sub(r"<body(?:\s[^>]*)?>", lambda m: m.group(0) + header + '<main id="contenu">', text, count=1)
         text = text.replace("</body>", footer + "</main></body>", 1)
-        for number, bounds in animation_bounds.items():
+        for number, style in animation_bounds.items():
             pattern = rf"(<object\b[^>]*data=['\"]animations/animation-{number}\.svg['\"][^>]*)(>)"
-            text = re.sub(pattern, rf'\1 style="aspect-ratio: {bounds[2]} / {bounds[3]}"\2', text)
+            text = re.sub(pattern, rf'\1 style="{style}"\2', text)
         (output / name).write_text(text, encoding="utf-8")
 
     for filename in ("cours.css", "cours.js"):

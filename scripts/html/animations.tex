@@ -19,6 +19,7 @@
 \AddToHook{package/graphicx/after}{\DeclareGraphicsRule{.JPG}{bitmap}{.xbb}{}}
 \AddToHook{begindocument}{%
   \renewcommand{\contour}[2]{#2}%
+  \input{scripts/html/pgfbox.tex}%
   \providecommand{\mdi}[1]{}%
   \providecommand{\fawsome}[1]{}%
   \renewcommand{\mdiMilitaire}{}%

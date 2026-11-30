@@ -1,0 +1,24 @@
+\input{scripts/html/pgfbox.tex}
+
+% TeX4ht's bitmap special is ignored by dvisvgm for PDFs inside TikZ.
+\makeatletter
+\let\biaOriginalGincludeBmp\Ginclude@bmp
+\def\Ginclude@bmp#1{%
+  \begingroup
+  \edef\biaExtension{\Gin@ext}%
+  \edef\biaPdfExtension{\detokenize{.pdf}}%
+  \ifx\biaExtension\biaPdfExtension
+    \dimen@\Gin@req@width
+    \dimen@ii.1bp
+    \divide\dimen@\dimen@ii
+    \@tempdima\Gin@req@height
+    \divide\@tempdima\dimen@ii
+    \special{pdffile="#1" llx=\Gin@llx\space lly=\Gin@lly\space
+      urx=\Gin@urx\space ury=\Gin@ury\space
+      rwi=\number\dimen@\space rhi=\number\@tempdima}%
+  \else
+    \biaOriginalGincludeBmp{#1}%
+  \fi
+  \endgroup
+}
+\makeatother
