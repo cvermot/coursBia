@@ -1,0 +1,10 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{tikz}
+\usepackage{fontspec}
+\newfontfamily\MaterialDesignIcons{Material Design Icons}[
+  Path=fonts/, Extension=.ttf, UprightFont=materialdesignicons-webfont,
+  Renderer=OpenType]
+\DeclareTextFontCommand{\mdi}{\MaterialDesignIcons}
+\begin{document}
+\input{01-EtudeAeronefs/img/comparaisonMotorisations.tex}
+\end{document}
