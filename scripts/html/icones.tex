@@ -1,0 +1,14 @@
+\newcommand{\biaIconeHtml}[2]{\HCode{<span class="icone-mdi" role="img" aria-label="#2">}\HCode{&##x#1;}\HCode{</span>}}
+\renewcommand{\mdiAirBalloon}{\biaIconeHtml{F001C}{Aérostation}}
+\renewcommand{\mdiParachute}{\biaIconeHtml{F0CB4}{Parachutisme}}
+\renewcommand{\mdiRocket}{\biaIconeHtml{F14DE}{Conquête spatiale}}
+\renewcommand{\mdiSpaceStation}{\biaIconeHtml{F1383}{Station spatiale}}
+\renewcommand{\mdiBrevet}{\biaIconeHtml{F1188}{Invention ou brevet}}
+\renewcommand{\mdiTrophy}{\biaIconeHtml{F0538}{Record ou première}}
+\renewcommand{\mdiMilitaire}{\biaIconeHtml{F0787}{Événement militaire}}
+\renewcommand{\mdiGreen}{\biaIconeHtml{F032A}{Aviation verte}}
+\renewcommand{\mdiFemale}{\biaIconeHtml{F029C}{Femmes}}
+
+% Toute icône Font Awesome définie dans fonts/fonts.tex via \fawsomeIcon{code}{repli}
+% devient automatiquement un caractère de la police locale.
+\renewcommand{\fawsomeIcon}[2]{\HCode{<span class="icone-fa" aria-hidden="true">&##\number#1;</span>}}

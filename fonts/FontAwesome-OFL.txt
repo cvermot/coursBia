@@ -1,0 +1,7 @@
+Font Awesome 7 Free Solid
+Copyright (c) 2026 Fonticons, Inc. (https://fontawesome.com)
+with Reserved Font Name: "Font Awesome".
+
+This font is licensed under the SIL Open Font License, Version 1.1.
+The full license text is included in OpenDyslexic-OFL.txt.
+See also https://fontawesome.com/license/free.

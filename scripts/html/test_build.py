@@ -1,0 +1,380 @@
+import os
+import shutil
+import struct
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import build
+
+
+class HtmlBuildTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
+    def test_encadre_keeps_paragraphs_and_figures_inside_content(self):
+        source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
+        definition = next(line for line in source.splitlines()
+                          if line.startswith(r"\renewcommand{\createbox}"))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "encadre.tex").write_text(
+                r"\documentclass{article}" "\n"
+                r"\newcommand{\createbox}[3]{}" "\n"
+                + definition + "\n"
+                r"\begin{document}" "\n"
+                r"\createbox{Premier paragraphe.\par Deuxième paragraphe."
+                r"\begin{figure}\caption{Illustration}\end{figure}}{red}{}" "\n"
+                r"\end{document}", encoding="utf-8")
+            result = subprocess.run(["make4ht", "-l", "-f", "html5", "encadre.tex", "2,mathml,svg"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            html = (root / "encadre.html").read_text(encoding="utf-8")
+            start = html.index("<aside class='encadre red'>")
+            end = html.index("</aside>", start)
+            content = html[start:end]
+            self.assertIn("class='encadre-contenu'", content)
+            self.assertIn("Deuxième paragraphe", content)
+            self.assertIn("Illustration", content)
+
+    @unittest.skipUnless(shutil.which("make4ht") and shutil.which("lualatex"),
+                         "TeX4ht et LuaLaTeX sont nécessaires")
+    def test_html_and_animation_extraction_share_release_flags(self):
+        source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
+        preamble = source.split(r"\usepackage{ae,lmodern}", 1)[0]
+        document = (preamble + r"""
+\begin{document}
+\ifdefined\versionHtml\typeout{VERSION-HTML-OUI}\else\typeout{VERSION-HTML-NON}\fi
+\ifdefined\activerrelease\typeout{RELEASE-OUI}\else\typeout{RELEASE-NON}\fi
+\ifdefined\versionHtml\else Page de titre PDF uniquement.\fi
+\ifdefined\activerrelease\else Contenu de travail uniquement.\fi
+\end{document}
+""")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "scripts/html").mkdir(parents=True)
+            shutil.copy2(build.ROOT / "scripts/html/flags.tex", root / "scripts/html/flags.tex")
+            (root / "flags-test.tex").write_text(document, encoding="utf-8")
+            cases = (
+                (["make4ht", "-l", "-f", "html5", "flags-test.tex", "2,mathml,svg"], True, True),
+                (["lualatex", "-interaction=nonstopmode", "-halt-on-error",
+                  r"\def\biaSVGextract{}\input{flags-test.tex}"], True, True),
+                (["lualatex", "-interaction=nonstopmode", "-halt-on-error",
+                  "flags-test.tex"], False, False),
+                (["lualatex", "-interaction=nonstopmode", "-halt-on-error",
+                  r"\def\activerrelease{}\input{flags-test.tex}"], False, True),
+            )
+            for command, html_version, release in cases:
+                result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                log = (root / "flags-test.log").read_text(encoding="utf-8", errors="replace")
+                self.assertIn(f"VERSION-HTML-{'OUI' if html_version else 'NON'}", log)
+                self.assertIn(f"RELEASE-{'OUI' if release else 'NON'}", log)
+                if command[0] == "make4ht":
+                    html = (root / "flags-test.html").read_text(encoding="utf-8")
+                    self.assertNotIn("Page de titre PDF uniquement", html)
+                    self.assertNotIn("Contenu de travail uniquement", html)
+
+    @unittest.skipUnless(shutil.which("mutool"), "MuPDF est nécessaire")
+    def test_pdf_conversion_preserves_detail_for_small_and_large_pages(self):
+        converter = build.ROOT / "scripts/html/pdf2svg"
+        sources = [
+            ("01-EtudeAeronefs/img/instruments/compteTour.pdf", 1200),
+            ("02-Navigation/img/altimetrieQnh1000hPaAvecStd.pdf", 2000),
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            for number, (source, minimum) in enumerate(sources):
+                requested = Path(temp) / f"figure-{number}.svg"
+                subprocess.run([str(converter), str(build.ROOT / source), str(requested)],
+                               check=True, capture_output=True)
+                with requested.with_suffix(".png").open("rb") as image:
+                    header = image.read(24)
+                self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertGreaterEqual(max(struct.unpack(">II", header[16:24])), minimum)
+
+    def test_toc_deduplication_preserves_anchors_and_navigation_levels(self):
+        source = (
+            '<div class="tableofcontents">'
+            '<span class="likechapterToc"><a href="intro.html#a" id="keep">Table</a></span>'
+            '<br /><span class="chapterToc"><a href="intro.html#b">Table</a></span>'
+            '<br /><span class="appendixToc">A <a href="annexe.html#a">Annexe</a></span>'
+            '<br /><span class="sectionToc">A.1 <a href="annexe.html#s">Section</a></span>'
+            '<br /><span class="subsectionToc">A.1.1 <a href="annexe.html#sub">Détail</a></span>'
+            '</div>'
+        )
+        result = build.deduplicate_toc(source)
+        page = build.parse_page(result)
+        self.assertIn("keep", page.ids)
+        self.assertEqual(page.toc, [
+            ("intro.html#b", "Table", 1),
+            ("annexe.html#a", "A Annexe", 1),
+            ("annexe.html#s", "A.1 Section", 2),
+            ("annexe.html#sub", "A.1.1 Détail", 3),
+        ])
+        header, _ = build.navigation(page.toc[:3], "annexe.html")
+        self.assertIn('href="annexe.html#s"', header)
+        self.assertNotIn("#sub", header)
+
+    def test_glossary_entries_use_the_correct_page(self):
+        text = '<span class="chapterToc"><a href="figures.html#glossaire">Glossaire</a></span>'
+        fixed = build.repair_glossary_toc(text, "glossaire.html#glossaire1")
+        self.assertIn('href="glossaire.html#glossaire1"', fixed)
+
+    def test_rewrites_only_converted_static_images(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "figure-.png").write_bytes(b"png")
+            text = '<img src="figure-.svg"><img src="other.svg">'
+            self.assertEqual(build.rewrite_static_images(text, root),
+                             '<img src="figure-.png"><img src="other.svg">')
+
+    def test_replaces_only_the_organisation_figure(self):
+        source = ("<p id='organisation-de-lannee'><img alt='[Picture]' src='index0x.svg' /></p>"
+                  "<p><img src='index1x.svg' /></p>")
+        self.assertEqual(build.rewrite_organisation(source),
+                         source.replace("index0x.svg", "organisation-html.png"))
+        with self.assertRaisesRegex(RuntimeError, "organisation"):
+            build.rewrite_organisation("<p id='organisation-de-lannee'>Figure absente</p>")
+
+    @unittest.skipUnless(all(shutil.which(tool) for tool in ("lualatex", "mutool", "make4ht")),
+                         "LuaLaTeX, TeX4ht et MuPDF sont nécessaires")
+    def test_organisation_figure_preserves_accents(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ("scripts/html/organisation.tex", "img/organisationAnnuelle.tex",
+                         "tikzlibrarytimeline.code.tex"):
+                destination = root / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(build.ROOT / name, destination)
+            build.make_organisation_figure(root, os.environ.copy())
+            text = subprocess.run(["mutool", "draw", "-q", "-F", "txt",
+                                   str(root / "organisation-html.pdf"), "1"],
+                                  check=True, capture_output=True, text=True).stdout
+            for word in ("Déc", "Fév", "Rentrée", "Étude", "Météorologie",
+                         "aérodynamique", "réglementation", "Vol simulé"):
+                self.assertIn(word.lower(), text.lower())
+            image = (root / "organisation-html.png").read_bytes()
+            self.assertTrue(image.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertGreaterEqual(struct.unpack(">I", image[16:20])[0], 1200)
+            (root / "figure.tex").write_text(
+                r"""\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{tikz}
+\usepackage{fontawesome5}
+\usepackage{float}
+\begin{document}
+\input{img/organisationAnnuelle.tex}
+\end{document}
+""", encoding="utf-8")
+            result = subprocess.run(["make4ht", "-l", "-f", "html5", "-m", "draft",
+                                     "figure.tex", "2,mathml,svg"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            html = (root / "figure.html").read_text(encoding="utf-8")
+            self.assertIn("organisation-de-lannee", html)
+            self.assertIn("src='organisation-html.png'", build.rewrite_organisation(html))
+
+    def test_replaces_motorisation_diagram_without_changing_other_images(self):
+        with tempfile.TemporaryDirectory() as temp:
+            text = ('<p><img src="before.svg"></p>'
+                    '<p id="comparaison-simplifiee-des-chaines-de-propulsion-thermique-et-electrique-source">'
+                    '<img src="index7x.svg"></p><p><img src="after.svg"></p>')
+            result = build.rewrite_static_images(text, Path(temp))
+            self.assertIn('src="comparaison-html.png"', result)
+            self.assertIn('src="before.svg"', result)
+            self.assertIn('src="after.svg"', result)
+
+    def test_replaces_composite_instruments_and_rejects_mismatched_counts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            page = (
+                '<p id="un-badin-source-tikzinstrumentsbase"><img src="index1x.svg"></p>'
+                '<p><img src="index2x.svg"></p><figure class="float"><table><tr><td>'
+                '<img src="index3x.svg"></td></tr></table></figure>'
+                '<p id="un-ils-source-tikzinstrumentsbase"><img src="index4x.svg"></p>'
+                '<p id="disposition-typique-dune-planche-de-bord-source"><img src="index5x.svg"></p>'
+                '<p><img src="other.svg"></p>'
+            )
+            with patch.object(build, "instrument_pictures", return_value=(["p"] * 4, "dashboard")):
+                result = build.rewrite_instruments(page, root)
+                self.assertIn('class="instrument-calage" src="instruments-html/instrument-3.png"', result)
+                self.assertIn('src="instruments-html/instrument-5.png"', result)
+                self.assertIn('src="other.svg"', result)
+            with patch.object(build, "instrument_pictures", return_value=(["p"], "dashboard")):
+                with self.assertRaisesRegex(RuntimeError, "images HTML"):
+                    build.rewrite_instruments(page, root)
+
+    @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
+    def test_timeline_icons_keep_their_unicode_and_accessible_labels(self):
+        names = ("AirBalloon", "Parachute", "Rocket", "SpaceStation", "Brevet",
+                 "Trophy", "Militaire", "Green", "Female")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copy2(build.ROOT / "scripts/html/icones.tex", root / "icones.tex")
+            source = (r"\documentclass{article}" + "\n"
+                      + r'\newcommand{\fawsomeIcon}[2]{#2}\newcommand{\fawsomeIa}{\fawsomeIcon{"F544}{R}}' + "\n"
+                      + "\n".join(r"\newcommand{\mdi" + name + "}{}" for name in names)
+                      + "\n" + r"\ifdefined\HCode\input{icones.tex}\fi" + "\n"
+                      + r"\begin{document}" + "\n"
+                      + " ".join(r"\mdi" + name for name in names) + r" \fawsomeIa" + "\n"
+                      + r"\end{document}")
+            (root / "icons.tex").write_text(source, encoding="utf-8")
+            result = subprocess.run(["make4ht", "-l", "-f", "html5", "icons.tex", "2,mathml,svg"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            text = (root / "icons.html").read_text(encoding="utf-8")
+            for char, label in (("\U000f001c", "Aérostation"), ("\U000f029c", "Femmes"),
+                                ("\U000f14de", "Conquête spatiale")):
+                self.assertIn(char, text)
+                self.assertIn(f"aria-label='{label}'", text)
+            self.assertEqual(text.count("class='icone-mdi'"), len(names))
+            self.assertIn("class='icone-fa'>\uf544", text)
+
+    def test_glossary_page_numbers_become_links_to_occurrences(self):
+        pages = {
+            "a.html": "<p><a class='glossary' href='b.html#glo_aile'>aile</a> <a class='glossary' href='b.html#glo_aile'>aile</a></p>",
+            "b.html": "<a id='glo_aile'></a><b>aile</b></dt><dd class='description'><p> Surface. 415, 420</p><div></div></dd>",
+        }
+        result = build.link_glossary_numbers(pages)
+        self.assertIn("id='gref-aile-2'", result["a.html"])
+        self.assertIn("<a href='a.html#gref-aile-1' title='Occurrence 1'>1</a>, <a href='a.html#gref-aile-2'", result["b.html"])
+        self.assertNotIn("415", result["b.html"])
+
+    def test_timeline_events_become_cards_with_caption_under_the_image(self):
+        table = (
+            "<table class='tabular' id='TBL-1'><tr>"
+            "<td><div class='minipage'><figure><p><img src='drapeau.png'></p><figcaption>D.1</figcaption></figure>"
+            "<p><span class='icone-mdi'>x</span></p></div></td>"
+            "<td><div class='minipage'><strong>1903</strong> - <strong>Wright Flyer</strong>\n"
+            "<p class='noindent'>Premier vol.</p><figure id='a'><figcaption>Légende</figcaption></figure></div></td>"
+            "<td><div class='minipage'><figure><p><img src='flyer.jpg'></p></figure></div></td>"
+            "</tr></table>"
+        )
+        legend = "<table class='tabular'><tr><td><div class='minipage'>a</div></td><td><div class='minipage'>b</div></td></tr></table>"
+        result = build.restructure_timeline(table + legend)
+        self.assertIn('<span class="evenement-date">1903</span> <span class="evenement-nom">Wright Flyer</span>', result)
+        self.assertLess(result.index("flyer.jpg"), result.index("Légende"))
+        self.assertIn("icone-mdi", result)
+        self.assertTrue(result.endswith(legend))
+
+    def test_restores_shared_svg_controls_and_rejects_missing_definitions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            first, second = root / "animation-1.svg", root / "animation-2.svg"
+            first.write_text(
+                '<svg><defs><g class="xform" id="_obj1"><path d="M0 0"/></g></defs>'
+                '<use href="#_obj1"/></svg>', encoding="utf-8",
+            )
+            second.write_text('<svg><use href="#_obj1"/></svg>', encoding="utf-8")
+            build.restore_svg_definitions({1: first, 2: second})
+            self.assertIn('id="_obj1"', second.read_text(encoding="utf-8"))
+            second.write_text('<svg><use href="#absent"/></svg>', encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "absent"):
+                build.restore_svg_definitions({1: first, 2: second})
+
+    @unittest.skipUnless(
+        all(shutil.which(tool) for tool in ("make4ht", "extractbb", "dvisvgm", "mutool")),
+        "TeX4ht, dvisvgm et MuPDF sont nécessaires",
+    )
+    def test_composite_tikz_figure_contains_its_vector_pdf_layers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            scripts = root / "scripts" / "html"
+            scripts.mkdir(parents=True)
+            for name in ("graphics.tex", "pgfbox.tex"):
+                shutil.copy2(build.ROOT / "scripts" / "html" / name, scripts / name)
+            source = build.ROOT / "01-EtudeAeronefs" / "img" / "instruments" / "alt"
+            for name in ("alt_case.pdf", "alt_face_2.pdf"):
+                shutil.copy2(source / name, root / name)
+                subprocess.run(["extractbb", "-x", name], cwd=root, check=True, capture_output=True)
+            (root / "figure.tex").write_text(
+                r"""\documentclass{article}
+\usepackage{tikz}
+\pgfdeclareimage{face}{alt_face_2.pdf}
+\pgfdeclareimage{case}{alt_case.pdf}
+\ifdefined\HCode\input{scripts/html/graphics.tex}\fi
+\begin{document}
+\begin{tikzpicture}
+\draw[red] (-3,-3) rectangle (3,3);
+\node {\pgfbox[center,center]{\pgfuseimage{face}}};
+\node {\pgfbox[center,center]{\pgfuseimage{case}}};
+\end{tikzpicture}
+\end{document}
+""",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                ["make4ht", "-l", "-f", "html5", "-m", "draft", "figure.tex", "2,mathml,svg"],
+                cwd=root, env=os.environ.copy(), capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            svg = (root / "figure0x.svg").read_text(encoding="utf-8")
+            self.assertGreater(svg.count("<path"), 20)
+            self.assertNotIn(b"em: graph", (root / "figure.idv").read_bytes())
+
+    def test_animation_size_limits_tall_images_without_distorting_them(self):
+        style = build.animation_style(["0", "0", "100", "250"])
+        self.assertIn("aspect-ratio: 100.0 / 250.0", style)
+        self.assertIn("--animation-width: 11.2000rem", style)
+        for bounds in ([], ["0", "0", "100", "0"], ["0", "0", "NaN", "1"]):
+            with self.assertRaises(RuntimeError):
+                build.animation_style(bounds)
+
+    def test_extracts_chapters_and_resources(self):
+        page = build.parse_page(
+            '<span class="chapterToc">1 <a href="indexch1.html#debut">'
+            'Étude <em>des aéronefs</em></a></span>'
+            '<object data="animations/animation-1.svg"></object>'
+        )
+        self.assertEqual(page.chapters, [("indexch1.html#debut", "Étude des aéronefs")])
+        self.assertEqual(page.resources, ["animations/animation-1.svg"])
+
+    def test_rejects_missing_files_and_fragments(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "index.html").write_text('<a href="page.html#absent">Lien</a>', encoding="utf-8")
+            (root / "page.html").write_text('<p id="present">Texte</p>', encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "ancre absente"):
+                build.validate_links(root)
+            (root / "page.html").unlink()
+            with self.assertRaisesRegex(RuntimeError, "fichier absent"):
+                build.validate_links(root)
+
+    def test_repairs_a_citation_with_one_destination(self):
+        pages = {
+            "index.html": '<a href="#X0-image">[1]</a>',
+            "bibliographie.html": '<dt id="X0-image">Source</dt>',
+        }
+        build.repair_links(pages)
+        self.assertIn('href="bibliographie.html#X0-image"', pages["index.html"])
+
+    def test_copies_svg_dependencies_relative_to_the_destination(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            work, output = root / "work", root / "output"
+            work.mkdir()
+            output.mkdir()
+            (work / "figure.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg"><image href="image.png"/></svg>',
+                encoding="utf-8",
+            )
+            (work / "image.png").write_bytes(b"image")
+            target = output / "animations" / "figure.svg"
+            build.copy_svg_dependencies(work / "figure.svg", target, work, output, set())
+            self.assertEqual((output / "animations" / "image.png").read_bytes(), b"image")
+
+    def test_rejects_external_svg_dependencies(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "figure.svg"
+            source.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.org/a.png"/></svg>',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(RuntimeError, "Ressource externe"):
+                build.copy_svg_dependencies(source, source, root, root, set())
+
+
+if __name__ == "__main__":
+    unittest.main()

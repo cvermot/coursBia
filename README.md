@@ -27,6 +27,45 @@ Avec LuaLaTeX, les icônes des encadrés utilisent la police Font Awesome 7 four
 ### Animation de la planche de bord
 
 Pour réutiliser l'animation, charger les packages `graphicx`, `ifthen`, `tikz` et `animate`, puis les fichiers `01-EtudeAeronefs/img/instruments/instruments.tex` et `01-EtudeAeronefs/img/instruments/animationTdB.tex`, dans cet ordre. Utiliser ensuite `\dessinerTdBAnime` dans le document. Définir `\activeranimations` dans le préambule pour obtenir l'animation à 5 images par seconde ; sinon, seule l'image initiale est affichée. La compilation doit être lancée depuis la racine du dépôt pour trouver les images des instruments.
+### Version HTML autonome
+
+L'action « Génération HTML - Cours complet » s'exécute chaque nuit et peut aussi
+être lancée manuellement depuis l'onglet Actions. Son artefact `CoursBIA-HTML`
+contient toutes les ressources nécessaires : extraire l'archive puis ouvrir
+`index.html` dans un navigateur récent, même sans connexion. Le menu permet de
+changer de chapitre et le bouton « Police OpenDyslexic » active la police locale.
+Cliquer sur une image permet de l'agrandir, puis de la refermer.
+JavaScript doit être activé pour ces fonctions et pour les animations interactives.
+Les encadrés utilisent la police Font Awesome locale, comme le PDF.
+
+La compilation HTML définit `\versionHtml` et `\activerrelease` : comme le PDF
+de publication, elle exclut les parties réservées aux versions de travail,
+dont le chapitre Histoire, le dossier de vol et les questions de réflexion.
+Pour réserver un passage au PDF, utiliser
+`\ifdefined\versionHtml\else ... \fi` ; pour un passage propre au HTML, utiliser
+`\ifdefined\versionHtml ... \fi`. Ces conditions s'appliquent aussi à
+l'extraction des animations HTML.
+
+Pour générer cette version localement avec Docker, à la racine du dépôt :
+
+```sh
+docker run --rm -v "$PWD:/repo" -w /repo --entrypoint sh \
+  ghcr.io/xu-cheng/texlive-full@sha256:c06416ebbc69c8e90e07d1f1a6f7a3f9b334e773daa3543ce879ea533317c3a7 \
+  -c 'apk add --no-cache mupdf-tools && python3 scripts/html/build.py --output /repo/html-output'
+```
+
+Le répertoire de sortie ne doit pas déjà exister. La génération utilise TeX4ht,
+Biber, LuaLaTeX, dvisvgm, extractbb et MuPDF ; elle est longue et demande
+plusieurs gigaoctets d'espace temporaire. Les animations sont conservées sous
+forme de SVG interactifs. Les illustrations PDF fixes et les instruments TikZ
+composites sont convertis en PNG transparents haute définition pour mieux
+préserver leurs dégradés et leurs détails. Le schéma d'organisation annuelle,
+lorsqu'il est inclus, est lui aussi rendu en PNG pour conserver ses accents.
+Certaines animations contiennent
+beaucoup d'images : l'archive et son chargement peuvent donc être volumineux.
+
+Le contenu extrait peut ensuite être hébergé tel quel sur un site statique,
+notamment GitHub Pages ; aucun déploiement n'est actuellement configuré.
 
 ### Images extraites d'un livre
 
