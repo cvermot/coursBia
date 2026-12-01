@@ -24,6 +24,10 @@ A noter : dans certaines configurations, la compilation peut entrainer le dépas
 
 Avec LuaLaTeX, les icônes des encadrés utilisent la police Font Awesome 7 fournie dans `fonts/`. Avec pdfLaTeX, elles utilisent les icônes Font Awesome 5 du package pour préserver la compatibilité.
 
+### Animation de la planche de bord
+
+Pour réutiliser l'animation, charger les packages `graphicx`, `ifthen`, `tikz` et `animate`, puis les fichiers `01-EtudeAeronefs/img/instruments/instruments.tex` et `01-EtudeAeronefs/img/instruments/animationTdB.tex`, dans cet ordre. Utiliser ensuite `\dessinerTdBAnime` dans le document. Définir `\activeranimations` dans le préambule pour obtenir l'animation à 5 images par seconde ; sinon, seule l'image initiale est affichée. La compilation doit être lancée depuis la racine du dépôt pour trouver les images des instruments.
+
 ### Images extraites d'un livre
 
 Pour une image issue d'un chapitre, utiliser une entrée `@misc` de sous-type `imageextrait`, reliée par `crossref` à une entrée `@inbook`, elle-même reliée au livre. Le chapitre sert uniquement à partager les données de source : `options = {dataonly=true}` évite son affichage et sa numérotation comme notice distincte, y compris avec `\nocite{*}`. Pour une image provenant d'un document sans chapitre (par exemple un numéro de magazine), l'image peut référencer directement l'entrée `@book` avec `crossref` et `userb` réglés sur la clé du livre ; le titre du chapitre est alors omis.
