@@ -520,8 +520,10 @@
 	\end{figure}
 	
 	Cette disposition type est issue de l'expérience et permet au pilote d'avoir un circuit visuel confortable dans toutes les phases de vol.
-
-	L'animation suivante illustre les indications des instruments au cours d'une descente et de virages coordonnés. La puissance est supposée constante pendant la descente initiale, puis réduite pour ralentir ; elle est de nouveau réduite pour ralentir en palier de 110 à 70 kt, puis ajustée pour stabiliser la vitesse. Pour simplifier, la vitesse indiquée est supposée égale à la vitesse vraie, le vent est négligé et l'assiette est représentée de manière indicative : elle augmente lorsque la vitesse diminue. La puissance et les performances réelles de l'avion ne sont pas modélisées ici. Lors du passage de 1013,25 à 1026 hPa, l'altitude indiquée augmente d'environ 357 ft, sans changement de la trajectoire.
+	
+	\subsubsection{Tableau de bord animé...}
+	
+	Comment s'articulent ces 6 instruments principaux lors d'un vol ? L'animation suivante vous en donnera un petit aperçu\footnote{Limites de cette "simulation" : les performances réelles de l'avion ne sont pas modélisées, les valeurs d'assiette sont purement indicatives}.
 
 	\begin{figure}[H]
 	\centering
@@ -534,6 +536,18 @@
 	\includegraphics[width=0.75\linewidth]{01-EtudeAeronefs/img/DR400plancheDeBord.jpg}
 	\legende{Planche de bord d'un DR400}{img:DR400plancheDeBord}
 	\end{figure}
+	
+	Les différentes phases du vol sont les suivantes :
+	\begin{enumerate}
+		\item Départ en vol en palier, au FL40 (4000 pieds sur l'altimètre relgé à 1013~hPa), vitesse stabilisé à 100 kts.
+		\item Le pilote met l'avion en virage à droite et en descente, sans modifier la puissance moteur. L'horizon et l'indicateur de virage s'incline. L'assiette négative est visible sur l'horizon artificiel. Comme le pilote ne réduit pas la puissance lors de la mise en descente, l'avion accélère. Les caps défilent sur le conservateur de cap.
+		\item A 3500 pieds, le pilote remet les ailes à plat : le virage s'arrête. Le cap se stabilise, l'avion est toujours en descente,à 1000 ft/min.
+		\item A 3000 pieds, le pilote stabilise l'altitude, toujours sans modification de la puissance moteur. On constate le retard de l'indication du variomètre sur la mise en palier. La vitesse revient à 110 kts.
+		\item Le pilote a atteint l'altitude de transition : il règle son altimètre que QNH, 1026 hPa. L'altitude indiquée par l'altimètre augmente.
+		\item Le pilote met l'avion en virage à gauche (en palier), en maintenant la puissance. Le virage est effectué à taux 1 (aile de la maquette sur le repère de l'indicateur de virage). A ce taux de virage, l'avion effectue un demi tour (180°) en une minute. On constate que l'inclinaison est légèrement inférieure à 20°.
+		\item Le pilote réduit la puissance pour réduire la vitesse vers 70 kts, toujours en virage à taux 1. On constate que l'inclinaison du virage diminue.
+		\item Le pilote remet les ailes à plat et conserve le palier. On constate que compte tenu de la vitesse de 70 kts, inférieure aux 110 kts d'origine, l'assiette est positive.
+	\end{enumerate}
 	
 	\subsection{Le glass cockpit}
 	

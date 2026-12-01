@@ -80,35 +80,35 @@
     \pgfmathsetmacro{\virageVol}{-\tauxVol/3}%
 
     \ifdim\tempsVol pt<2pt
-        \def\texteVol{Palier à 4\,000 ft, 110 kt, cap 075°, calage 1013,25 hPa.}%
+        \def\texteVol{1) Palier à 4\,000 ft, 110 kt, cap 075°, calage 1013,25 hPa.}%
     \else\ifdim\tempsVol pt<6pt
-        \def\texteVol{Virage à droite et descente à puissance constante, accélération vers 135 kt.}%
+        \def\texteVol{2) Virage à droite et en descente}%
     \else\ifdim\tempsVol pt<22pt
-        \def\texteVol{Virage à droite à 30° et descente, accélération vers 135 kt.}%
+        \def\texteVol{2) Virage à droite et en descente}%
     \else\ifdim\tempsVol pt<34pt
-        \def\texteVol{Virage à droite à 30° et descente à 135 kt.}%
+        \def\texteVol{2) Virage à droite et en descente}%
     \else\ifdim\tempsVol pt<38pt
-        \def\texteVol{À 3\,500 ft, retour ailes à plat en descente.}%
+        \def\texteVol{3) Ailes à plat en descente}%
     \else\ifdim\tempsVol pt<59pt
-        \def\texteVol{Descente à 1\,000 ft/min, ailes à plat, à 135 kt.}%
+        \def\texteVol{3) Ailes à plat en descente}%
     \else\ifdim\tempsVol pt<69pt
-        \def\texteVol{Arrondi vers 3\,000 ft : réduction de puissance et de vitesse.}%
+        \def\texteVol{4) Mise en palier 3\,000 ft}%
     \else\ifdim\tempsVol pt<74pt
-        \def\texteVol{Palier à 3\,000 ft : ralentissement vers 110 kt.}%
+        \def\texteVol{4) Mise en palier 3\,000 ft}%
     \else\ifdim\tempsVol pt<78pt
-        \def\texteVol{Réglage au QNH 1026 hPa : l'altitude indiquée augmente.}%
+        \def\texteVol{5) Réglage au QNH 1026 hPa}%
     \else\ifdim\tempsVol pt<83pt
-        \def\texteVol{Palier à 110 kt, ailes à plat, au QNH 1026 hPa.}%
+        \def\texteVol{5) Réglage au QNH 1026 hPa}%
     \else\ifdim\tempsVol pt<87pt
-        \def\texteVol{Mise en virage à gauche vers le taux 1 à 110 kt.}%
+        \def\texteVol{6) Virage à gauche à taux 1 à 110 kt}%
     \else\ifdim\tempsVol pt<117pt
-        \def\texteVol{Virage en palier à gauche au taux 1 à 110 kt : environ un quart de tour.}%
+        \def\texteVol{6) Virage à gauche à taux 1 à 110 kt}%
     \else\ifdim\tempsVol pt<147pt
-        \def\texteVol{Virage en palier au taux 1 : puissance réduite, vitesse vers 70 kt, inclinaison réduite.}%
+        \def\texteVol{7) Virage à gauche à taux 1 : réduction de puissance, vitesse descendant vers 70 kts}%
     \else\ifdim\tempsVol pt<151pt
-        \def\texteVol{À 70 kt, puissance ajustée et retour progressif ailes à plat.}%
+        \def\texteVol{8) Remise des ailes à plat, en palier, à 70 kts}%
     \else
-        \def\texteVol{Palier à 70 kt, puissance ajustée, ailes à plat, assiette positive.}%
+        \def\texteVol{8) Remise des ailes à plat, en palier, à 70 kts}%
     \fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi
 }
 
