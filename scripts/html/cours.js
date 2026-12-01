@@ -33,11 +33,13 @@
   close.type = "button";
   close.textContent = "Fermer";
   const enlarged = document.createElement("img");
-  dialog.append(close, enlarged);
+  const group = document.createElement("div");
+  group.className = "groupe-images";
+  dialog.append(close, enlarged, group);
   document.body.append(dialog);
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => {
-    if (event.target === dialog || event.target === enlarged) dialog.close();
+    if (event.target === dialog || event.target === enlarged || group.contains(event.target)) dialog.close();
   });
 
   document.querySelectorAll("main img").forEach(image => {
@@ -55,9 +57,50 @@
       }
     });
     function open() {
-      enlarged.src = image.currentSrc || image.src;
-      enlarged.alt = description;
+      const table = imageOnlyTable(image);
+      group.replaceChildren();
+      enlarged.hidden = Boolean(table);
+      group.hidden = !table;
+      if (table) {
+        group.append(cloneGroup(table));
+      } else {
+        enlarged.src = image.currentSrc || image.src;
+        enlarged.alt = description;
+      }
       dialog.showModal();
     }
   });
+
+  // Un tableau qui ne contient que des images forme un seul schéma : on l'agrandit en entier.
+  function imageOnlyTable(image) {
+    const table = image.closest("table");
+    if (!table || table.querySelectorAll("img").length < 2) return null;
+    const clone = table.cloneNode(true);
+    clone.querySelectorAll("img").forEach(item => item.remove());
+    return clone.textContent.trim() ? null : table;
+  }
+
+  function cloneGroup(table) {
+    const box = table.getBoundingClientRect();
+    const clone = table.cloneNode(true);
+    const originalImages = table.querySelectorAll("img");
+    const originalCells = [...table.querySelectorAll("td, th")];
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach(item => item.removeAttribute("id"));
+    clone.style.width = `${Math.min(window.innerWidth * .92, window.innerHeight * .75 * box.width / box.height, 1300)}px`;
+    clone.querySelectorAll("td, th").forEach((cell, index) => {
+      cell.style.width = `${originalCells[index].getBoundingClientRect().width / box.width * 100}%`;
+    });
+    clone.querySelectorAll("img").forEach((item, index) => {
+      const cell = originalImages[index].closest("td, th").getBoundingClientRect().width;
+      item.removeAttribute("class");
+      item.removeAttribute("role");
+      item.removeAttribute("tabindex");
+      item.removeAttribute("aria-label");
+      item.removeAttribute("height");
+      item.removeAttribute("width");
+      item.style.width = `${Math.min(100, originalImages[index].getBoundingClientRect().width / cell * 100)}%`;
+    });
+    return clone;
+  }
 }());
