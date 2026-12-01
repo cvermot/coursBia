@@ -97,6 +97,14 @@ def make_instrument_figures(work, env):
         raise RuntimeError(f"Figures d'instruments manquantes : {missing}")
 
 
+def make_organisation_figure(work, env):
+    run(["lualatex", "-jobname=organisation-html", "-interaction=nonstopmode", "-halt-on-error",
+         str(HTML_DIR / "organisation.tex")], work, env, "organisation-build.log")
+    run(["mutool", "draw", "-q", "-F", "png", "-r", "300", "-c", "rgba",
+         "-o", "organisation-html.png", "organisation-html.pdf", "1"],
+        work, env, "organisation-png.log")
+
+
 def make_animations(work, env):
     run(
         ["lualatex", "--output-format=dvi", "-jobname=animations", "-interaction=nonstopmode",
@@ -437,12 +445,26 @@ def animation_style(bounds):
     return f"aspect-ratio: {width} / {height}; --animation-width: {28 * width / height:.4f}rem"
 
 
-def assemble(work, output, animations):
+def rewrite_organisation(text):
+    if not re.search(r"\bid=['\"]organisation-de-lannee['\"]", text):
+        return text
+    pattern = (r"(<p\b[^>]*\bid=['\"]organisation-de-lannee['\"][^>]*>\s*"
+               r"<img\b[^>]*\bsrc=['\"])[^'\"]+")
+    text, count = re.subn(pattern, r"\1organisation-html.png", text, flags=re.DOTALL)
+    if count != 1:
+        raise RuntimeError("Schéma d'organisation de l'année introuvable dans le HTML.")
+    return text
+
+
+def assemble(work, output, animations, env):
     log = (work / "index.lg").read_text(encoding="utf-8", errors="replace")
     names = list(dict.fromkeys(re.findall(r"^File: (.+\.html)\s*$", log, re.MULTILINE)))
     if "index.html" not in names:
         raise RuntimeError("La page d'accueil HTML n'a pas été générée.")
     pages = {name: (work / name).read_text(encoding="utf-8") for name in names}
+    if any(re.search(r"\bid=['\"]organisation-de-lannee['\"]", text) for text in pages.values()):
+        make_organisation_figure(work, env)
+        pages = {name: rewrite_organisation(text) for name, text in pages.items()}
     repair_links(pages)
     instrument_pages = [name for name, text in pages.items()
                         if "un-badin-source-tikzinstrumentsbase" in parse_page(text).ids]
@@ -594,7 +616,7 @@ def main():
         make_instrument_figures(work, env)
         animations = make_animations(work, env)
         staging.mkdir()
-        assemble(work, staging, animations)
+        assemble(work, staging, animations, env)
         shutil.move(str(staging), output)
     print(f"Version HTML créée : {output / 'index.html'}")
 

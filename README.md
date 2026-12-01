@@ -55,7 +55,9 @@ Biber, LuaLaTeX, dvisvgm, extractbb et MuPDF ; elle est longue et demande
 plusieurs gigaoctets d'espace temporaire. Les animations sont conservées sous
 forme de SVG interactifs. Les illustrations PDF fixes et les instruments TikZ
 composites sont convertis en PNG transparents haute définition pour mieux
-préserver leurs dégradés et leurs détails. Certaines animations contiennent
+préserver leurs dégradés et leurs détails. Le schéma d'organisation annuelle,
+lorsqu'il est inclus, est lui aussi rendu en PNG pour conserver ses accents.
+Certaines animations contiennent
 beaucoup d'images : l'archive et son chargement peuvent donc être volumineux.
 
 Le contenu extrait peut ensuite être hébergé tel quel sur un site statique,

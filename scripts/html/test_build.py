@@ -102,6 +102,53 @@ class HtmlBuildTests(unittest.TestCase):
             self.assertEqual(build.rewrite_static_images(text, root),
                              '<img src="figure-.png"><img src="other.svg">')
 
+    def test_replaces_only_the_organisation_figure(self):
+        source = ("<p id='organisation-de-lannee'><img alt='[Picture]' src='index0x.svg' /></p>"
+                  "<p><img src='index1x.svg' /></p>")
+        self.assertEqual(build.rewrite_organisation(source),
+                         source.replace("index0x.svg", "organisation-html.png"))
+        with self.assertRaisesRegex(RuntimeError, "organisation"):
+            build.rewrite_organisation("<p id='organisation-de-lannee'>Figure absente</p>")
+
+    @unittest.skipUnless(all(shutil.which(tool) for tool in ("lualatex", "mutool", "make4ht")),
+                         "LuaLaTeX, TeX4ht et MuPDF sont nécessaires")
+    def test_organisation_figure_preserves_accents(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ("scripts/html/organisation.tex", "img/organisationAnnuelle.tex",
+                         "tikzlibrarytimeline.code.tex"):
+                destination = root / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(build.ROOT / name, destination)
+            build.make_organisation_figure(root, os.environ.copy())
+            text = subprocess.run(["mutool", "draw", "-q", "-F", "txt",
+                                   str(root / "organisation-html.pdf"), "1"],
+                                  check=True, capture_output=True, text=True).stdout
+            for word in ("Déc", "Fév", "Rentrée", "Étude", "Météorologie",
+                         "aérodynamique", "réglementation", "Vol simulé"):
+                self.assertIn(word.lower(), text.lower())
+            image = (root / "organisation-html.png").read_bytes()
+            self.assertTrue(image.startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertGreaterEqual(struct.unpack(">I", image[16:20])[0], 1200)
+            (root / "figure.tex").write_text(
+                r"""\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{tikz}
+\usepackage{fontawesome5}
+\usepackage{float}
+\begin{document}
+\input{img/organisationAnnuelle.tex}
+\end{document}
+""", encoding="utf-8")
+            result = subprocess.run(["make4ht", "-l", "-f", "html5", "-m", "draft",
+                                     "figure.tex", "2,mathml,svg"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            html = (root / "figure.html").read_text(encoding="utf-8")
+            self.assertIn("organisation-de-lannee", html)
+            self.assertIn("src='organisation-html.png'", build.rewrite_organisation(html))
+
     def test_replaces_motorisation_diagram_without_changing_other_images(self):
         with tempfile.TemporaryDirectory() as temp:
             text = ('<p><img src="before.svg"></p>'
