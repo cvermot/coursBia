@@ -1,4 +1,11 @@
 \documentclass[a4paper,12pt,oneside]{report} % définition des différents paramètres. Le dernier peut être de type report ou article (modifie le chapitrage)
+	\ifdefined\HCode
+		\input{scripts/html/flags.tex}
+	\else
+		\ifdefined\biaSVGextract
+			\input{scripts/html/flags.tex}
+		\fi
+	\fi
 	\usepackage{ae,lmodern}
 	\usepackage[french]{babel} %déclaration de la langue du document
 	\usepackage[utf8]{inputenc} %déclaration du jeu de caractères à utiliser
@@ -136,9 +143,28 @@
 %\newcommand{\activeranimations}{}
 %%%%%%%%%%%%%%%%%%%%Fin paramétrage
 \input{fonts/fonts.tex}
+\ifdefined\HCode
+\input{scripts/html/graphics.tex}
+\input{scripts/html/icones.tex}
+\renewcommand{\contour}[2]{#2}
+\renewcommand{\anglais}[1]{\HCode{<span class="anglais">(}#1\HCode{)</span>}}
+\renewcommand{\createbox}[3]{\HCode{<aside class="encadre #2"><div class="encadre-contenu">}#1\HCode{</div></aside>}}
+\newcounter{animationhtml}
+\RenewDocumentEnvironment{animateinline}{O{} m +b}{%
+	\stepcounter{animationhtml}%
+	\HCode{<object type="image/svg+xml" data="animations/animation-\arabic{animationhtml}.svg">Animation indisponible</object>}%
+}{}
+\fi
 	
 	\begin{document}
-	
+
+	\ifdefined\versionHtml
+	\begin{center}
+		{\Huge Cours BIA}\par
+		Brevet d'initiation aéronautique\par
+		Clément Vermot-Desroches
+	\end{center}
+	\else
 	\begin{titlepage}
 		\definecolor{couvertureMarine}{HTML}{12304A}
 		\definecolor{couvertureBleu}{HTML}{267C9D}
@@ -199,7 +225,9 @@
 		\end{tikzpicture}
 		\null
 	\end{titlepage}
+	\fi
 
+	\ifdefined\versionHtml\else
 	\begin{titlepage}
 		\null\vfill
 		\noindent\textbf{Illustrations de couverture}\par
@@ -213,7 +241,9 @@
 		\medskip
 		\noindent Les sources et licences détaillées figurent dans la bibliographie.
 	\end{titlepage}
+	\fi
 
+	\ifdefined\HCode\setcounter{tocdepth}{2}\fi
 	\tableofcontents
 	\newpage	
 	
@@ -289,7 +319,11 @@
 	\end{animateinline}
 	\end{figure}
 	
+	\ifdefined\HCode
+	Utilisez les commandes sous chaque illustration pour piloter l'animation.
+	\else
 	Ces animations ne sont pas supportées par tous les lecteurs PDF. En particulier, les lecteurs intégrés aux navigateurs (Chrome, Firefox, Edge...) ne prennent généralement pas en charge les animations. Le fonctionnement de celles-ci a été vérifié sur Adobe Acrobat Reader et Foxit Reader.
+	\fi
 	
 	\ifdefined\opendys 
 	\section{Notes concernant la version avec police OpenDyslexic}
@@ -382,7 +416,7 @@
 
 	
 %\chapter{Table des matières}
-	\setcounter{tocdepth}{7}
+	\ifdefined\HCode\setcounter{tocdepth}{2}\else\setcounter{tocdepth}{7}\fi
 	\tableofcontents
 	
 	\listoffigures
@@ -411,6 +445,7 @@
 	\printbibliography[heading=subbibintoc,title={Polices},keyword=police]
 	\printbibliography[heading=subbibintoc,title={Logiciels},type=proceedings]
 
+	\ifdefined\versionHtml\else
 	\definecolor{couvertureMarine}{HTML}{12304A}
 	\definecolor{couvertureBleu}{HTML}{267C9D}
 	\definecolor{couvertureOr}{HTML}{E8A94A}
@@ -467,5 +502,6 @@
 		\end{tikzpicture}
 		\null
 	\end{titlepage}
+	\fi
 
 \end{document}

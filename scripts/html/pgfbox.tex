@@ -1,0 +1,12 @@
+% Nested centered pgfboxes shift imported graphics with dvisvgm.
+\let\biaOriginalPgfbox\pgfbox
+\def\biaCenteredAlignment{center,center}
+\def\pgfbox[#1]#2{%
+  \def\biaAlignment{#1}%
+  \ifx\biaAlignment\biaCenteredAlignment
+    #2%
+  \else
+    \biaOriginalPgfbox[#1]{#2}%
+  \fi
+}
+\def\biaSVGimages{}

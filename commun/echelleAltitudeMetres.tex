@@ -43,7 +43,11 @@
 % étiquette d'axe "Altitude" déplacée plus à gauche pour ne pas être masquée
 \node[rotate=90] at (-2.0,\maxkm/2) {\large Altitude};
 
+\ifdefined\biaSVGimages
+\node[anchor=south west,inner sep=0pt] at (\positionMontagne,0) {\pgfuseimage{montagne}};
+\else
 \node at (\positionMontagne,0) {\pgfbox[0,0]{\pgfuseimage{montagne}}};
+\fi
 
 % --- Curseur triangulaire bleu sur le côté choisi (par défaut à droite) ---
 \begin{scope}
