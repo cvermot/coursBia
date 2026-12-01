@@ -61,8 +61,22 @@ lorsqu'il est inclus, est lui aussi rendu en PNG pour conserver ses accents.
 Certaines animations contiennent
 beaucoup d'images : l'archive et son chargement peuvent donc être volumineux.
 
-Le contenu extrait peut ensuite être hébergé tel quel sur un site statique,
-notamment GitHub Pages ; aucun déploiement n'est actuellement configuré.
+Le cours est publié à l'adresse [brevet.initiation.aero/cours/](https://brevet.initiation.aero/cours/).
+Le workflow « Publication GitHub Pages » reconstruit le site de `docs/` et y
+ajoute le dernier artefact `CoursBIA-HTML` disponible d'une génération réussie
+sur `main`. Il se lance après cette génération, lors des modifications de
+`docs/` sur `main` ou manuellement depuis l'onglet Actions. Les fichiers
+générés restent dans les artefacts Actions et ne sont pas ajoutés au dépôt.
+
+Dans les paramètres du dépôt, sous **Pages > Build and deployment**, sélectionner
+**GitHub Actions** comme source après avoir fusionné le workflow dans `main`.
+Conserver le domaine personnalisé existant, puis lancer au besoin le workflow
+de publication manuellement sur `main`.
+
+Les artefacts Actions expirent. Si aucun cours non expiré n'est disponible,
+le workflow affiche un avertissement et publie le site sans `/cours/` ; la
+prochaine génération HTML réussie rétablira le cours automatiquement. Une
+erreur de téléchargement ou une archive invalide interrompt la publication.
 
 ### Images extraites d'un livre
 

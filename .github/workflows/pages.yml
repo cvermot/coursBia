@@ -1,0 +1,116 @@
+name: Publication GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Génération HTML - Cours complet"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       contains(fromJSON('["schedule", "workflow_dispatch", "push"]'), github.event.workflow_run.event))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: read
+    steps:
+      - name: Récupérer la dernière version de main
+        id: checkout
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Construire le site Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+          build_revision: ${{ steps.checkout.outputs.commit }}
+
+      - name: Rechercher le dernier cours disponible
+        id: cours
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifacts=$(gh api --paginate --slurp \
+            "repos/$REPOSITORY/actions/artifacts?name=CoursBIA-HTML&per_page=100" |
+            jq -r '[.[].artifacts[] |
+              select(.name == "CoursBIA-HTML" and .expired == false and
+                     (.expires_at | fromdateiso8601 > now) and
+                     .workflow_run.head_branch == "main" and
+                     .workflow_run.head_repository_id == .workflow_run.repository_id)] |
+              sort_by(.created_at) | reverse | .[] | [.workflow_run.id, .id] | @tsv')
+          while IFS=$'\t' read -r run_id artifact_id; do
+            [ -n "$run_id" ] || continue
+            valid_run=$(gh api "repos/$REPOSITORY/actions/runs/$run_id" \
+              --jq 'select(.path == ".github/workflows/html.yml" and .status == "completed" and
+                           .conclusion == "success" and .head_branch == "main" and
+                           .head_repository.full_name == "'"$REPOSITORY"'" and
+                           (.event == "schedule" or .event == "workflow_dispatch" or .event == "push")) | .id')
+            if [ -n "$valid_run" ]; then
+              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+              echo "artifact_id=$artifact_id" >> "$GITHUB_OUTPUT"
+              echo "Cours HTML : exécution $run_id, artefact $artifact_id."
+              exit 0
+            fi
+          done <<< "$artifacts"
+          echo "::warning::Aucun artefact HTML non expiré : publication du site sans le cours."
+
+      - name: Télécharger le cours
+        if: steps.cours.outputs.artifact_id != ''
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ steps.cours.outputs.artifact_id }}
+          path: ./_site/cours
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.cours.outputs.run_id }}
+
+      - name: Vérifier le cours
+        if: steps.cours.outputs.artifact_id != ''
+        run: test -f _site/cours/index.html
+
+      - name: Préparer le site pour GitHub Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
