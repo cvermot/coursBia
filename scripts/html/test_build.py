@@ -213,10 +213,11 @@ class HtmlBuildTests(unittest.TestCase):
             root = Path(temp)
             shutil.copy2(build.ROOT / "scripts/html/icones.tex", root / "icones.tex")
             source = (r"\documentclass{article}" + "\n"
+                      + r'\newcommand{\fawsomeIcon}[2]{#2}\newcommand{\fawsomeIa}{\fawsomeIcon{"F544}{R}}' + "\n"
                       + "\n".join(r"\newcommand{\mdi" + name + "}{}" for name in names)
                       + "\n" + r"\ifdefined\HCode\input{icones.tex}\fi" + "\n"
                       + r"\begin{document}" + "\n"
-                      + " ".join(r"\mdi" + name for name in names) + "\n"
+                      + " ".join(r"\mdi" + name for name in names) + r" \fawsomeIa" + "\n"
                       + r"\end{document}")
             (root / "icons.tex").write_text(source, encoding="utf-8")
             result = subprocess.run(["make4ht", "-l", "-f", "html5", "icons.tex", "2,mathml,svg"],
@@ -228,6 +229,7 @@ class HtmlBuildTests(unittest.TestCase):
                 self.assertIn(char, text)
                 self.assertIn(f"aria-label='{label}'", text)
             self.assertEqual(text.count("class='icone-mdi'"), len(names))
+            self.assertIn("class='icone-fa'>\uf544", text)
 
     def test_glossary_page_numbers_become_links_to_occurrences(self):
         pages = {
