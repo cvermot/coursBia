@@ -1,0 +1,61 @@
+% Depuis la racine du dépôt : pdflatex -halt-on-error tests/tdb-animation.tex
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{ifthen}
+\usepackage{tikz}
+\usepackage{animate}
+\input{01-EtudeAeronefs/img/instruments/instruments.tex}
+
+\newcommand{\verifierTdB}[1]{%
+    \pgfmathparse{#1}%
+    \ifdim\pgfmathresult pt<0.5pt
+        \errmessage{Test du tableau de bord échoué à l'image \i : #1}%
+    \fi
+}
+
+\begin{document}
+\gdef\tdbCapCumule{75}\gdef\tdbTauxPrecedent{0}
+\foreach \i in {0,...,1185}{%
+    \tdbCalculVol{\i/5}%
+    \ifnum\i>0
+        \verifierTdB{abs(\altitudeVol-\altitudePrecedente-(\vzPrecedent+\vzVol)/600)<0.04}%
+        \verifierTdB{abs(Mod(\capVol-\capPrecedent+540,360)-180-(\tauxPrecedent+\tauxVol)/10)<0.01}%
+    \fi
+    \verifierTdB{abs(\altitudeIndiquee-\altitudeVol-28*(\calageVol-1013))<0.03}%
+    \verifierTdB{abs(\virageVol+\tauxVol/3)<0.001}%
+    \verifierTdB{abs(\tauxVol-9.81*180/pi*tan(\inclinaisonVol)/(\vitesseVol*0.514444))<0.03}%
+    \ifnum\i<11
+        \verifierTdB{abs(\altitudeVol-5500)<0.01 && abs(\capVol-75)<0.01 && \vitesseVol==110 && \vzVol==0}%
+    \fi
+    \ifnum\i>839
+        \ifnum\i<866
+            \verifierTdB{\vzVol==0 && \vitesseVol==110 && \tauxVol==0 && \calageVol==1026}%
+        \fi
+    \fi
+    \ifnum\i=320
+        \verifierTdB{abs(\altitudeVol-4500)<0.01 && abs(\inclinaisonVol-30)<0.01}%
+    \fi
+    \ifnum\i=795
+        \verifierTdB{abs(\altitudeVol-3000)<0.01 && \vzVol==0}%
+    \fi
+    \ifnum\i=840
+        \verifierTdB{abs(\altitudeIndiquee-3364)<0.01 && \calageVol==1026}%
+    \fi
+    \ifnum\i=885
+        \verifierTdB{abs(\tauxVol+3)<0.01 && abs(\inclinaisonVol+16.8)<0.1}%
+        \xdef\capDebutTauxUn{\capVol}%
+    \fi
+    \ifnum\i=1035
+        \verifierTdB{abs(Mod(\capDebutTauxUn-\capVol+360,360)-90)<0.05 && \vitesseVol==110}%
+        \xdef\capDebutRalentissement{\capVol}%
+    \fi
+    \ifnum\i=1185
+        \verifierTdB{abs(Mod(\capDebutRalentissement-\capVol+360,360)-90)<0.05 && \vitesseVol==80 && abs(\inclinaisonVol+12.39)<0.1}%
+    \fi
+    \xdef\altitudePrecedente{\altitudeVol}%
+    \xdef\vzPrecedent{\vzVol}%
+    \xdef\capPrecedent{\capVol}%
+    \xdef\tauxPrecedent{\tauxVol}%
+}
+Vérifications du scénario terminées.
+\end{document}

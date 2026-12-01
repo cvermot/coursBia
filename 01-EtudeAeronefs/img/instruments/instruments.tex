@@ -384,3 +384,131 @@
     \end{tikzpicture}
 }
 
+% Paramètres du scénario, le temps étant exprimé en secondes.
+\newcommand{\tdbCalculVol}[1]{%
+    \pgfmathsetmacro{\tempsVol}{#1}%
+    % Descente : raccords linéaires du variomètre et intégration de Vz.
+    \ifdim\tempsVol pt<2pt
+        \def\altitudeVol{5500}\def\vzVol{0}%
+    \else\ifdim\tempsVol pt<6pt
+        \pgfmathsetmacro{\vzVol}{-250*(\tempsVol-2)}%
+        \pgfmathsetmacro{\altitudeVol}{5500-(\tempsVol-2)^2*25/12}%
+    \else\ifdim\tempsVol pt<149pt
+        \def\vzVol{-1000}%
+        \pgfmathsetmacro{\altitudeVol}{5466.66667-(\tempsVol-6)*50/3}%
+    \else\ifdim\tempsVol pt<159pt
+        \pgfmathsetmacro{\vzVol}{-1000+100*(\tempsVol-149)}%
+        \pgfmathsetmacro{\altitudeVol}{3083.33333-(\tempsVol-149)*50/3+(\tempsVol-149)^2*5/6}%
+    \else
+        \def\altitudeVol{3000}\def\vzVol{0}%
+    \fi\fi\fi\fi
+
+    \ifdim\tempsVol pt<2pt
+        \def\vitesseVol{110}%
+    \else\ifdim\tempsVol pt<22pt
+        \pgfmathsetmacro{\vitesseVol}{110+25*(\tempsVol-2)/20}%
+    \else\ifdim\tempsVol pt<149pt
+        \def\vitesseVol{135}%
+    \else\ifdim\tempsVol pt<164pt
+        \pgfmathsetmacro{\vitesseVol}{135-25*(\tempsVol-149)/15}%
+    \else\ifdim\tempsVol pt<207pt
+        \def\vitesseVol{110}%
+    \else
+        \pgfmathsetmacro{\vitesseVol}{110-(\tempsVol-207)}%
+    \fi\fi\fi\fi\fi
+    \pgfmathtruncatemacro{\vitesseBadin}{round(\vitesseVol)}%
+
+    \ifdim\tempsVol pt<164pt
+        \def\calageVol{1013}%
+    \else\ifdim\tempsVol pt<168pt
+        \pgfmathsetmacro{\calageVol}{1013+13*(\tempsVol-164)/4}%
+    \else
+        \def\calageVol{1026}%
+    \fi\fi
+    \pgfmathsetmacro{\altitudeIndiquee}{\altitudeVol+28*(\calageVol-1013)}%
+    \pgfmathsetmacro{\assietteVol}{\vzVol/200}%
+
+    % Virage coordonné : vitesse indiquée approximée à la vitesse vraie.
+    \ifdim\tempsVol pt<2pt
+        \def\inclinaisonVol{0}\def\tauxVol{0}%
+    \else\ifdim\tempsVol pt<68pt
+        \ifdim\tempsVol pt<6pt
+            \pgfmathsetmacro{\inclinaisonVol}{30*(\tempsVol-2)/4}%
+        \else\ifdim\tempsVol pt<64pt
+            \def\inclinaisonVol{30}%
+        \else
+            \pgfmathsetmacro{\inclinaisonVol}{30*(68-\tempsVol)/4}%
+        \fi\fi
+        \pgfmathsetmacro{\tauxVol}{9.81*180/pi*tan(\inclinaisonVol)/(\vitesseVol*0.514444)}%
+    \else\ifdim\tempsVol pt<173pt
+        \def\inclinaisonVol{0}\def\tauxVol{0}%
+    \else
+        \ifdim\tempsVol pt<177pt
+            \pgfmathsetmacro{\tauxVol}{-3*(\tempsVol-173)/4}%
+        \else
+            \def\tauxVol{-3}%
+        \fi
+        \pgfmathsetmacro{\inclinaisonVol}{atan(\tauxVol*pi/180*\vitesseVol*0.514444/9.81)}%
+    \fi\fi\fi
+    % Intégration trapézoïdale à 5 images/s, y compris pendant les raccords.
+    \pgfmathsetmacro{\capVol}{Mod(\tdbCapCumule+(\tdbTauxPrecedent+\tauxVol)/10+360,360)}%
+    \xdef\tdbCapCumule{\capVol}%
+    \xdef\tdbTauxPrecedent{\tauxVol}%
+    % L'indicateur de virage est positif à gauche, contrairement au cap.
+    \pgfmathsetmacro{\virageVol}{-\tauxVol/3}%
+
+    \ifdim\tempsVol pt<2pt
+        \def\texteVol{Palier au FL55, 110 kt, cap 075°, calage 1013 hPa.}%
+    \else\ifdim\tempsVol pt<6pt
+        \def\texteVol{Mise en virage à droite et en descente, accélération vers 135 kt.}%
+    \else\ifdim\tempsVol pt<22pt
+        \def\texteVol{Virage à droite à 30° et descente, accélération vers 135 kt.}%
+    \else\ifdim\tempsVol pt<64pt
+        \def\texteVol{Virage à droite à 30° et descente à 135 kt.}%
+    \else\ifdim\tempsVol pt<68pt
+        \def\texteVol{À 4\,500 ft, retour ailes à plat en descente.}%
+    \else\ifdim\tempsVol pt<149pt
+        \def\texteVol{Descente à 1\,000 ft/min, ailes à plat, à 135 kt.}%
+    \else\ifdim\tempsVol pt<159pt
+        \def\texteVol{Arrondi vers 3\,000 ft et réduction de vitesse.}%
+    \else\ifdim\tempsVol pt<164pt
+        \def\texteVol{Palier à 3\,000 ft, retour vers 110 kt.}%
+    \else\ifdim\tempsVol pt<168pt
+        \def\texteVol{Réglage au QNH 1026 hPa : l'altitude indiquée augmente.}%
+    \else\ifdim\tempsVol pt<173pt
+        \def\texteVol{Palier à 110 kt, ailes à plat, au QNH 1026 hPa.}%
+    \else\ifdim\tempsVol pt<177pt
+        \def\texteVol{Mise en virage à gauche vers le taux 1 à 110 kt.}%
+    \else\ifdim\tempsVol pt<207pt
+        \def\texteVol{Virage à gauche au taux 1 à 110 kt : environ un quart de tour.}%
+    \else
+        \def\texteVol{Virage à gauche au taux 1 : ralentissement vers 80 kt, l'inclinaison diminue.}%
+    \fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi
+}
+
+\newcommand{\tdbImageVol}[1]{%
+    \tdbCalculVol{#1}%
+    \begin{minipage}{0.9\linewidth}
+        \centering
+        \parbox[c][2.8em][c]{\linewidth}{\centering\texteVol}\par
+        \resizebox{0.95\linewidth}{!}{%
+            \dessinerTdB{vitesse=\vitesseBadin, altitude=\altitudeIndiquee,
+                calageAltitude=\calageVol, vz=\vzVol, cap=\capVol,
+                assiette=\assietteVol, inclinaison=\inclinaisonVol,
+                derapage=0, virage=\virageVol, afficherT=false}%
+        }%
+    \end{minipage}%
+}
+
+\newcommand{\dessinerTdBAnime}{%
+    \begingroup
+    \gdef\tdbCapCumule{75}\gdef\tdbTauxPrecedent{0}%
+    \ifdefined\activeranimations
+        \begin{animateinline}[controls]{5}
+            \multiframe{1186}{i=0+1}{\tdbImageVol{\i/5}}
+        \end{animateinline}%
+    \else
+        \tdbImageVol{0}%
+    \fi
+    \endgroup
+}
