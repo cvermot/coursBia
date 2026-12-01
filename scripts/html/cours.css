@@ -21,6 +21,10 @@
   src: url("fonts/materialdesignicons-webfont.ttf") format("truetype");
 }
 @font-face {
+  font-family: FontAwesome;
+  src: url("fonts/FontAwesome7Free-Solid-900.otf") format("opentype");
+}
+@font-face {
   font-family: OpenDyslexic;
   src: url("fonts/OpenDyslexic-Bold-Italic.otf") format("opentype");
   font-weight: 700;
@@ -231,27 +235,47 @@ main img[role="button"]:focus-visible { outline: 3px solid #e8a94a; outline-offs
 .visionneuse button { cursor: pointer; font: inherit; }
 main .encadre {
   --couleur: #267c9d;
-  margin: 1.2rem 0;
-  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: .625rem 0;
+  padding: .75rem 1.125rem;
   border: .12rem solid color-mix(in srgb, var(--couleur) 80%, white);
   border-radius: .5rem;
   background: color-mix(in srgb, var(--couleur) 10%, white);
 }
-main .encadre::before { display: block; color: var(--couleur); font-weight: bold; }
-main .encadre.blue { --couleur: #0000ff; }
-main .encadre.red { --couleur: #ff0000; }
+main .encadre::before {
+  flex: 0 0 2.375rem;
+  font-family: FontAwesome;
+  font-size: 1.875rem;
+  font-weight: normal;
+  line-height: 1;
+  color: var(--couleur);
+  text-align: center;
+}
+main .encadre-contenu { min-width: 0; }
+main .encadre-contenu::before { display: block; color: var(--couleur); font-weight: bold; }
+main .encadre.blue { --couleur: #0000ee; }
+main .encadre.red { --couleur: #d80000; }
 main .encadre.darkspringgreen { --couleur: #177345; }
-main .encadre.black { --couleur: #000000; }
+main .encadre.black { --couleur: #333333; }
 main .encadre.violet { --couleur: #800080; }
-main .encadre.orange { --couleur: #ff8000; }
-main .encadre.magenta { --couleur: #ff00ff; }
-main .encadre.blue::before { content: "Question"; }
-main .encadre.red::before { content: "Attention"; }
-main .encadre.darkspringgreen::before { content: "Information"; }
-main .encadre.black::before { content: "Histoire"; }
-main .encadre.violet::before { content: "Astuce"; }
-main .encadre.orange::before { content: "Exemple"; }
-main .encadre.magenta::before { content: "Définition"; }
+main .encadre.orange { --couleur: #cb6500; }
+main .encadre.magenta { --couleur: #d000d0; }
+main .encadre.blue::before { content: "\f059"; }
+main .encadre.red::before { content: "\f06a"; }
+main .encadre.darkspringgreen::before { content: "\f05a"; }
+main .encadre.black::before { content: "\f02d"; }
+main .encadre.violet::before { content: "\f0eb"; }
+main .encadre.orange::before { content: "\f002"; }
+main .encadre.magenta::before { content: "\f013"; }
+main .encadre.blue .encadre-contenu::before { content: "Question"; }
+main .encadre.red .encadre-contenu::before { content: "Attention"; }
+main .encadre.darkspringgreen .encadre-contenu::before { content: "Information"; }
+main .encadre.black .encadre-contenu::before { content: "Histoire"; }
+main .encadre.violet .encadre-contenu::before { content: "Astuce"; }
+main .encadre.orange .encadre-contenu::before { content: "Exemple"; }
+main .encadre.magenta .encadre-contenu::before { content: "Définition"; }
 .anglais { color: #0000ff; font-style: italic; }
 .crosslinks { display: none; }
 .navigation-pages {

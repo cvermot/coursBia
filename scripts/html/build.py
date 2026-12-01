@@ -24,6 +24,8 @@ FONT_FILES = (
     "OpenDyslexic-Italic.otf",
     "OpenDyslexic-Bold-Italic.otf",
     "OpenDyslexic-OFL.txt",
+    "FontAwesome7Free-Solid-900.otf",
+    "FontAwesome-OFL.txt",
     "materialdesignicons-webfont.ttf",
     "MaterialDesignIcons-LICENSE.txt",
     "Apache-2.0.txt",

@@ -11,6 +11,32 @@ import build
 
 
 class HtmlBuildTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
+    def test_encadre_keeps_paragraphs_and_figures_inside_content(self):
+        source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
+        definition = next(line for line in source.splitlines()
+                          if line.startswith(r"\renewcommand{\createbox}"))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "encadre.tex").write_text(
+                r"\documentclass{article}" "\n"
+                r"\newcommand{\createbox}[3]{}" "\n"
+                + definition + "\n"
+                r"\begin{document}" "\n"
+                r"\createbox{Premier paragraphe.\par Deuxième paragraphe."
+                r"\begin{figure}\caption{Illustration}\end{figure}}{red}{}" "\n"
+                r"\end{document}", encoding="utf-8")
+            result = subprocess.run(["make4ht", "-l", "-f", "html5", "encadre.tex", "2,mathml,svg"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            html = (root / "encadre.html").read_text(encoding="utf-8")
+            start = html.index("<aside class='encadre red'>")
+            end = html.index("</aside>", start)
+            content = html[start:end]
+            self.assertIn("class='encadre-contenu'", content)
+            self.assertIn("Deuxième paragraphe", content)
+            self.assertIn("Illustration", content)
+
     @unittest.skipUnless(shutil.which("make4ht") and shutil.which("lualatex"),
                          "TeX4ht et LuaLaTeX sont nécessaires")
     def test_html_and_animation_extraction_share_release_flags(self):

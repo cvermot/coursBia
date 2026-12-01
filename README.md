@@ -33,6 +33,7 @@ contient toutes les ressources nécessaires : extraire l'archive puis ouvrir
 changer de chapitre et le bouton « Police OpenDyslexic » active la police locale.
 Cliquer sur une image permet de l'agrandir, puis de la refermer.
 JavaScript doit être activé pour ces fonctions et pour les animations interactives.
+Les encadrés utilisent la police Font Awesome locale, comme le PDF.
 
 La compilation HTML définit `\versionHtml` et `\activerrelease` : comme le PDF
 de publication, elle exclut les parties réservées aux versions de travail,
