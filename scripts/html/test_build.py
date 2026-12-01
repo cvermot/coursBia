@@ -11,6 +11,44 @@ import build
 
 
 class HtmlBuildTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("make4ht") and shutil.which("lualatex"),
+                         "TeX4ht et LuaLaTeX sont nécessaires")
+    def test_html_and_animation_extraction_share_release_flags(self):
+        source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
+        preamble = source.split(r"\usepackage{ae,lmodern}", 1)[0]
+        document = (preamble + r"""
+\begin{document}
+\ifdefined\versionHtml\typeout{VERSION-HTML-OUI}\else\typeout{VERSION-HTML-NON}\fi
+\ifdefined\activerrelease\typeout{RELEASE-OUI}\else\typeout{RELEASE-NON}\fi
+\ifdefined\versionHtml\else Page de titre PDF uniquement.\fi
+\ifdefined\activerrelease\else Contenu de travail uniquement.\fi
+\end{document}
+""")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "scripts/html").mkdir(parents=True)
+            shutil.copy2(build.ROOT / "scripts/html/flags.tex", root / "scripts/html/flags.tex")
+            (root / "flags-test.tex").write_text(document, encoding="utf-8")
+            cases = (
+                (["make4ht", "-l", "-f", "html5", "flags-test.tex", "2,mathml,svg"], True, True),
+                (["lualatex", "-interaction=nonstopmode", "-halt-on-error",
+                  r"\def\biaSVGextract{}\input{flags-test.tex}"], True, True),
+                (["lualatex", "-interaction=nonstopmode", "-halt-on-error",
+                  "flags-test.tex"], False, False),
+                (["lualatex", "-interaction=nonstopmode", "-halt-on-error",
+                  r"\def\activerrelease{}\input{flags-test.tex}"], False, True),
+            )
+            for command, html_version, release in cases:
+                result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                log = (root / "flags-test.log").read_text(encoding="utf-8", errors="replace")
+                self.assertIn(f"VERSION-HTML-{'OUI' if html_version else 'NON'}", log)
+                self.assertIn(f"RELEASE-{'OUI' if release else 'NON'}", log)
+                if command[0] == "make4ht":
+                    html = (root / "flags-test.html").read_text(encoding="utf-8")
+                    self.assertNotIn("Page de titre PDF uniquement", html)
+                    self.assertNotIn("Contenu de travail uniquement", html)
+
     @unittest.skipUnless(shutil.which("mutool"), "MuPDF est nécessaire")
     def test_pdf_conversion_preserves_detail_for_small_and_large_pages(self):
         converter = build.ROOT / "scripts/html/pdf2svg"

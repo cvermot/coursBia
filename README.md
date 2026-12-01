@@ -34,6 +34,14 @@ changer de chapitre et le bouton « Police OpenDyslexic » active la police loca
 Cliquer sur une image permet de l'agrandir, puis de la refermer.
 JavaScript doit être activé pour ces fonctions et pour les animations interactives.
 
+La compilation HTML définit `\versionHtml` et `\activerrelease` : comme le PDF
+de publication, elle exclut les parties réservées aux versions de travail,
+dont le chapitre Histoire, le dossier de vol et les questions de réflexion.
+Pour réserver un passage au PDF, utiliser
+`\ifdefined\versionHtml\else ... \fi` ; pour un passage propre au HTML, utiliser
+`\ifdefined\versionHtml ... \fi`. Ces conditions s'appliquent aussi à
+l'extraction des animations HTML.
+
 Pour générer cette version localement avec Docker, à la racine du dépôt :
 
 ```sh

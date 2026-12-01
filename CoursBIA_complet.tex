@@ -1,4 +1,11 @@
 \documentclass[a4paper,12pt,oneside]{report} % définition des différents paramètres. Le dernier peut être de type report ou article (modifie le chapitrage)
+	\ifdefined\HCode
+		\input{scripts/html/flags.tex}
+	\else
+		\ifdefined\biaSVGextract
+			\input{scripts/html/flags.tex}
+		\fi
+	\fi
 	\usepackage{ae,lmodern}
 	\usepackage[french]{babel} %déclaration de la langue du document
 	\usepackage[utf8]{inputenc} %déclaration du jeu de caractères à utiliser
@@ -151,7 +158,7 @@
 	
 	\begin{document}
 
-	\ifdefined\HCode
+	\ifdefined\versionHtml
 	\begin{center}
 		{\Huge Cours BIA}\par
 		Brevet d'initiation aéronautique\par
@@ -220,6 +227,7 @@
 	\end{titlepage}
 	\fi
 
+	\ifdefined\versionHtml\else
 	\begin{titlepage}
 		\null\vfill
 		\noindent\textbf{Illustrations de couverture}\par
@@ -233,6 +241,7 @@
 		\medskip
 		\noindent Les sources et licences détaillées figurent dans la bibliographie.
 	\end{titlepage}
+	\fi
 
 	\ifdefined\HCode\setcounter{tocdepth}{2}\fi
 	\tableofcontents
@@ -436,7 +445,7 @@
 	\printbibliography[heading=subbibintoc,title={Polices},keyword=police]
 	\printbibliography[heading=subbibintoc,title={Logiciels},type=proceedings]
 
-	\ifdefined\HCode\else
+	\ifdefined\versionHtml\else
 	\definecolor{couvertureMarine}{HTML}{12304A}
 	\definecolor{couvertureBleu}{HTML}{267C9D}
 	\definecolor{couvertureOr}{HTML}{E8A94A}
