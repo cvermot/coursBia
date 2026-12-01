@@ -8,3 +8,7 @@
 \renewcommand{\mdiMilitaire}{\biaIconeHtml{F0787}{Événement militaire}}
 \renewcommand{\mdiGreen}{\biaIconeHtml{F032A}{Aviation verte}}
 \renewcommand{\mdiFemale}{\biaIconeHtml{F029C}{Femmes}}
+
+% Toute icône Font Awesome définie dans fonts/fonts.tex via \fawsomeIcon{code}{repli}
+% devient automatiquement un caractère de la police locale.
+\renewcommand{\fawsomeIcon}[2]{\HCode{<span class="icone-fa" aria-hidden="true">&##\number#1;</span>}}

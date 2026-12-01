@@ -229,6 +229,16 @@ class HtmlBuildTests(unittest.TestCase):
                 self.assertIn(f"aria-label='{label}'", text)
             self.assertEqual(text.count("class='icone-mdi'"), len(names))
 
+    def test_glossary_page_numbers_become_links_to_occurrences(self):
+        pages = {
+            "a.html": "<p><a class='glossary' href='b.html#glo_aile'>aile</a> <a class='glossary' href='b.html#glo_aile'>aile</a></p>",
+            "b.html": "<a id='glo_aile'></a><b>aile</b></dt><dd class='description'><p> Surface. 415, 420</p><div></div></dd>",
+        }
+        result = build.link_glossary_numbers(pages)
+        self.assertIn("id='gref-aile-2'", result["a.html"])
+        self.assertIn("<a href='a.html#gref-aile-1' title='Occurrence 1'>1</a>, <a href='a.html#gref-aile-2'", result["b.html"])
+        self.assertNotIn("415", result["b.html"])
+
     def test_timeline_events_become_cards_with_caption_under_the_image(self):
         table = (
             "<table class='tabular' id='TBL-1'><tr>"

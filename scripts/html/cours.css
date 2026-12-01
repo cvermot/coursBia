@@ -46,6 +46,11 @@ main .icone-mdi, html.opendys main .icone-mdi {
   font-size: 2em;
   line-height: 1;
 }
+main .icone-fa, html.opendys main .icone-fa {
+  font-family: FontAwesome !important;
+  font-style: normal;
+  font-weight: 900;
+}
 body {
   max-width: 76rem;
   margin: 0 auto;
@@ -293,3 +298,4 @@ main .encadre.magenta .encadre-contenu::before { content: "Définition"; }
   main { margin: .5rem; }
   main.frise-chronologique .evenement-corps { grid-template-columns: minmax(0, 1fr); }
 }
+.glossaire-renvois { font-size: .85em; white-space: nowrap; }

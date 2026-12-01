@@ -341,6 +341,36 @@ def deduplicate_toc(text):
                   text, flags=re.DOTALL)
 
 
+def link_glossary_numbers(pages):
+    """Remplace les numéros de page du glossaire par des liens vers chaque occurrence."""
+    reference = re.compile(r"<a\b([^>]*?)\bclass=(['\"])glossary\2([^>]*?)\bhref=(['\"])[^'\"#]*#glo_([^'\"]+)\4")
+    occurrences = {}
+    result = {}
+    for name, text in pages.items():
+        def tag(match):
+            term = match.group(5)
+            items = occurrences.setdefault(term, [])
+            anchor = f"gref-{term}-{len(items) + 1}"
+            items.append((name, anchor))
+            return match.group().replace("<a ", f"<a id='{anchor}' ", 1)
+        result[name] = reference.sub(tag, text)
+
+    entry = re.compile(r"(<a id=(['\"])glo_([^'\"]+)\2></a>.*?<dd\b[^>]*>)(.*?)(</dd>)", re.DOTALL)
+    numbers = re.compile(r"[ \t]*\d+(?:[,–-]\s*\d+)*\s*(</p>)(?!.*</p>)", re.DOTALL)
+
+    def replace(match):
+        term, body = match.group(3), match.group(4)
+        links = ", ".join(f"<a href='{html.escape(page, quote=True)}#{anchor}' title='Occurrence {i}'>{i}</a>"
+                          for i, (page, anchor) in enumerate(occurrences.get(term, []), 1))
+        suffix = f" <span class='glossaire-renvois'>{links}</span>" if links else ""
+        body = numbers.sub(lambda m: suffix + m.group(1), body, count=1)
+        return match.group(1) + body + match.group(5)
+    for name, text in result.items():
+        if "glo_" in text and "<dd class='description'>" in text:
+            result[name] = entry.sub(replace, text)
+    return result
+
+
 def repair_glossary_toc(text, destination):
     def replace(match):
         entry = match.group()
@@ -479,6 +509,7 @@ def assemble(work, output, animations, env):
     if len(glossary) != 1:
         raise RuntimeError("Entrée de glossaire absente ou ambiguë dans le sommaire.")
     pages = {name: repair_glossary_toc(text, glossary[0]) for name, text in pages.items()}
+    pages = link_glossary_numbers(pages)
     entries = []
     seen = set()
     for url, title, level in parse_page(pages["index.html"]).toc:
