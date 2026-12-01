@@ -15,47 +15,59 @@
 
 \begin{document}
 \gdef\tdbCapCumule{75}\gdef\tdbTauxPrecedent{0}
-\foreach \i in {0,...,1185}{%
-    \tdbCalculVol{\i/5}%
+\foreach \i in {0,...,2340}{%
+    \tdbCalculVol{\i/15}%
     \ifnum\i>0
-        \verifierTdB{abs(\altitudeVol-\altitudePrecedente-(\vzPrecedent+\vzVol)/600)<0.04}%
-        \verifierTdB{abs(Mod(\capVol-\capPrecedent+540,360)-180-(\tauxPrecedent+\tauxVol)/10)<0.01}%
+        \verifierTdB{abs(\altitudeVol-\altitudePrecedente-(\vzPrecedent+\vzVol)/1800)<0.04}%
+        \verifierTdB{abs(Mod(\capVol-\capPrecedent+540,360)-180-(\tauxPrecedent+\tauxVol)/30)<0.01}%
+        \verifierTdB{abs(\assietteVol-\assiettePrecedente)<0.1}%
     \fi
-    \verifierTdB{abs(\altitudeIndiquee-\altitudeVol-28*(\calageVol-1013))<0.03}%
+    \verifierTdB{abs(\altitudeIndiquee-\altitudeVol-28*(\calageVol-1013.25))<0.03}%
     \verifierTdB{abs(\virageVol+\tauxVol/3)<0.001}%
     \verifierTdB{abs(\tauxVol-9.81*180/pi*tan(\inclinaisonVol)/(\vitesseVol*0.514444))<0.03}%
-    \ifnum\i<11
-        \verifierTdB{abs(\altitudeVol-5500)<0.01 && abs(\capVol-75)<0.01 && \vitesseVol==110 && \vzVol==0}%
+    \ifnum\i>1755
+        \ifnum\i<2206
+            \verifierTdB{\vitesseVol<=\vitessePrecedente+0.001 && \assietteVol>=\assiettePrecedente-0.001 && \inclinaisonVol>=\inclinaisonPrecedente-0.001 && abs(\tauxVol+3)<0.01}%
+        \fi
     \fi
-    \ifnum\i>839
-        \ifnum\i<866
+    \ifnum\i<31
+        \verifierTdB{abs(\altitudeVol-4000)<0.01 && abs(\capVol-75)<0.01 && \vitesseVol==110 && \vzVol==0 && \assietteVol==0 && \calageVol==1013.25}%
+    \fi
+    \ifnum\i>1169
+        \ifnum\i<1246
             \verifierTdB{\vzVol==0 && \vitesseVol==110 && \tauxVol==0 && \calageVol==1026}%
         \fi
     \fi
-    \ifnum\i=320
-        \verifierTdB{abs(\altitudeVol-4500)<0.01 && abs(\inclinaisonVol-30)<0.01}%
+    \ifnum\i=510
+        \verifierTdB{abs(\altitudeVol-3500)<0.01 && abs(\inclinaisonVol-30)<0.01}%
     \fi
-    \ifnum\i=795
+    \ifnum\i=1035
         \verifierTdB{abs(\altitudeVol-3000)<0.01 && \vzVol==0}%
     \fi
-    \ifnum\i=840
-        \verifierTdB{abs(\altitudeIndiquee-3364)<0.01 && \calageVol==1026}%
+    \ifnum\i=1170
+        \verifierTdB{abs(\altitudeIndiquee-3357)<0.01 && \calageVol==1026}%
     \fi
-    \ifnum\i=885
+    \ifnum\i=1305
         \verifierTdB{abs(\tauxVol+3)<0.01 && abs(\inclinaisonVol+16.8)<0.1}%
         \xdef\capDebutTauxUn{\capVol}%
     \fi
-    \ifnum\i=1035
-        \verifierTdB{abs(Mod(\capDebutTauxUn-\capVol+360,360)-90)<0.05 && \vitesseVol==110}%
+    \ifnum\i=1755
+        \verifierTdB{abs(Mod(\capDebutTauxUn-\capVol+360,360)-90)<0.1 && \vitesseVol==110}%
         \xdef\capDebutRalentissement{\capVol}%
     \fi
-    \ifnum\i=1185
-        \verifierTdB{abs(Mod(\capDebutRalentissement-\capVol+360,360)-90)<0.05 && \vitesseVol==80 && abs(\inclinaisonVol+12.39)<0.1}%
+    \ifnum\i=2205
+        \verifierTdB{abs(Mod(\capDebutRalentissement-\capVol+360,360)-90)<0.1 && \vitesseVol==70 && abs(\inclinaisonVol+10.9)<0.1 && \assietteVol>0}%
+    \fi
+    \ifnum\i>2264
+        \verifierTdB{\vitesseVol==70 && \vzVol==0 && \inclinaisonVol==0 && \tauxVol==0 && \assietteVol>0}%
     \fi
     \xdef\altitudePrecedente{\altitudeVol}%
     \xdef\vzPrecedent{\vzVol}%
     \xdef\capPrecedent{\capVol}%
     \xdef\tauxPrecedent{\tauxVol}%
+    \xdef\assiettePrecedente{\assietteVol}%
+    \xdef\vitessePrecedente{\vitesseVol}%
+    \xdef\inclinaisonPrecedente{\inclinaisonVol}%
 }
 Vérifications du scénario terminées.
 \end{document}
