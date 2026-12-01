@@ -114,7 +114,7 @@ def make_animations(work, env):
         work, env, "animations-tex.log",
     )
     run(
-        ["dvisvgm", "--exact", "--no-fonts", "--page=1-", "animations.dvi",
+        ["dvisvgm", "--no-fonts", "--page=1-", "animations.dvi",
          "-o", "animation-%p.svg"],
         work, env, "animations-svg.log",
     )
