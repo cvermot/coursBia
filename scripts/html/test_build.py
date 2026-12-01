@@ -118,6 +118,23 @@ class HtmlBuildTests(unittest.TestCase):
                 self.assertIn(f"aria-label='{label}'", text)
             self.assertEqual(text.count("class='icone-mdi'"), len(names))
 
+    def test_timeline_events_become_cards_with_caption_under_the_image(self):
+        table = (
+            "<table class='tabular' id='TBL-1'><tr>"
+            "<td><div class='minipage'><figure><p><img src='drapeau.png'></p><figcaption>D.1</figcaption></figure>"
+            "<p><span class='icone-mdi'>x</span></p></div></td>"
+            "<td><div class='minipage'><strong>1903</strong> - <strong>Wright Flyer</strong>\n"
+            "<p class='noindent'>Premier vol.</p><figure id='a'><figcaption>Légende</figcaption></figure></div></td>"
+            "<td><div class='minipage'><figure><p><img src='flyer.jpg'></p></figure></div></td>"
+            "</tr></table>"
+        )
+        legend = "<table class='tabular'><tr><td><div class='minipage'>a</div></td><td><div class='minipage'>b</div></td></tr></table>"
+        result = build.restructure_timeline(table + legend)
+        self.assertIn('<span class="evenement-date">1903</span> <span class="evenement-nom">Wright Flyer</span>', result)
+        self.assertLess(result.index("flyer.jpg"), result.index("Légende"))
+        self.assertIn("icone-mdi", result)
+        self.assertTrue(result.endswith(legend))
+
     def test_restores_shared_svg_controls_and_rejects_missing_definitions(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

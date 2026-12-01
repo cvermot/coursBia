@@ -504,7 +504,10 @@ def assemble(work, output, animations):
         header, footer = navigation(entries, name)
         text = text.replace("</head>", '<link rel="stylesheet" href="cours.css">'
                             '<script defer src="cours.js"></script></head>', 1)
-        main_class = ' class="frise-chronologique"' if "mythes-et-precurseurs" in parse_page(text).ids else ""
+        timeline = "mythes-et-precurseurs" in parse_page(text).ids
+        main_class = ' class="frise-chronologique"' if timeline else ""
+        if timeline:
+            text = restructure_timeline(text)
         text = re.sub(r"<body(?:\s[^>]*)?>",
                       lambda m: m.group(0) + header + f'<main id="contenu"{main_class}>', text, count=1)
         text = text.replace("</body>", footer + "</main></body>", 1)
@@ -520,6 +523,37 @@ def assemble(work, output, animations):
         shutil.copy2(work / "fonts" / filename, output / "fonts" / filename)
     shutil.copy2(work / "LICENSE-CC-BY-NC-SA", output / "LICENSE-CC-BY-NC-SA")
     validate_links(output)
+
+
+def restructure_timeline(text):
+    cell = re.compile(r"<td\b[^>]*>\s*<div class=['\"]minipage['\"]>(.*?)</div>\s*</td>", re.DOTALL)
+    body = re.compile(r"^(.*?)(?:<!--[^>]*-->\s*)?(<p class=['\"]noindent['\"]>.*</p>)?\s*"
+                      r"(<figure\b.*</figure>)?\s*$", re.DOTALL)
+
+    def event(match):
+        cells = cell.findall(match.group())
+        if len(cells) != 3:
+            return match.group()
+        flag = re.search(r"<figure\b.*?</figure>", cells[0], re.DOTALL)
+        icons = re.sub(r"<figure\b.*?</figure>", "", cells[0], flags=re.DOTALL)
+        parts = body.match(cells[1])
+        if not flag or not parts or "<img" not in cells[2]:
+            return match.group()
+        title, paragraphs, caption = parts.group(1).strip(), parts.group(2) or "", parts.group(3) or ""
+        title = re.sub(r"<strong>(.*?)</strong>\s*-\s*<strong>(.*?)</strong>",
+                       r'<span class="evenement-date">\1</span> <span class="evenement-nom">\2</span>',
+                       title, count=1, flags=re.DOTALL)
+        return (
+            '<article class="evenement">'
+            f'<header><div class="evenement-drapeau">{flag.group()}</div>'
+            f'<p class="evenement-titre">{title}</p>'
+            f'<div class="evenement-icones">{icons}</div></header>'
+            f'<div class="evenement-corps"><div class="evenement-texte">{paragraphs}</div>'
+            f'<div class="evenement-image">{cells[2]}{caption}</div></div></article>'
+        )
+
+    return re.sub(r"<table class=['\"]tabular['\"][^>]*>(?:(?!</table>).)*</table>", event, text,
+                  flags=re.DOTALL)
 
 
 def validate_links(output):
