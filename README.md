@@ -24,6 +24,9 @@ A noter : dans certaines configurations, la compilation peut entrainer le dépas
 
 Avec LuaLaTeX, les icônes des encadrés utilisent la police Font Awesome 7 fournie dans `fonts/`. Avec pdfLaTeX, elles utilisent les icônes Font Awesome 5 du package pour préserver la compatibilité.
 
+### Animation de la planche de bord
+
+Pour réutiliser l'animation, charger les packages `graphicx`, `ifthen`, `tikz` et `animate`, puis les fichiers `01-EtudeAeronefs/img/instruments/instruments.tex` et `01-EtudeAeronefs/img/instruments/animationTdB.tex`, dans cet ordre. Utiliser ensuite `\dessinerTdBAnime` dans le document. Définir `\activeranimations` dans le préambule pour obtenir l'animation à 5 images par seconde ; sinon, seule l'image initiale est affichée. La compilation doit être lancée depuis la racine du dépôt pour trouver les images des instruments.
 ### Version HTML autonome
 
 L'action « Génération HTML - Cours complet » s'exécute chaque nuit et peut aussi
