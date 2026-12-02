@@ -107,17 +107,34 @@ def make_organisation_figure(work, env):
         work, env, "organisation-png.log")
 
 
+def outline_pdf_fonts(work, env):
+    # dvisvgm plante sur les polices intégrées aux PDF : le texte est converti en contours avant l'extraction.
+    for path in sorted((work / "01-EtudeAeronefs/img/instruments").rglob("*.pdf")):
+        info = subprocess.run(["mutool", "info", "-F", str(path)], cwd=work, env=env,
+                              capture_output=True, text=True, check=True).stdout
+        if "Fonts (" not in info:
+            continue
+        outlined = path.with_name(path.stem + "-outlined.pdf")
+        run(["gs", "-q", "-o", str(outlined), "-sDEVICE=pdfwrite", "-dNoOutputFonts", str(path)],
+            work, env, f"outline-{path.stem}.log")
+        outlined.replace(path)
+
+
 def make_animations(work, env):
+    outline_pdf_fonts(work, env)
     run(
         ["lualatex", "--output-format=dvi", "-jobname=animations", "-interaction=nonstopmode",
          "-halt-on-error", str(HTML_DIR / "animations.tex")],
         work, env, "animations-tex.log",
     )
-    run(
-        ["dvisvgm", "--no-fonts", "--page=1-", "animations.dvi",
-         "-o", "animation-%p.svg"],
-        work, env, "animations-svg.log",
-    )
+    log = (work / "animations-tex.log").read_text(encoding="utf-8", errors="replace")
+    match = re.search(r"Output written on animations\.dvi \((\d+) pages?", log)
+    if not match:
+        raise RuntimeError("Nombre de pages de animations.dvi introuvable.")
+    # Une page à la fois : en une seule passe, dvisvgm devient interminable sur l'animation du tableau de bord.
+    for page in range(1, int(match.group(1)) + 1):
+        run(["dvisvgm", "--no-fonts", f"--page={page}", "animations.dvi", "-o", f"animation-{page:02d}.svg"],
+            work, env, f"animations-svg-{page}.log")
     animations = {}
     for path in work.glob("animation-*.svg"):
         number = int(path.stem.removeprefix("animation-"))
