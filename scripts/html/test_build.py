@@ -13,6 +13,40 @@ import build
 
 
 class HtmlBuildTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("make4ht") and shutil.which("extractbb"),
+                         "TeX4ht et extractbb sont nécessaires")
+    def test_motor_comparison_table_is_not_rotated_in_html(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Annexes").mkdir()
+            shutil.copy2(build.ROOT / "Annexes/comparaisonMoteurTurbopropReacteur.tex",
+                         root / "Annexes/comparaisonMoteurTurbopropReacteur.tex")
+            images = root / "01-EtudeAeronefs/img"
+            images.mkdir(parents=True)
+            for name in ("Piper_PA-34.jpg", "Pilatus_PC-6.jpg", "Cessna_Citation_Mustang.jpg",
+                         "IO360.jpg", "PT6A.jpg", "PW615.jpg"):
+                shutil.copy2(build.ROOT / "01-EtudeAeronefs/img" / name, images / name)
+                subprocess.run(["extractbb", "-x", str(images.relative_to(root) / name)],
+                               cwd=root, check=True, capture_output=True)
+            (root / "table.tex").write_text(r"""
+\documentclass{article}
+\usepackage{graphicx,float,pdflscape}
+\newcommand{\legende}[2]{\caption{#1}}
+\begin{document}
+\input{Annexes/comparaisonMoteurTurbopropReacteur.tex}
+\end{document}
+""", encoding="utf-8")
+            result = subprocess.run(["make4ht", "-l", "-f", "html5", "-m", "draft",
+                                     "table.tex", "2,mathml,svg"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            text = "".join(path.read_text(encoding="utf-8") for path in root.glob("table*.html"))
+            self.assertIn("class='comparaison-moteurs'", text)
+            self.assertNotIn("rotatebox", text)
+            self.assertEqual(text.count("<img "), 6)
+            self.assertIn("139 kg", text)
+            self.assertIn("150 L/h", text)
+
     @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
     def test_encadre_keeps_paragraphs_and_figures_inside_content(self):
         source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")

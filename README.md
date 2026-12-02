@@ -66,6 +66,13 @@ lorsqu'il est inclus, est lui aussi rendu en PNG pour conserver ses accents.
 Certaines animations contiennent
 beaucoup d'images : l'archive et son chargement peuvent donc être volumineux.
 
+Avant la publication de l'archive, le workflow optimise les animations SVG
+avec le seul greffon SVGO `reusePaths`, puis recompresse les PNG et JPEG sans
+perte avec OptiPNG et jpegtran. Les PNG animés sont conservés sans modification.
+La console indique les tailles et le gain de chaque fichier, ainsi que les
+totaux ; un fichier n'est remplacé que si sa taille diminue. Les grandes
+animations sont traitées par lots pour limiter la mémoire nécessaire.
+
 Le cours est publié à l'adresse [brevet.initiation.aero/cours/](https://brevet.initiation.aero/cours/).
 Le workflow « Publication GitHub Pages » reconstruit le site de `docs/` et y
 ajoute le dernier artefact `CoursBIA-HTML` disponible d'une génération réussie
