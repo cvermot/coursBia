@@ -383,6 +383,9 @@
         \end{scope}
 
         %\draw (B) grid (D);    
-        
+        \ifdefined\biaSVGextract
+            \pgfresetboundingbox
+            \path[use as bounding box] (D) rectangle (B);
+        \fi
     \end{tikzpicture}
 }

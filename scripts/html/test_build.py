@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -6,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 
 import build
 
@@ -274,6 +276,77 @@ class HtmlBuildTests(unittest.TestCase):
                 build.restore_svg_definitions({1: first, 2: second})
 
     @unittest.skipUnless(
+        all(shutil.which(tool) for tool in ("lualatex", "extractbb", "dvisvgm", "mutool", "gs")),
+        "LuaLaTeX, dvisvgm, MuPDF et Ghostscript sont nécessaires",
+    )
+    def test_dashboard_frames_keep_size_and_instrument_layers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(build.ROOT, root, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns(".git", "__pycache__", "html-output"))
+            instruments = root / "01-EtudeAeronefs/img/instruments"
+            animation = instruments / "animationTdB.tex"
+            animation.write_text(
+                animation.read_text(encoding="utf-8").replace(
+                    r"\multiframe{781}{i=0+1}{\tdbImageVol{\i/5}}",
+                    r"\tdbImageVol{0}\newframe\tdbImageVol{4}\newframe"
+                    r"\tdbImageVol{75}\newframe\tdbImageVol{130}",
+                ), encoding="utf-8",
+            )
+            course = root / "CoursBIA_complet.tex"
+            preamble = course.read_text(encoding="utf-8").split(r"\begin{document}", 1)[0]
+            course.write_text(preamble + r"""
+\begin{document}
+\dessinerTdBAnime
+\begingroup\altiAnimReglageQnhHpa{4}{4000}{1013}{1026}\endgroup
+\begingroup\altiHpaAnimChangementAlti{4}{0}{16000}{980}\endgroup
+\end{document}
+""", encoding="utf-8")
+            (root / "instruments-html").mkdir()
+            env = os.environ.copy()
+            build.prepare_bounds(root, env)
+            animations = build.make_animations(root, env)
+            self.assertEqual(len(animations), 3)
+            svg = ET.parse(animations[1]).getroot()
+            ns = "{http://www.w3.org/2000/svg}"
+            href = "{http://www.w3.org/1999/xlink}href"
+
+            def board_transforms(node, parents=()):
+                transforms = parents + ((node.get("transform"),) if node.get("transform") else ())
+                if node.get("fill") == "#808080":
+                    return transforms
+                for child in node:
+                    found = board_transforms(child, transforms)
+                    if found:
+                        return found
+                return None
+
+            transforms = []
+            for number in range(4):
+                frame = svg.find(f".//*[@id='_obj{number}']")
+                self.assertIsNotNone(frame)
+                transforms.append(board_transforms(frame))
+                images = {image.get(href) for image in frame.iter(ns + "image")}
+                for name in ("animation-ai-case.png", "animation-ai-face.png", "animation-alt-button.png"):
+                    self.assertIn(f"instruments-html/{name}", images)
+            self.assertIsNotNone(transforms[0])
+            self.assertEqual(transforms, [transforms[0]] * 4)
+            scale = re.search(r"scale\(([\d.]+),([\d.]+)\)", " ".join(transforms[0]))
+            self.assertIsNotNone(scale)
+            self.assertAlmostEqual(float(scale[1]), float(scale[2]))
+            for number in (2, 3):
+                altimeter = ET.parse(animations[number]).getroot()
+                self.assertIn("instruments-html/animation-alt-button.png",
+                              {image.get(href) for image in altimeter.iter(ns + "image")})
+            output = root / "output"
+            (output / "animations").mkdir(parents=True)
+            for number, path in animations.items():
+                build.copy_svg_dependencies(path, output / "animations" / f"animation-{number}.svg",
+                                            root, output, set())
+            for name in ("animation-ai-case.png", "animation-ai-face.png", "animation-alt-button.png"):
+                self.assertTrue((output / "animations/instruments-html" / name).is_file())
+
+    @unittest.skipUnless(
         all(shutil.which(tool) for tool in ("make4ht", "extractbb", "dvisvgm", "mutool")),
         "TeX4ht, dvisvgm et MuPDF sont nécessaires",
     )
@@ -356,12 +429,15 @@ class HtmlBuildTests(unittest.TestCase):
             work.mkdir()
             output.mkdir()
             (work / "figure.svg").write_text(
-                '<svg xmlns="http://www.w3.org/2000/svg"><image href="image.png"/></svg>',
+                '<svg xmlns="http://www.w3.org/2000/svg">'
+                '<image href="image.png"/><image href="image.png"/></svg>',
                 encoding="utf-8",
             )
             (work / "image.png").write_bytes(b"image")
             target = output / "animations" / "figure.svg"
-            build.copy_svg_dependencies(work / "figure.svg", target, work, output, set())
+            with patch("build.shutil.copy2", wraps=shutil.copy2) as copy:
+                build.copy_svg_dependencies(work / "figure.svg", target, work, output, set())
+                self.assertEqual(copy.call_count, 1)
             self.assertEqual((output / "animations" / "image.png").read_bytes(), b"image")
 
     def test_rejects_external_svg_dependencies(self):

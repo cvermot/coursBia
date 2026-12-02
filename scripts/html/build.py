@@ -122,6 +122,13 @@ def outline_pdf_fonts(work, env):
 
 def make_animations(work, env):
     outline_pdf_fonts(work, env)
+    for instrument, filename in (("ai", "ai_case"), ("ai", "ai_face"), ("alt", "alt_button")):
+        source = work / "01-EtudeAeronefs" / "img" / "instruments" / instrument / f"{filename}.pdf"
+        target = work / "instruments-html" / f"animation-{filename.replace('_', '-')}.png"
+        run(["mutool", "draw", "-q", "-F", "png", "-r", "300", "-c", "rgba",
+             "-o", str(target), str(source), "1"], work, env, f"animation-{filename}.log")
+        subprocess.run(["extractbb", "-x", str(target.relative_to(work))], cwd=work, env=env, check=True,
+                       stdout=subprocess.DEVNULL)
     run(
         ["lualatex", "--output-format=dvi", "-jobname=animations", "-interaction=nonstopmode",
          "-halt-on-error", str(HTML_DIR / "animations.tex")],
@@ -290,10 +297,14 @@ def copy_svg_dependencies(source, target, work, output, seen):
             destination = local_path(target.parent, value, output)
             if not dependency.is_file():
                 raise RuntimeError(f"Ressource SVG manquante : {dependency.relative_to(work)}")
+            if (dependency, destination) in seen:
+                continue
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(dependency, destination)
             if dependency.suffix.lower() == ".svg":
                 copy_svg_dependencies(dependency, destination, work, output, seen)
+            else:
+                seen.add((dependency, destination))
 
 
 def navigation(entries, current):
