@@ -12,8 +12,6 @@ permissions:
 
 jobs:
   html:
-    # Essai de cette PR uniquement ; retirer ce déclenchement avant fusion.
-    if: github.event_name != 'pull_request' || github.head_ref == 'feature/cours-html-autonome'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -28,6 +26,31 @@ jobs:
             --entrypoint sh \
             ghcr.io/xu-cheng/texlive-full@sha256:c06416ebbc69c8e90e07d1f1a6f7a3f9b334e773daa3543ce879ea533317c3a7 \
             -c 'apk add --no-cache mupdf-tools && python3 -m unittest discover -s scripts/html -p "test_*.py" && python3 scripts/html/build.py --output /repo/html-output'
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/html-output"
+
+      - name: Installer les outils d'optimisation
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: scripts/html/package-lock.json
+
+      - name: Installer SVGO, OptiPNG et jpegtran
+        run: |
+          npm ci --prefix scripts/html --no-audit --no-fund
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends optipng libjpeg-turbo-progs
+          python3 -m unittest discover -s scripts/html -p "test_optimize.py"
+          mkdir -p "$RUNNER_TEMP/html-optimisation"
+
+      - name: Optimiser les animations SVG
+        run: python3 scripts/html/optimize.py svg html-output --report "$RUNNER_TEMP/html-optimisation/svg.json"
+
+      - name: Optimiser les images PNG et JPEG
+        run: python3 scripts/html/optimize.py raster html-output --report "$RUNNER_TEMP/html-optimisation/raster.json"
+
+      - name: Bilan des optimisations
+        run: python3 scripts/html/optimize.py total "$RUNNER_TEMP/html-optimisation" --html html-output
 
       - name: Publier l'archive HTML
         uses: actions/upload-artifact@v7

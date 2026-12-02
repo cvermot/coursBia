@@ -146,6 +146,25 @@ main object[type="image/svg+xml"] {
   margin: 1rem auto;
 }
 main table { display: block; width: max-content; max-width: 100%; margin-inline: auto; overflow-x: auto; }
+main #comparaison-moteur-explosionreacteurturbopropusleur-en-quelques-chiffres { overflow-wrap: anywhere; }
+main .comparaison-moteurs div.tabular { overflow-x: auto; }
+main .comparaison-moteurs table.tabular {
+  display: table;
+  width: 100%;
+  min-width: 42rem;
+  max-width: none;
+  table-layout: fixed;
+}
+main .comparaison-moteurs td,
+main .comparaison-moteurs .multicolumn {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+main .comparaison-moteurs td { padding: .4rem; vertical-align: top !important; }
+main .comparaison-moteurs td:first-child { width: 22%; }
+main .comparaison-moteurs figure.figure { margin: 0; }
+main .comparaison-moteurs figure.figure img { width: 100%; height: auto; }
+main .comparaison-moteurs figcaption.caption { margin-inline: 0; text-indent: 0; }
 main.frise-chronologique .evenement {
   --accent: #267c9d;
   margin: 1.2rem 0;
