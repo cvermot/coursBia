@@ -37,12 +37,12 @@ jobs:
     steps:
       - name: Récupérer la dernière version de main
         id: checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: main
 
       - name: Configurer GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Préparer le répertoire du site
         run: mkdir -p _site
@@ -100,7 +100,7 @@ jobs:
         run: test -f _site/cours/index.html
 
       - name: Préparer le site pour GitHub Pages
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./_site
 
@@ -116,4 +116,4 @@ jobs:
     steps:
       - name: Déployer sur GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
