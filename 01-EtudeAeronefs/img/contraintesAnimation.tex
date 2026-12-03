@@ -22,7 +22,7 @@
 % --- Traction
 \newcommand\blocTraction{%
   \pgfmathsetmacro\h{\H*(1+0.12*\t)}\forceMagnitude{0.28}%
-  \pgfmathsetmacro\ra{90+2*\t}\pgfmathsetmacro\rb{90+6*\t}\pgfmathsetmacro\rc{90+6*\t}%
+  \pgfmathsetmacro\ra{90+5*\t}\pgfmathsetmacro\rb{90-6*\t}\pgfmathsetmacro\rc{90+6*\t}%
   \draw[metal,top color=metalcol!80!blue,bottom color=metalcol!80!blue!80!black]
     (0,0,0) --++ (\W,0,0) to[out=\ra,in=-\ra]++ (0,0,\h) --++ (-\W,0,0) to[out=-\rb,in=\rb] cycle
     (\W,0,0) --++ (0,\W,0) to[out=\rc,in=-\rc]++ (0,0,\h) --++ (0,-\W,0) to[out=-\ra,in=\ra] cycle
