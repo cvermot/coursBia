@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 360
     steps:
       - name: Récupérer le dépôt
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Générer et vérifier le cours HTML
         run: |
