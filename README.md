@@ -77,7 +77,9 @@ ne partageaient pas.
 
 Les animations dont la taille dépasse un seuil (3 Mo par défaut) ne sont pas
 chargées avec la page : un encadré indique leur taille et le clic lance le
-téléchargement, avec pourcentage et volume reçu. Le seuil se règle depuis le
+téléchargement, avec pourcentage et volume reçu. Un aperçu léger de la première
+image reste visible en transparence jusqu'à ce que l'animation soit prête.
+Le seuil se règle depuis le
 champ `seuil_animations_mo` du lancement manuel du workflow, ou par la variable
 de dépôt `SEUIL_ANIMATIONS_MO` (Settings > Secrets and variables > Actions >
 Variables) ; `0` diffère toutes les animations. Sans le paramètre

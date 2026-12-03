@@ -43,7 +43,7 @@
   });
 
   document.querySelectorAll("main img").forEach(image => {
-    if (image.closest("a")) return;
+    if (image.closest("a, .animation-differee")) return;
     const caption = image.closest("figure")?.querySelector("figcaption")?.textContent.trim();
     const description = caption || (image.alt !== "PIC" && image.alt !== "[Picture]" && image.alt) || "image";
     image.tabIndex = 0;
@@ -111,6 +111,7 @@
     const url = new URL(box.dataset.animation, document.baseURI);
     const total = Number(box.dataset.taille);
     const label = box.querySelector(".animation-differee-texte");
+    const preview = box.querySelector(".animation-differee-apercu");
     const initial = label.innerHTML;
     const bar = document.createElement("span");
     bar.className = "animation-differee-barre";
@@ -124,6 +125,7 @@
       animation.addEventListener("load", () => {
         animation.className = "";
         box.classList.add("chargee");
+        preview.remove();
         label.remove();
         bar.remove();
       });
