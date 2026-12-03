@@ -111,6 +111,10 @@ class OptimizeTests(unittest.TestCase):
             self.assertTrue(set(refs) <= set(ids))
             self.assertIn("var message = 'unchanged';", tree.find(ns + "script").text)
             self.assertLess(result.stat().st_size, source.stat().st_size)
+            unmerged = root / "unmerged.svg"
+            with patch("optimize.MAX_BATCH", 1900), patch("optimize.MERGE_BATCH", 1):
+                optimize.optimize_svg(source, unmerged)
+            self.assertLess(result.stat().st_size, unmerged.stat().st_size)
 
     def test_rejects_conflicting_ids_and_styles(self):
         with tempfile.TemporaryDirectory() as temp:

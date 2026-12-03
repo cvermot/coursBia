@@ -103,4 +103,87 @@
     });
     return clone;
   }
+
+  // Les grosses animations ne sont téléchargées qu'à la demande, avec une indication de progression.
+  const megabytes = size => (size / 1048576).toFixed(1).replace(".", ",") + " Mo";
+
+  document.querySelectorAll(".animation-differee").forEach(box => {
+    const url = new URL(box.dataset.animation, document.baseURI);
+    const total = Number(box.dataset.taille);
+    const label = box.querySelector(".animation-differee-texte");
+    const initial = label.innerHTML;
+    const bar = document.createElement("span");
+    bar.className = "animation-differee-barre";
+    let loading = false;
+
+    // L'objet reste dans le conteneur : le déplacer rechargerait l'animation.
+    function show(source) {
+      const animation = document.createElement("object");
+      animation.type = "image/svg+xml";
+      animation.className = "animation-preparation";
+      animation.addEventListener("load", () => {
+        animation.className = "";
+        box.classList.add("chargee");
+        label.remove();
+        bar.remove();
+      });
+      animation.data = source;
+      box.append(animation);
+      label.textContent = "Préparation de l'animation…";
+      bar.style.setProperty("--avancement", "100%");
+    }
+
+    async function load() {
+      if (loading) return;
+      loading = true;
+      box.classList.add("en-cours");
+      box.removeAttribute("role");
+      box.removeAttribute("tabindex");
+      label.textContent = "Chargement… 0 %";
+      box.append(bar);
+      try {
+        const response = await fetch(url);
+        if (!response.ok || !response.body) throw new Error(response.statusText);
+        const reader = response.body.getReader();
+        const chunks = [];
+        let received = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.length;
+          const ratio = Math.min(received / total, 1);
+          label.textContent = `Chargement… ${Math.floor(ratio * 100)} % (${megabytes(received)} / ${megabytes(total)})`;
+          bar.style.setProperty("--avancement", `${ratio * 100}%`);
+        }
+        // Les images référencées par l'animation sont relatives à son URL d'origine, pas à celle du blob.
+        const text = new TextDecoder().decode(await new Blob(chunks).arrayBuffer()).replace(
+          /(href=)(['"])(?!#|data:|blob:|https?:|\/)([^'"]+)\2/g,
+          (all, name, quote, target) => `${name}${quote}${new URL(target, url)}${quote}`);
+        show(URL.createObjectURL(new Blob([text], { type: "image/svg+xml" })));
+      } catch (error) {
+        // Sans fetch (ouverture directe des fichiers) : chargement classique, sans progression.
+        if (error instanceof TypeError) {
+          label.textContent = "Chargement…";
+          show(url.href);
+          return;
+        }
+        loading = false;
+        bar.remove();
+        box.classList.remove("en-cours");
+        box.setAttribute("role", "button");
+        box.tabIndex = 0;
+        label.innerHTML = initial;
+        box.dataset.erreur = "Échec du chargement, cliquer pour réessayer";
+      }
+    }
+
+    box.addEventListener("click", load);
+    box.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        load();
+      }
+    });
+  });
 }());

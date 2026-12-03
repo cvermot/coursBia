@@ -15,6 +15,8 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
+import animation_cache
+
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML_DIR = Path("scripts/html")
@@ -120,7 +122,7 @@ def outline_pdf_fonts(work, env):
         outlined.replace(path)
 
 
-def make_animations(work, env):
+def make_animations(work, env, cache=None):
     outline_pdf_fonts(work, env)
     for instrument, filename in (("ai", "ai_case"), ("ai", "ai_face"), ("alt", "alt_button")):
         source = work / "01-EtudeAeronefs" / "img" / "instruments" / instrument / f"{filename}.pdf"
@@ -130,7 +132,7 @@ def make_animations(work, env):
         subprocess.run(["extractbb", "-x", str(target.relative_to(work))], cwd=work, env=env, check=True,
                        stdout=subprocess.DEVNULL)
     run(
-        ["lualatex", "--output-format=dvi", "-jobname=animations", "-interaction=nonstopmode",
+        ["lualatex", "--output-format=dvi", "-recorder", "-jobname=animations", "-interaction=nonstopmode",
          "-halt-on-error", str(HTML_DIR / "animations.tex")],
         work, env, "animations-tex.log",
     )
@@ -139,9 +141,21 @@ def make_animations(work, env):
     if not match:
         raise RuntimeError("Nombre de pages de animations.dvi introuvable.")
     # Une page à la fois : en une seule passe, dvisvgm devient interminable sur l'animation du tableau de bord.
-    for page in range(1, int(match.group(1)) + 1):
-        run(["dvisvgm", "--no-fonts", f"--page={page}", "animations.dvi", "-o", f"animation-{page:02d}.svg"],
+    pages = int(match.group(1))
+    keys = animation_cache.page_keys(work / "animations.dvi", work / "animations.fls", work, env) if cache else []
+    if cache and len(keys) != pages:
+        raise RuntimeError("Nombre de pages DVI incohérent avec la compilation.")
+    for page in range(1, pages + 1):
+        target = work / f"animation-{page:02d}.svg"
+        if cache and cache.get(keys[page - 1], target):
+            print(f"Animation {page} : reprise depuis le cache", flush=True)
+            continue
+        run(["dvisvgm", "--no-fonts", f"--page={page}", "animations.dvi", "-o", target.name],
             work, env, f"animations-svg-{page}.log")
+        if cache:
+            cache.put(keys[page - 1], target)
+    if cache:
+        cache.prune(keys)
     animations = {}
     for path in work.glob("animation-*.svg"):
         number = int(path.stem.removeprefix("animation-"))
@@ -661,6 +675,8 @@ def validate_links(output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="Nouveau répertoire de sortie")
+    parser.add_argument("--animation-cache", type=Path,
+                        help="Répertoire conservant les animations SVG déjà générées")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists():
@@ -669,13 +685,14 @@ def main():
     with tempfile.TemporaryDirectory(prefix="cours-bia-html-") as temp:
         work = Path(temp) / "source"
         staging = Path(temp) / "result"
-        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(".git", "__pycache__", "html-output"))
+        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(".git", ".cache", "__pycache__", "html-output"))
         env = os.environ.copy()
         env["PATH"] = str(work / HTML_DIR) + os.pathsep + env["PATH"]
         prepare_bounds(work, env)
         make_html(work, env)
         make_instrument_figures(work, env)
-        animations = make_animations(work, env)
+        cache = animation_cache.AnimationCache(args.animation_cache.resolve()) if args.animation_cache else None
+        animations = make_animations(work, env, cache)
         staging.mkdir()
         assemble(work, staging, animations, env)
         shutil.move(str(staging), output)

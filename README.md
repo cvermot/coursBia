@@ -71,7 +71,24 @@ avec le seul greffon SVGO `reusePaths`, puis recompresse les PNG et JPEG sans
 perte avec OptiPNG et jpegtran. Les PNG animés sont conservés sans modification.
 La console indique les tailles et le gain de chaque fichier, ainsi que les
 totaux ; un fichier n'est remplacé que si sa taille diminue. Les grandes
-animations sont traitées par lots pour limiter la mémoire nécessaire.
+animations sont traitées par lots pour limiter la mémoire nécessaire, puis les
+lots sont fusionnés par une seconde passe pour supprimer les doublons qu'ils
+ne partageaient pas.
+
+Les animations dont la taille dépasse un seuil (3 Mo par défaut) ne sont pas
+chargées avec la page : un encadré indique leur taille et le clic lance le
+téléchargement, avec pourcentage et volume reçu. Le seuil se règle depuis le
+champ `seuil_animations_mo` du lancement manuel du workflow, ou par la variable
+de dépôt `SEUIL_ANIMATIONS_MO` (Settings > Secrets and variables > Actions >
+Variables) ; `0` diffère toutes les animations. Sans le paramètre
+`--seuil-mo`, `scripts/html/defer.py` applique le même défaut.
+
+La génération des animations SVG est la partie la plus longue. `build.py`
+accepte `--animation-cache RÉPERTOIRE` : la compilation LaTeX des animations est
+toujours refaite, mais chaque page du DVI obtenu n'est convertie en SVG que si
+son contenu a changé (comparé par empreinte, avec les images et polices qu'elle
+cite et les versions des outils). Aucune liste de dépendances n'est à tenir à
+jour. Le workflow conserve ce répertoire avec `actions/cache`.
 
 Le cours est publié à l'adresse [brevet.initiation.aero/cours/](https://brevet.initiation.aero/cours/).
 Le workflow « Publication GitHub Pages » reconstruit le site de `docs/` et y

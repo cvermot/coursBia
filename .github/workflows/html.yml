@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "47 3 * * *"
   workflow_dispatch:
+    inputs:
+      seuil_animations_mo:
+        description: "Taille (Mo) au-delà de laquelle une animation n'est chargée qu'à la demande"
+        default: "3"
   pull_request:
     branches: [main]
 
@@ -18,6 +22,14 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v7
 
+      - name: Restaurer le cache des animations
+        id: cache-animations
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/animations
+          key: animations-${{ github.run_id }}
+          restore-keys: animations-
+
       - name: Générer et vérifier le cours HTML
         run: |
           docker run --rm \
@@ -25,8 +37,15 @@ jobs:
             --workdir /repo \
             --entrypoint sh \
             ghcr.io/xu-cheng/texlive-full@sha256:c06416ebbc69c8e90e07d1f1a6f7a3f9b334e773daa3543ce879ea533317c3a7 \
-            -c 'apk add --no-cache mupdf-tools && python3 -m unittest discover -s scripts/html -p "test_*.py" && python3 scripts/html/build.py --output /repo/html-output'
-          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/html-output"
+            -c 'apk add --no-cache mupdf-tools && python3 -m unittest discover -s scripts/html -p "test_*.py" && python3 scripts/html/build.py --output /repo/html-output --animation-cache /repo/.cache/animations'
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/html-output" "$GITHUB_WORKSPACE/.cache"
+
+      - name: Enregistrer le cache des animations
+        if: ${{ always() && hashFiles('.cache/animations.modifie') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/animations
+          key: animations-${{ github.run_id }}
 
       - name: Installer les outils d'optimisation
         uses: actions/setup-node@v7
@@ -41,6 +60,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends optipng libjpeg-turbo-progs
           python3 -m unittest discover -s scripts/html -p "test_optimize.py"
+          python3 -m unittest discover -s scripts/html -p "test_defer.py"
           mkdir -p "$RUNNER_TEMP/html-optimisation"
 
       - name: Optimiser les animations SVG
@@ -48,6 +68,11 @@ jobs:
 
       - name: Optimiser les images PNG et JPEG
         run: python3 scripts/html/optimize.py raster html-output --report "$RUNNER_TEMP/html-optimisation/raster.json"
+
+      - name: Différer les grosses animations
+        env:
+          SEUIL_ANIMATIONS_MO: ${{ inputs.seuil_animations_mo || vars.SEUIL_ANIMATIONS_MO || '3' }}
+        run: python3 scripts/html/defer.py html-output --seuil-mo "$SEUIL_ANIMATIONS_MO"
 
       - name: Bilan des optimisations
         run: python3 scripts/html/optimize.py total "$RUNNER_TEMP/html-optimisation" --html html-output
