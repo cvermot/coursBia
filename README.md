@@ -27,6 +27,101 @@ Avec LuaLaTeX, les icônes des encadrés utilisent la police Font Awesome 7 four
 ### Animation de la planche de bord
 
 Pour réutiliser l'animation, charger les packages `graphicx`, `ifthen`, `tikz` et `animate`, puis les fichiers `01-EtudeAeronefs/img/instruments/instruments.tex` et `01-EtudeAeronefs/img/instruments/animationTdB.tex`, dans cet ordre. Utiliser ensuite `\dessinerTdBAnime` dans le document. Définir `\activeranimations` dans le préambule pour obtenir l'animation à 5 images par seconde ; sinon, seule l'image initiale est affichée. La compilation doit être lancée depuis la racine du dépôt pour trouver les images des instruments.
+### Version HTML autonome
+
+L'action « Génération HTML - Cours complet » s'exécute chaque nuit et peut aussi
+être lancée manuellement depuis l'onglet Actions. Son artefact `CoursBIA-HTML`
+contient toutes les ressources nécessaires : extraire l'archive puis ouvrir
+`index.html` dans un navigateur récent, même sans connexion. Le menu permet de
+changer de chapitre et le bouton « Police OpenDyslexic » active la police locale.
+Cliquer sur une image permet de l'agrandir, puis de la refermer.
+JavaScript doit être activé pour ces fonctions et pour les animations interactives.
+Les encadrés utilisent la police Font Awesome locale, comme le PDF.
+
+La compilation HTML définit `\versionHtml` et `\activerrelease` : comme le PDF
+de publication, elle exclut les parties réservées aux versions de travail,
+dont le chapitre Histoire, le dossier de vol et les questions de réflexion.
+Pour réserver un passage au PDF, utiliser
+`\ifdefined\versionHtml\else ... \fi` ; pour un passage propre au HTML, utiliser
+`\ifdefined\versionHtml ... \fi`. Ces conditions s'appliquent aussi à
+l'extraction des animations HTML.
+
+Pour générer cette version localement avec Docker, à la racine du dépôt :
+
+```sh
+docker run --rm -v "$PWD:/repo" -w /repo --entrypoint sh \
+  ghcr.io/xu-cheng/texlive-full@sha256:c06416ebbc69c8e90e07d1f1a6f7a3f9b334e773daa3543ce879ea533317c3a7 \
+  -c 'apk add --no-cache mupdf-tools && python3 scripts/html/build.py --output /repo/html-output'
+```
+
+Le répertoire de sortie ne doit pas déjà exister. La génération utilise TeX4ht,
+Biber, LuaLaTeX, dvisvgm, extractbb et MuPDF ; elle est longue et demande
+plusieurs gigaoctets d'espace temporaire. Les animations sont conservées sous
+forme de SVG interactifs. Les illustrations PDF fixes et les instruments TikZ
+composites sont convertis en PNG transparents haute définition pour mieux
+préserver leurs dégradés et leurs détails. Dans les animations, seuls certains
+calques d'instruments sont aussi convertis en PNG ; le reste demeure vectoriel.
+Le schéma d'organisation annuelle,
+lorsqu'il est inclus, est lui aussi rendu en PNG pour conserver ses accents.
+Certaines animations contiennent
+beaucoup d'images : l'archive et son chargement peuvent donc être volumineux.
+
+Avant la publication de l'archive, le workflow optimise les animations SVG
+avec le seul greffon SVGO `reusePaths`, puis recompresse les PNG et JPEG sans
+perte avec OptiPNG et jpegtran. Les PNG animés sont conservés sans modification.
+La console indique les tailles et le gain de chaque fichier, ainsi que les
+totaux ; un fichier n'est remplacé que si sa taille diminue. Les grandes
+animations sont traitées par lots pour limiter la mémoire nécessaire, puis les
+lots sont fusionnés par une seconde passe pour supprimer les doublons qu'ils
+ne partageaient pas.
+
+Les animations dont la taille dépasse un seuil (3 Mo par défaut) ne sont pas
+chargées avec la page : un encadré indique leur taille et le clic lance le
+téléchargement, avec pourcentage et volume reçu. Un aperçu léger de la première
+image reste visible en transparence jusqu'à ce que l'animation soit prête.
+Le seuil se règle depuis le
+champ `seuil_animations_mo` du lancement manuel du workflow, ou par la variable
+de dépôt `SEUIL_ANIMATIONS_MO` (Settings > Secrets and variables > Actions >
+Variables) ; `0` diffère toutes les animations. Sans le paramètre
+`--seuil-mo`, `scripts/html/defer.py` applique le même défaut.
+
+La génération des animations SVG est la partie la plus longue. `build.py`
+accepte `--animation-cache RÉPERTOIRE` : la compilation LaTeX des animations est
+toujours refaite, mais chaque page du DVI obtenu n'est convertie en SVG que si
+son contenu a changé (comparé par empreinte, avec les images et polices qu'elle
+cite et les versions des outils). Aucune liste de dépendances n'est à tenir à
+jour. Le workflow conserve ce répertoire avec `actions/cache`.
+
+Le cours est publié à l'adresse [brevet.initiation.aero/cours/](https://brevet.initiation.aero/cours/).
+Le workflow « Publication GitHub Pages » reconstruit le site de `docs/` et y
+ajoute le dernier artefact `CoursBIA-HTML` disponible d'une génération réussie
+sur `main`. Il se lance après cette génération, lors des modifications de
+`docs/` sur `main` ou manuellement depuis l'onglet Actions. Les fichiers
+générés restent dans les artefacts Actions et ne sont pas ajoutés au dépôt.
+
+Dans les paramètres du dépôt, sous **Pages > Build and deployment**, sélectionner
+**GitHub Actions** comme source après avoir fusionné le workflow dans `main`.
+Conserver le domaine personnalisé existant, puis lancer au besoin le workflow
+de publication manuellement sur `main`.
+
+Les artefacts Actions expirent. Si aucun cours non expiré n'est disponible,
+le workflow affiche un avertissement et publie le site sans `/cours/` ; la
+prochaine génération HTML réussie rétablira le cours automatiquement. Une
+erreur de téléchargement ou une archive invalide interrompt la publication.
+
+Un miroir est disponible sur [cvermot.github.io/bia/](https://cvermot.github.io/bia/)
+pour les réseaux où le domaine principal est inaccessible. Il reconstruit le site
+et récupère le dernier cours HTML réussi de `main` après chaque déploiement
+principal, sans ajouter les fichiers générés au dépôt `cvermot/bia`.
+Dans les secrets Actions de `cvermot/coursBia`, configurer `MIRROR_ACTIONS_TOKEN`
+avec un jeton à granularité fine limité à `cvermot/bia` et doté de la
+permission **Actions: Read and write**. Le secret doit être disponible pour le
+job de déploiement `github-pages` ; le secret `SOURCE_ACTIONS_TOKEN` de
+`cvermot/bia` reste nécessaire pour lire l'archive source. Une erreur de
+déclenchement fait échouer le workflow principal après son déploiement ; le
+résultat du déploiement du miroir est consultable séparément dans `cvermot/bia`.
+La configuration et les limites de l'indexation sont décrites dans le README
+du miroir.
 
 ### Images extraites d'un livre
 

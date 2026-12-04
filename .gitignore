@@ -58,3 +58,5 @@
 # Temporary files created by nightly workflow
 temp_*.tex
 *.dvi
+node_modules/
+.cache/

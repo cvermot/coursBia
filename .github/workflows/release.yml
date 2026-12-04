@@ -10,7 +10,7 @@ jobs:
       tag_name: ${{ steps.set_env.outputs.tag_name }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up environment
         id: set_env
@@ -36,7 +36,7 @@ jobs:
 
     steps:
     - name: Set up Git repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: First pass - Compilation ${{ matrix.file }}
       uses: xu-cheng/latex-action@v4
@@ -95,7 +95,7 @@ jobs:
       attestations: write
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Generate file list for release
       id: generate-files
@@ -149,6 +149,6 @@ jobs:
         generate_release_notes: true
 
     - name: Attest
-      uses: actions/attest-build-provenance@v3
+      uses: actions/attest-build-provenance@v4
       with:
           subject-path: ${{ steps.generate-files.outputs.attest_pattern }}

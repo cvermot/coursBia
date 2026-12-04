@@ -56,18 +56,18 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Vidéo : la polaire](https://www.youtube.com/watch?v=jVIlY4SFK40&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=46&pp=iAQB)
 - [Vidéo : dispositifs hypersustentateurs](https://www.youtube.com/watch?v=xT2zrV2BQuA&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=45&pp=iAQB)
 
-<!--
-## Séance 4 : Commandes de vol
+## Séance 5 : Commandes de vol
 - Les axes (roulis, tangage, lacet)
 - Les commandes vol (ailerons, profondeur, gouverne de direction)
 - Stabilité/centrage
 
-[Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance4_CommandesDeVol_handout.pdf)
+[Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance5_CommandesDeVol_handout.pdf)
 
 - [Simulation : stabilité et centrage](./centrage.html) ([Source](https://pedagogie.ac-montpellier.fr/activite-geogebra-comprendre-le-role-du-plan-horizontal-sur-un-aeronef-le-centrage-et-la))
 - [Vidéo : les commandes de vol](https://www.youtube.com/watch?v=a1QV0qPpj6k&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=44&pp=iAQB)
 - [Vidéo : stabilité autour de l'axe du roulis : rôle du dièdre](https://www.youtube.com/watch?v=ARK5lMWQR7I&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=24&pp=iAQB)
 
+<!--
 ## Séance 5 : Atmosphère
 - Composition et structure de l'atmopshère
 - Humidité de l'air
@@ -124,7 +124,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 
 [Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance11_Histoire_handout.pdf)
 
-- [Frise chronologique](https://brevet.initiation.aero/friseChronologique.html)
+- [Frise chronologique](./friseChronologique.html)
 - [Video : histoire : trois approches du vol](https://www.youtube.com/watch?v=fyZq4BrKVLg&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=54)
 - [Video : histoire : histoire d'une arme 1914-1918](https://www.youtube.com/watch?v=6q4Mn8xjG0s&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=24)
 - [Video : histoire : la bataille d'Angleterre, un tournant décisif](https://www.youtube.com/watch?v=t3WYjA1FE4I&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=23)

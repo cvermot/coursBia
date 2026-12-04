@@ -1,5 +1,6 @@
 \usepackage{iftex}
 %Utilisation de police personalisée => compiler avec LuaLaTeX
+\ifdefined\biaSVGextract\else
 \ifluatex
 \usepackage{fontspec}
 \ifdefined\opendys 
@@ -39,6 +40,7 @@
   Renderer = OpenType
 ]
 \DeclareTextFontCommand{\fawsome}{\FontAwsome}
+\fi
 \fi
 
 \newcommand{\mdiAirBalloon}{\Huge\ifluatex\mdi{ ^^^^^^0f001c }\else\faQuestion\fi\normalsize}
