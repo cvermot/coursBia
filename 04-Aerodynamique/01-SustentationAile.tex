@@ -68,6 +68,108 @@ Toute aile est composée de plusieurs parties distinctes :
 		\item \textbf{tourbillonnaire} : les particules suivent un mouvement circulaire. De l'eau dans un siphon a un écoulement tourbillonnaire.
 	\end{itemize}
 	
+	\begin{center}
+	\begin{figure}[H]
+	
+		\begin{minipage}[c]{1.0\linewidth}
+			\usetikzlibrary{patterns,decorations.pathmorphing}
+			\usetikzlibrary{decorations.markings}
+			\usetikzlibrary{arrows.meta}
+			\usetikzlibrary{calc}
+			\tikzset{>=latex}
+			\contourlength{1.1pt}
+
+			\colorlet{mydarkblue}{blue!40!black}
+			\colorlet{myblue}{blue!70!black}
+			\colorlet{myred}{red!65!black}
+			\colorlet{myorange}{orange!90!black!90}
+			\colorlet{vcol}{green!45!black}
+			\colorlet{watercol}{blue!80!cyan!10!white}
+			\colorlet{darkwatercol}{blue!80!cyan!80!black!30!white}
+			\colorlet{metalcol}{blue!25!black!30!white}
+			\tikzstyle{piston}=[blue!50!black,top color=blue!30,bottom color=blue!50,middle color=blue!20,shading angle=0]
+			\tikzstyle{water}=[draw=mydarkblue,rounded corners=0.1,top color=watercol!90,bottom color=watercol!90!black,middle color=watercol!50,shading angle=20]
+			\tikzstyle{horizontal water}=[water,top color=watercol!90!black!90,bottom color=watercol!90!black!90,middle color=watercol!80,shading angle=0]
+			\tikzstyle{metal}=[draw=metalcol!10!black,rounded corners=0.1,top color=metalcol,bottom color=metalcol!80!black,shading angle=10]
+			\tikzstyle{vvec}=[->,very thick,vcol,line cap=round]
+			\tikzstyle{force}=[->,myred,very thick,line cap=round]
+			\tikzstyle{width}=[{Latex[length=4,width=3]}-{Latex[length=4,width=3]}]
+			\def\tick#1#2{\draw[thick] (#1)++(#2:0.12) --++ (#2-180:0.24)}
+		
+		\begin{minipage}[c]{0.5\linewidth}
+		\centering
+			% LAMINAR FLOW around object
+			\begin{tikzpicture}
+			  \def\W{7.0}   % total length
+			  \def\H{3.5}   % total height
+			  \def\R{1.0}   % total distance
+			  \def\N{5}     % number of layers
+			  \def\t{\H/\N} % layer thickness
+			  \draw[water,shading angle=0,draw=none]
+			    (-0.52*\W,-0.52*\H) rectangle (0.52*\W,0.52*\H);
+			  \draw[metal]
+			    (0,0) circle(\R);
+			  \foreach \s in {-1,1}{
+			    \foreach \i [evaluate={\fy=\s*(\i-0.5)/\N; \y=\fy*0.5*\H;}] in {1,...,\N}{
+			      \draw[myblue,thick,postaction={decorate},decoration={markings,
+			        mark=at position {0.2} with {\arrow{latex}},mark=at position 0.9 with {\arrow{latex}}}]
+			        (-\W/2,\y) to[out=0,in=180] (0,\s*\R+0.7*\fy) to[out=0,in=180] (\W/2,\y);
+			    }
+			  }
+			\end{tikzpicture}
+		\end{minipage}
+		\begin{minipage}[c]{0.5\linewidth}
+		\centering
+			% TURBULENCE around object
+			\begin{tikzpicture}
+			  \def\W{7.0}   % total length
+			  \def\H{3.5}   % total height
+			  \def\R{1.0}   % total distance
+			  \def\N{5}     % number of layers
+			  \def\t{\H/\N} % layer thickness
+			  \draw[water,shading angle=0,draw=none]
+			    (-0.52*\W,-0.52*\H) rectangle (0.52*\W,0.52*\H);
+			  \draw[metal]
+			    (0,0) circle(\R);
+			  \foreach \s in {-1,1}{
+			    \foreach \i [evaluate={\fy=\s*(\i-0.5)/\N; \y=\fy*0.5*\H;}] in {3,...,\N}{
+			      \draw[myblue,thick,postaction={decorate},decoration={markings,
+			        mark=at position {0.2} with {\arrow{latex}},mark=at position 0.9 with {\arrow{latex}}}]
+			        (-\W/2,\y) to[out=0,in=180] (0,\s*\R+0.7*\fy) to[out=0,in=180] (\W/2,\y);
+			    }
+			  }
+  
+			  %\def\p{node[circle,fill=red,inner sep=0.9] {}} % probe dot
+			  \draw[myblue,thick,postaction={decorate},decoration={markings,
+			    mark=at position {0.2} with {\arrow{latex}},mark=at position 0.75 with {\arrow{latex}}}]
+			    (-\W/2,{1.5/\N*0.5*\H}) to[out=0,in=180] (0,{\R+0.7*1.5/\N}) to[out=0,in=140,looseness=1.2]
+			    (0.28*\W,0.17*\H) to[out=-40,in=180,looseness=1.1] (0.40*\W,0.02*\H) to[out=0,in=50,looseness=4]
+			    (0.38*\W,0.15*\H);
+			  \draw[myblue,thick,postaction={decorate},decoration={markings,
+			    mark=at position {0.2} with {\arrow{latex}},mark=at position 0.75 with {\arrow{latex}}}]
+			    (-\W/2,{0.5/\N*0.5*\H}) to[out=0,in=180] (0,{\R+0.7*0.5/\N}) to[out=0,in=140,looseness=1.0]
+			    (0.20*\W,0.20*\H) to[out=-40,in=-70,looseness=3] (0.16*\W,0.15*\H);
+			  \draw[myblue,thick,postaction={decorate},decoration={markings,
+			    mark=at position {0.2} with {\arrow{latex}},mark=at position 0.75 with {\arrow{latex}}}]
+			    (-\W/2,{-0.5/\N*0.5*\H}) to[out=0,in=180] (0,{-\R-0.7*0.5/\N}) to[out=0,in=-140,looseness=1.1]
+			    (-40:1.15*\R) to[out=40,in=180,looseness=1.1] (0.27*\W,0.05*\H) to[out=0,in=-80,looseness=2]
+    (0.22*\W,-0.10*\H);
+			  \draw[myblue,thick,postaction={decorate},decoration={markings,
+			    mark=at position {0.2} with {\arrow{latex}},mark=at position 0.75 with {\arrow{latex}}}]
+			    (-\W/2,{-1.5/\N*0.5*\H}) to[out=0,in=180] (0,{-\R-0.7*1.5/\N}) to[out=0,in=-150,looseness=1.1]
+			    (0.30*\W,-0.16*\H) to[out=30,in=180,looseness=1.1] (0.46*\W,-0.05*\H) to[out=0,in=-110,looseness=4]
+			    (0.41*\W,-0.13*\H);
+  
+			\end{tikzpicture}
+		\end{minipage}
+		\end{minipage}
+	\legende{Écoulements laminaire et turbulent}{tikz:ecoulementLaminaireTurbulent}
+	\end{figure}	
+	\end{center}	
+	
+	Sur un profil, la zone d'interface entre le flux d'air et la surface de profil est appelé \textbf{couche limite}, et la zone ou l'écoulement devient turbulent \textbf{zone de transition}.
+
+	
 	\begin{figure}[H]
 		\centering
   		\includegraphics[width=1.0\textwidth]{04-Aerodynamique/img/ecoulementLaminaireTurbulent.pdf}
