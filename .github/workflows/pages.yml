@@ -117,3 +117,13 @@ jobs:
       - name: Déployer sur GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Lancer la publication du miroir
+        env:
+          GH_TOKEN: ${{ secrets.MIRROR_ACTIONS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Configurer le secret MIRROR_ACTIONS_TOKEN pour déclencher le miroir cvermot/bia."
+            exit 1
+          fi
+          gh workflow run pages.yml --repo cvermot/bia --ref main
