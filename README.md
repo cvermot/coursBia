@@ -109,6 +109,20 @@ le workflow affiche un avertissement et publie le site sans `/cours/` ; la
 prochaine génération HTML réussie rétablira le cours automatiquement. Une
 erreur de téléchargement ou une archive invalide interrompt la publication.
 
+Un miroir est disponible sur [cvermot.github.io/bia/](https://cvermot.github.io/bia/)
+pour les réseaux où le domaine principal est inaccessible. Il reconstruit le site
+et récupère le dernier cours HTML réussi de `main` après chaque déploiement
+principal, sans ajouter les fichiers générés au dépôt `cvermot/bia`.
+Dans les secrets Actions de `cvermot/coursBia`, configurer `MIRROR_ACTIONS_TOKEN`
+avec un jeton à granularité fine limité à `cvermot/bia` et doté de la
+permission **Actions: Read and write**. Le secret doit être disponible pour le
+job de déploiement `github-pages` ; le secret `SOURCE_ACTIONS_TOKEN` de
+`cvermot/bia` reste nécessaire pour lire l'archive source. Une erreur de
+déclenchement fait échouer le workflow principal après son déploiement ; le
+résultat du déploiement du miroir est consultable séparément dans `cvermot/bia`.
+La configuration et les limites de l'indexation sont décrites dans le README
+du miroir.
+
 ### Images extraites d'un livre
 
 Pour une image issue d'un chapitre, utiliser une entrée `@misc` de sous-type `imageextrait`, reliée par `crossref` à une entrée `@inbook`, elle-même reliée au livre. Le chapitre sert uniquement à partager les données de source : `options = {dataonly=true}` évite son affichage et sa numérotation comme notice distincte, y compris avec `\nocite{*}`. Pour une image provenant d'un document sans chapitre (par exemple un numéro de magazine), l'image peut référencer directement l'entrée `@book` avec `crossref` et `userb` réglés sur la clé du livre ; le titre du chapitre est alors omis.
