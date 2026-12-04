@@ -12,13 +12,6 @@
 \input{01-EtudeAeronefs/img/contraintes.tex}
 
 
-\begin{wrapfigure}{r}{0.4\textwidth}
-  \centering
-    \begin{animateinline}[autoplay,loop,controls]{15}
-  \cycleContrainte{Traction}
-  \end{animateinline}
-  \caption{Animated rotating vector.}
-\end{wrapfigure}
 
 	\begin{figure}[H]
 		\centering
@@ -26,30 +19,60 @@
   		\legende{Les forces et contraintes}{img:forcesEtContraintes}
 	\end{figure}
 	
-	
-	
-  \begin{animateinline}[autoplay,loop,controls]{15}
-  \cycleContrainte{Traction}
-  \end{animateinline}
-  
-  \begin{animateinline}[autoplay,loop,controls]{15}
-  \cycleContrainte{Compression}
-  \end{animateinline}
-  
-  \begin{animateinline}[autoplay,loop,controls]{15}
-  \cycleContrainte{Flexion}
-  \end{animateinline}
-  
-  \begin{animateinline}[autoplay,loop,controls]{15}
-  \cycleContrainte{Torsion}
-  \end{animateinline}
+  \subsubsection{La traction}
+  La traction désigne l'action de tirer. Dans cet effort, la force tend à étendre le matériaux dans sans grande longueur.
   
   \begin{figure}[H]
-		\centering
-  \begin{animateinline}[autoplay,loop,controls]{15}
-  \cycleContrainte{Cisaillement}
-\end{animateinline}
-\end{figure}
+	\centering
+  	\begin{animateinline}[autoplay,loop,controls,poster=7]{15}
+  	\cycleContrainte{Traction}
+  	\end{animateinline}
+  	\legende{La traction}{tikz:contraintesAnime}
+  \end{figure}
+  
+  \subsubsection{La compression}
+	La compression désigne l'action d'appuyer. Dans cet effort, la force tend à comprimer le matériaux dans sans grande longueur.  
+  
+  \begin{figure}[H]
+	\centering
+  	\begin{animateinline}[autoplay,loop,controls,poster=7]{15}
+  	\cycleContrainte{Compression}
+  	\end{animateinline}
+  	\legende{La compression}{tikz:contraintesAnime}
+  \end{figure}
+  
+  \subsubsection{La flexion}
+	La flexion désigne l'action de plier ou courber.  
+  
+  \begin{figure}[H]
+	\centering
+  	\begin{animateinline}[autoplay,loop,controls,poster=7]{15}
+  	\cycleContrainte{Flexion}
+  	\end{animateinline}
+  	\legende{La flexion}{tikz:contraintesAnime}
+  \end{figure}
+  
+  \subsubsection{La torsion}
+ 	La torsion désigne l'action de vriller, c'est à dire de faire s'enrouler la pièce sur elle même. 
+ 
+  \begin{figure}[H]
+	\centering
+  	\begin{animateinline}[autoplay,loop,controls,poster=7]{15}
+  	\cycleContrainte{Torsion}
+  	\end{animateinline}
+  	\legende{La torsion}{tikz:contraintesAnime}
+  \end{figure}
+  
+  \subsubsection{Le cisaillement}
+  Le cisaillement désigne une contrainte provoquée par 2 forces opposés qui agissent parallèlement à une surface.
+  
+  \begin{figure}[H]
+	\centering
+  	\begin{animateinline}[autoplay,loop,controls,poster=7]{15}
+  	\cycleContrainte{Cisaillement}
+	\end{animateinline}
+	\legende{Le cisaillement}{tikz:contraintesAnime}
+  \end{figure}
 
 
 \subsection{La cellule d'un hélicoptère}	
