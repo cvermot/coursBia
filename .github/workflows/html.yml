@@ -1,14 +1,12 @@
 name: Génération HTML - Cours complet
 
 on:
-  schedule:
-    - cron: "47 3 * * *"
   workflow_dispatch:
     inputs:
       seuil_animations_mo:
         description: "Taille (Mo) au-delà de laquelle une animation n'est chargée qu'à la demande"
         default: "3"
-  pull_request:
+  push:
     branches: [main]
 
 permissions:
