@@ -320,11 +320,14 @@ class HtmlBuildTests(unittest.TestCase):
                             ignore=shutil.ignore_patterns(".git", "__pycache__", "html-output"))
             instruments = root / "01-EtudeAeronefs/img/instruments"
             animation = instruments / "animationTdB.tex"
+            animation_source = animation.read_text(encoding="utf-8")
+            frames = r"\multiframe{386}{i=0+1}{\tdbImageVol{\i/5}}"
+            self.assertIn(frames, animation_source)
             animation.write_text(
-                animation.read_text(encoding="utf-8").replace(
-                    r"\multiframe{781}{i=0+1}{\tdbImageVol{\i/5}}",
+                animation_source.replace(
+                    frames,
                     r"\tdbImageVol{0}\newframe\tdbImageVol{4}\newframe"
-                    r"\tdbImageVol{75}\newframe\tdbImageVol{130}",
+                    r"\tdbImageVol{42}\newframe\tdbImageVol{65}",
                 ), encoding="utf-8",
             )
             course = root / "CoursBIA_complet.tex"
