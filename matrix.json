@@ -36,12 +36,17 @@
       "toRelease": true
     },
     {
-      "file": "seance06_Atmosphere",
+      "file": "seance06_InstrumentsDeBord1",
       "presentation": true,
       "toRelease": false
     },
     {
-      "file": "seance07_InstrumentsDeBord",
+      "file": "seance07_InstrumentsDeBord2",
+      "presentation": true,
+      "toRelease": false
+    },
+    {
+      "file": "seance08_Atmosphere",
       "presentation": true,
       "toRelease": false
     },
