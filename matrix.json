@@ -33,7 +33,7 @@
     {
       "file": "seance05_CommandesDeVol",
       "presentation": true,
-      "toRelease": false
+      "toRelease": true
     },
     {
       "file": "seance06_Atmosphere",

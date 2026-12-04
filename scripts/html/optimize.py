@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import struct
 import subprocess
@@ -18,6 +19,7 @@ GENERATED_ID = re.compile(rb"""\bid\s*=\s*['"]bia-reuse-\d+-\d+['"]""")
 XFORM = re.compile(rb"""<defs>\s*<g\s+class=['"]xform['"]""")
 PATH_ID = re.compile(rb"""<path\b[^>]*\bid\s*=""")
 MAX_BATCH = 8 * 1024 * 1024
+MERGE_BATCH = 48 * 1024 * 1024
 
 
 def has_reuse_ids(path):
@@ -31,49 +33,70 @@ def has_reuse_ids(path):
     return False
 
 
+def run_svgo(content, temp, prefix):
+    """Applique reusePaths à des définitions et renomme les identifiants créés par SVGO."""
+    source, target = temp / "entree.svg", temp / "sortie.svg"
+    source.write_bytes(
+        b'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">'
+        + content + b"</svg>")
+    environment = {**os.environ, "NODE_OPTIONS": "--max-old-space-size=6144"}
+    subprocess.run([str(HERE / "node_modules/.bin/svgo"), "--config", str(HERE / "svgo.config.cjs"),
+                    "--input", str(source), "--output", str(target)],
+                   check=True, stdout=subprocess.DEVNULL, env=environment)
+    match = re.fullmatch(rb"<svg\b[^>]*>(.*)</svg>\s*", target.read_bytes(), re.DOTALL)
+    if not match:
+        raise RuntimeError("Sortie SVGO invalide")
+    content = re.sub(rb'(?<=id=")reuse-(\d+)(?=")', prefix + rb"\1", match.group(1))
+    return re.sub(rb'(?<=#)reuse-(\d+)(?=")', prefix + rb"\1", content)
+
+
+class Parts:
+    """Morceaux d'un SVG stockés sur disque : texte conservé tel quel ou définitions optimisées."""
+
+    def __init__(self, directory):
+        self.directory = directory
+        self.items = []
+
+    def add(self, kind, data):
+        if kind == "raw" and self.items and self.items[-1][0] == "raw":
+            with self.items[-1][1].open("ab") as target:
+                target.write(data)
+            return
+        path = self.directory / f"partie-{len(self.items)}"
+        path.write_bytes(data)
+        self.items.append((kind, path))
+
+
 def optimize_svg(source, destination):
     if has_reuse_ids(source):
         raise RuntimeError(f"Identifiant SVGO déjà présent : {source}")
-    batch = []
-    batch_size = 0
-    batch_number = 0
     with tempfile.TemporaryDirectory(prefix="svgo-") as temp:
-        batch_input = Path(temp) / "entree.svg"
-        batch_output = Path(temp) / "sortie.svg"
-        with source.open("rb") as original, destination.open("wb") as result:
-            def flush():
-                nonlocal batch_size, batch_number
-                if not batch:
-                    return
-                batch_input.write_bytes(
-                    b'<svg xmlns="http://www.w3.org/2000/svg" '
-                    b'xmlns:xlink="http://www.w3.org/1999/xlink">'
-                    + b"".join(batch) + b"</svg>"
-                )
-                subprocess.run([str(HERE / "node_modules/.bin/svgo"),
-                                "--config", str(HERE / "svgo.config.cjs"),
-                                "--input", str(batch_input), "--output", str(batch_output)],
-                               check=True, stdout=subprocess.DEVNULL)
-                svg = batch_output.read_bytes()
-                match = re.fullmatch(rb"<svg\b[^>]*>(.*)</svg>\s*", svg, re.DOTALL)
-                if not match:
-                    raise RuntimeError(f"Sortie SVGO invalide : {source}")
-                content = match.group(1)
-                prefix = f"bia-reuse-{batch_number}-".encode()
-                content = re.sub(rb'(?<=id=")reuse-(\d+)(?=")', prefix + rb"\1", content)
-                content = re.sub(rb'(?<=#)reuse-(\d+)(?=")', prefix + rb"\1", content)
-                result.write(content + b"\n")
-                batch.clear()
-                batch_size = 0
-                batch_number += 1
+        temp = Path(temp)
+        (temp / "etape1").mkdir()
+        (temp / "etape2").mkdir()
+        first = Parts(temp / "etape1")
+        batch = []
+        batch_size = 0
+        batch_number = 0
 
+        def flush():
+            nonlocal batch_size, batch_number
+            if not batch:
+                return
+            prefix = f"bia-reuse-{batch_number}-".encode()
+            first.add("defs", run_svgo(b"".join(batch), temp, prefix) + b"\n")
+            batch.clear()
+            batch_size = 0
+            batch_number += 1
+
+        with source.open("rb") as original:
             for line in original:
                 if b"<style" in line or b"<?xml-stylesheet" in line:
                     raise RuntimeError(f"Feuille de style SVG non prise en charge : {source}")
                 if line.strip() != b"<defs>":
                     if line.strip():
                         flush()
-                    result.write(line)
+                    first.add("raw", line)
                     continue
                 block = bytearray(line)
                 for part in original:
@@ -93,10 +116,43 @@ def optimize_svg(source, destination):
                     batch_size += len(block)
                 else:
                     flush()
-                    result.write(block)
+                    first.add("raw", bytes(block))
             flush()
-    if batch_number == 0:
-        raise RuntimeError(f"Aucune image d'animation SVG reconnue : {source}")
+        if batch_number == 0:
+            raise RuntimeError(f"Aucune image d'animation SVG reconnue : {source}")
+
+        # Les lots de la première étape sont petits pour limiter la mémoire, mais ils ne partagent
+        # pas leurs chemins : une seconde passe, sur des lots déjà réduits, supprime ces doublons.
+        second = Parts(temp / "etape2")
+        group = []
+        group_size = 0
+        group_number = 0
+
+        def merge():
+            nonlocal group_size, group_number
+            if len(group) == 1:
+                second.add("defs", group[0].read_bytes())
+            elif group:
+                prefix = f"bia-reuse-m{group_number}-".encode()
+                second.add("defs", run_svgo(b"".join(path.read_bytes() for path in group), temp, prefix) + b"\n")
+                group_number += 1
+            group.clear()
+            group_size = 0
+
+        for kind, path in first.items:
+            if kind != "defs":
+                merge()
+                second.add(kind, path.read_bytes())
+                continue
+            if group and group_size + path.stat().st_size > MERGE_BATCH:
+                merge()
+            group.append(path)
+            group_size += path.stat().st_size
+        merge()
+        with destination.open("wb") as result:
+            for _, path in second.items:
+                with path.open("rb") as part:
+                    shutil.copyfileobj(part, result)
 
 
 def is_animated_png(path):
