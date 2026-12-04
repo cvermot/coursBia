@@ -4,43 +4,43 @@
     \pgfmathsetmacro{\tempsVol}{#1}%
     % Descente : raccords linéaires du variomètre et intégration de Vz.
     \ifdim\tempsVol pt<2pt
-        \def\altitudeVol{4000}\def\vzVol{0}%
+        \def\altitudeVol{4500}\def\vzVol{0}%
     \else\ifdim\tempsVol pt<6pt
         \pgfmathsetmacro{\vzVol}{-250*(\tempsVol-2)}%
-        \pgfmathsetmacro{\altitudeVol}{4000-(\tempsVol-2)^2*25/12}%
-    \else\ifdim\tempsVol pt<59pt
+        \pgfmathsetmacro{\altitudeVol}{4500-(\tempsVol-2)^2*25/12}%
+    \else\ifdim\tempsVol pt<29pt
         \def\vzVol{-1000}%
-        \pgfmathsetmacro{\altitudeVol}{3966.66667-(\tempsVol-6)*50/3}%
-    \else\ifdim\tempsVol pt<69pt
-        \pgfmathsetmacro{\vzVol}{-1000+100*(\tempsVol-59)}%
-        \pgfmathsetmacro{\altitudeVol}{3083.33333-(\tempsVol-59)*50/3+(\tempsVol-59)^2*5/6}%
+        \pgfmathsetmacro{\altitudeVol}{4466.66667-(\tempsVol-6)*50/3}%
+    \else\ifdim\tempsVol pt<39pt
+        \pgfmathsetmacro{\vzVol}{-1000+100*(\tempsVol-29)}%
+        \pgfmathsetmacro{\altitudeVol}{4083.33333-(\tempsVol-29)*50/3+(\tempsVol-29)^2*5/6}%
     \else
-        \def\altitudeVol{3000}\def\vzVol{0}%
+        \def\altitudeVol{4000}\def\vzVol{0}%
     \fi\fi\fi\fi
 
     \ifdim\tempsVol pt<2pt
         \def\vitesseVol{110}%
-    \else\ifdim\tempsVol pt<22pt
-        \pgfmathsetmacro{\vitesseVol}{110+25*(\tempsVol-2)/20}%
-    \else\ifdim\tempsVol pt<59pt
+    \else\ifdim\tempsVol pt<14pt
+        \pgfmathsetmacro{\vitesseVol}{110+25*(\tempsVol-2)/12}%
+    \else\ifdim\tempsVol pt<29pt
         \def\vitesseVol{135}%
-    \else\ifdim\tempsVol pt<74pt
-        \pgfmathsetmacro{\vitesseVol}{135-25*(\tempsVol-59)/15}%
-    \else\ifdim\tempsVol pt<117pt
+    \else\ifdim\tempsVol pt<39pt
+        \pgfmathsetmacro{\vitesseVol}{135-25*(\tempsVol-29)/10}%
+    \else\ifdim\tempsVol pt<56pt
         \def\vitesseVol{110}%
-    \else\ifdim\tempsVol pt<147pt
-        \pgfmathsetmacro{\vitesseVol}{110-40*(\tempsVol-117)/30}%
+    \else\ifdim\tempsVol pt<71pt
+        \pgfmathsetmacro{\vitesseVol}{110-40*(\tempsVol-56)/15}%
     \else
         \def\vitesseVol{70}%
     \fi\fi\fi\fi\fi\fi
     \pgfmathtruncatemacro{\vitesseBadin}{round(\vitesseVol)}%
 
-    \ifdim\tempsVol pt<74pt
+    \ifdim\tempsVol pt<39pt
         \def\calageVol{1013.25}%
-    \else\ifdim\tempsVol pt<78pt
-        \pgfmathsetmacro{\calageVol}{1013.25+12.75*(\tempsVol-74)/4}%
+    \else\ifdim\tempsVol pt<42pt
+        \pgfmathsetmacro{\calageVol}{1013.25-7.25*(\tempsVol-39)/3}%
     \else
-        \def\calageVol{1026}%
+        \def\calageVol{1006}%
     \fi\fi
     \pgfmathsetmacro{\altitudeIndiquee}{\altitudeVol+28*(\calageVol-1013.25)}%
     % Approximation pédagogique : incidence croissante quand la vitesse diminue.
@@ -49,24 +49,24 @@
     % Virage coordonné : vitesse indiquée approximée à la vitesse vraie.
     \ifdim\tempsVol pt<2pt
         \def\inclinaisonVol{0}\def\tauxVol{0}%
-    \else\ifdim\tempsVol pt<38pt
+    \else\ifdim\tempsVol pt<26pt
         \ifdim\tempsVol pt<6pt
             \pgfmathsetmacro{\inclinaisonVol}{30*(\tempsVol-2)/4}%
-        \else\ifdim\tempsVol pt<34pt
+        \else\ifdim\tempsVol pt<22pt
             \def\inclinaisonVol{30}%
         \else
-            \pgfmathsetmacro{\inclinaisonVol}{30*(38-\tempsVol)/4}%
+            \pgfmathsetmacro{\inclinaisonVol}{30*(26-\tempsVol)/4}%
         \fi\fi
         \pgfmathsetmacro{\tauxVol}{9.81*180/pi*tan(\inclinaisonVol)/(\vitesseVol*0.514444)}%
-    \else\ifdim\tempsVol pt<83pt
+    \else\ifdim\tempsVol pt<44pt
         \def\inclinaisonVol{0}\def\tauxVol{0}%
     \else
-        \ifdim\tempsVol pt<87pt
-            \pgfmathsetmacro{\tauxVol}{-3*(\tempsVol-83)/4}%
-        \else\ifdim\tempsVol pt<147pt
+        \ifdim\tempsVol pt<48pt
+            \pgfmathsetmacro{\tauxVol}{-3*(\tempsVol-44)/4}%
+        \else\ifdim\tempsVol pt<71pt
             \def\tauxVol{-3}%
-        \else\ifdim\tempsVol pt<151pt
-            \pgfmathsetmacro{\tauxVol}{-3*(151-\tempsVol)/4}%
+        \else\ifdim\tempsVol pt<75pt
+            \pgfmathsetmacro{\tauxVol}{-3*(75-\tempsVol)/4}%
         \else
             \def\tauxVol{0}%
         \fi\fi\fi
@@ -80,36 +80,34 @@
     \pgfmathsetmacro{\virageVol}{-\tauxVol/3}%
 
     \ifdim\tempsVol pt<2pt
-        \def\texteVol{Palier à 4\,000 ft, 110 kt, cap 075°, calage 1013,25 hPa.}%
+        \def\texteVol{Palier au FL45, 110 kt, cap 270°, calage 1013,25 hPa.}%
     \else\ifdim\tempsVol pt<6pt
         \def\texteVol{Virage à droite et descente à puissance constante, accélération vers 135 kt.}%
-    \else\ifdim\tempsVol pt<22pt
+    \else\ifdim\tempsVol pt<14pt
         \def\texteVol{Virage à droite à 30° et descente, accélération vers 135 kt.}%
-    \else\ifdim\tempsVol pt<34pt
+    \else\ifdim\tempsVol pt<22pt
         \def\texteVol{Virage à droite à 30° et descente à 135 kt.}%
-    \else\ifdim\tempsVol pt<38pt
-        \def\texteVol{À 3\,500 ft, retour ailes à plat en descente.}%
-    \else\ifdim\tempsVol pt<59pt
+    \else\ifdim\tempsVol pt<26pt
+        \def\texteVol{Au FL42, retour ailes à plat en descente.}%
+    \else\ifdim\tempsVol pt<29pt
         \def\texteVol{Descente à 1\,000 ft/min, ailes à plat, à 135 kt.}%
-    \else\ifdim\tempsVol pt<69pt
-        \def\texteVol{Arrondi vers 3\,000 ft : réduction de puissance et de vitesse.}%
-    \else\ifdim\tempsVol pt<74pt
-        \def\texteVol{Palier à 3\,000 ft : ralentissement vers 110 kt.}%
-    \else\ifdim\tempsVol pt<78pt
-        \def\texteVol{Réglage au QNH 1026 hPa : l'altitude indiquée augmente.}%
-    \else\ifdim\tempsVol pt<83pt
-        \def\texteVol{Palier à 110 kt, ailes à plat, au QNH 1026 hPa.}%
-    \else\ifdim\tempsVol pt<87pt
+    \else\ifdim\tempsVol pt<39pt
+        \def\texteVol{Arrondi vers le FL40 : réduction de puissance et de vitesse.}%
+    \else\ifdim\tempsVol pt<42pt
+        \def\texteVol{Palier au FL40 : réglage au QNH 1006 hPa, l'altitude indiquée diminue.}%
+    \else\ifdim\tempsVol pt<44pt
+        \def\texteVol{Palier à 110 kt, ailes à plat, au QNH 1006 hPa.}%
+    \else\ifdim\tempsVol pt<48pt
         \def\texteVol{Mise en virage à gauche vers le taux 1 à 110 kt.}%
-    \else\ifdim\tempsVol pt<117pt
-        \def\texteVol{Virage en palier à gauche au taux 1 à 110 kt : environ un quart de tour.}%
-    \else\ifdim\tempsVol pt<147pt
+    \else\ifdim\tempsVol pt<56pt
+        \def\texteVol{Virage en palier à gauche au taux 1 à 110 kt.}%
+    \else\ifdim\tempsVol pt<71pt
         \def\texteVol{Virage en palier au taux 1 : puissance réduite, vitesse vers 70 kt, inclinaison réduite.}%
-    \else\ifdim\tempsVol pt<151pt
+    \else\ifdim\tempsVol pt<75pt
         \def\texteVol{À 70 kt, puissance ajustée et retour progressif ailes à plat.}%
     \else
         \def\texteVol{Palier à 70 kt, puissance ajustée, ailes à plat, assiette positive.}%
-    \fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi
+    \fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi
 }
 
 \newcommand{\tdbImageVol}[1]{%
@@ -128,10 +126,10 @@
 
 \newcommand{\dessinerTdBAnime}{%
     \begingroup
-    \gdef\tdbCapCumule{75}\gdef\tdbTauxPrecedent{0}%
+    \gdef\tdbCapCumule{270}\gdef\tdbTauxPrecedent{0}%
     \ifdefined\activeranimations
         \begin{animateinline}[controls]{5}
-            \multiframe{781}{i=0+1}{\tdbImageVol{\i/5}}
+            \multiframe{386}{i=0+1}{\tdbImageVol{\i/5}}
         \end{animateinline}%
     \else
         \tdbImageVol{0}%
