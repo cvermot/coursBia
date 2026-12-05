@@ -23,7 +23,7 @@
 		\hline
 			$\mathrm{T}$ (\degree $\mathrm{C}$) & 0 & 15   & 25   & 75 & 100 & 150 \\
 		\hline
-		$\mathrm{\rho}$ ($\mathrm{kg / m^{-3}}$) & 1,292 & 1,225 & 1,184 & 1,014 & 0,946 & 0,835 \\
+		$\mathrm{\rho}$ ($\mathrm{kg \cdot m^{-3}}$) & 1,292 & 1,225 & 1,184 & 1,014 & 0,946 & 0,835 \\
 		\hline
 		Densité par rapport à l'air (15°) & $\sim$1,055 & 1 & $\sim$0,967 & $\sim$0,828 & $\sim$0,772 & $\sim$0,681 \\
 		\hline
@@ -34,10 +34,10 @@
 	On constate que plus l'air est chaud, plus il est léger. En pratique, ce qui intéresse les aérostiers, c'est la différence de température entre l'air extérieur et l'air contenu dans le ballon. On recherche la plus grande différence de température. Cela explique en partie pourquoi les vols en montgolfière ont souvent lieu le matin et le soir : on recherche des moments ou l'atmosphère n'est pas trop chaude\footnote{Un autre raison de ce choix est que les ballons sont très sensibles au vent, notamment pour décoller et atterrir. Sur une journée, le vent est généralement plus faible en début et en fin de journée.}.
 	
 	\exemple{Calculons la capacité d'emport d'une montgolfière d'un volume de 2500~$\mathrm{m^3}$ et pesant 2943 N (masse = 300 kg avec g valant 9,81), avec une température extérieure de 15~\degree$C$ et une température de l'air dans le ballon de 100~\degree$C$ ;	\begin{align}
-		F & = (\rho(_{T_{15}}) - \rho(_{T_{100}})) \times g \times V_{montgolfi\grave{e}re} \\
+		F & = (\rho_{T_{15}} - \rho_{T_{100}}) \times g \times V_{montgolfi\grave{e}re} \\
 		  & = (1,225 - 0,946) \times 9,81 \times 2500 \\
 		  & = 6\,842,475
-		\end{align} La poussée d'Archimède vaut $\mathrm{6\,842,475 N}$ soit une masse déplacée de $\mathrm{697,5 kg}$. \\ La montgolfière peut emporter $\mathrm{697,5 - 300 = 397,5 kg}$.}
+		\end{align} La force aérostatique vaut $\mathrm{6\,842,475 N}$ correspondant à une masse de $\mathrm{697,5 kg}$. \\ La montgolfière peut emporter $\mathrm{697,5 - 300 = 397,5 kg}$.}
 	
 	\subsection{Ballons à gaz}
 	
@@ -48,7 +48,7 @@
 			Gaz & Air  & Dihydrogène  & Hélium & Diazote & Dioxygène \\
 			 &   & ($\mathrm{H_2}$)  & ($\mathrm{He}$) & $(\mathrm{N_2}$) & ($\mathrm{O_2}$) \\
 		\hline
-		$\rho$ ($\mathrm{kg / m^{-3}}$) & 1,225 & 0,084 & 0,138 & 1,17 & 1,353 \\
+		$\rho$ ($\mathrm{kg \cdot m^{-3}}$) & 1,225 & 0,084 & 0,138 & 1,17 & 1,353 \\
 		\hline
 		Densité par rapport à l'air (15°) & 1 & $\sim$0,069 & $\sim$0,113 & $\sim$0,955 & $\sim$1,104 \\
 		\hline
@@ -56,14 +56,50 @@
 	\caption{Densité de quelques gaz à 15°}
 	\end{table}
 	
-	On a limité ce tableau aux 4 gaz les plus légers. On constate que les 3 seuls gaz utilisables pour faire s'élever un aérostat dans l'atmosphère terrestre sont le dihydrogène, l'hélium et le diazote. Cependant, on pratique, la différence de densité entre l'atmosphère et le diazote rend ce gaz inutilisable dans cet usage : il faudrait des ballons gigantesques pour porter une masse suffisante.
+	On a limité ce tableau aux 4 gaz composés d'un seul les plus légers. On constate que les 3 seuls gaz utilisables pour faire s'élever un aérostat dans l'atmosphère terrestre sont le dihydrogène, l'hélium et le diazote. Cependant, on pratique, la différence de densité entre l'atmosphère et le diazote rend ce gaz inutilisable dans cet usage : il faudrait des ballons gigantesques pour porter une masse suffisante.
 	
 	\exemple{Calculons la capacité d'emport d'un ballon à gaz hélium d'un volume de 2500~$\mathrm{m^3}$ et pesant 2943 N (masse = 300 kg avec g valant 9,81) ;	\begin{align}
-		F & = (\rho(_{T_{air}}) - \rho(_{T_{h\acute{e}lium}})) \times g \times V_{ballon} \\
+		F & = (\rho_{air} - \rho_{h\acute{e}lium}) \times g \times V_{ballon} \\
 		  & = (1,225 - 0,138) \times 9,81 \times 2500 \\
 		  & = 26\,658,675
-		\end{align} La poussée d'Archimède vaut $\mathrm{26\,658,675 N}$ soit une masse déplacée de $\mathrm{2717,5 kg}$. \\ Le ballon peut emporter $\mathrm{2717,5 - 300 = 2417,5 kg}$. \\ \\ On a vu au dessus qu'une montgolfière de même volume pouvait emporter $\mathrm{697,5 - 300 = 397,5 kg}$.}
+		\end{align} La force aérostatique vaut $\mathrm{26\,658,675 N}$ correspondant à une masse de $\mathrm{2717,5 kg}$. \\ Le ballon peut emporter $\mathrm{2717,5 - 300 = 2417,5 kg}$. \\ \\ On a vu au dessus qu'une montgolfière de même volume pouvait emporter $\mathrm{697,5 - 300 = 397,5 kg}$.}
 		
 		Cet exemple permet d'illustrer l'un des avantage des ballons à gaz par rapport aux ballons à air chaud : leur meilleure capacité d'emport. Par ailleurs, une montgolfière, pour rester en l'air, devra régulièrement réchauffer l'air contenu dans son enveloppe. L'aérostier devra donc emporter du combustible, qui viendra occuper une partie de la charge utile disponible pour le ballon. Les ballons à gaz, en revanche, n'ont pas besoin de ce type d'emport, ce qui laisse cette masse disponible pour la charge utile.
+		
+		\subsubsection{Choix des gaz}
+		En théorie, on pourrait utiliser n'importe quel gaz plus léger que l'air dans un ballon à gaz. Par exemple le méthane ou l'ammoniac sont tous 2 plus légers que l'air (densités respectives de 0,717 et 0,771 $\mathrm{kg \cdot m^{-3}}$). Cependant, il faut également considérer les critères de sécurité des gaz considérés. On recherche des gaz ininflammables et non polluants.
+		
+		Au début de l'aéostation, on a utilisé l'hydrogène dans les ballons à gaz et dans les dirigeable. Ce gaz est facile à produire (à partir de l'eau notamment), et donc aisément disponible et peu cher. Par contre, il est extrêmement inflammable. Cette propriété provoquera la destruction du dirigeable allemand Hindenburg, en 1937, et la mort de 36 personnes. Cet accident, très médiatisé car filmé, mettra fin à la grande époque des dirigeables transatlantiques.
+		
+		\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.5\textwidth]{04-Aerodynamique/img/HindenburgIncendie}
+		\legende{Photo de l'incendie de l'Hindenburg, aux États-Unis, en 1937}{img:HindenburgIncendie}
+	\end{figure}
+		
+		Depuis, les dirigeables et ballon à gaz utilisent tous de l'hélium, gaz neutre, ininflammable, non toxique, qui ne provoque pas d'effet de serre et n'est pas classé polluant atmosphérique.
+		
+		\subsection{Les ballons dirigeables}
+		Les ballons (à gaz comme à air chaud) on pour inconvénient majeur d'être entièrement soumis aux vents. Le vent les porte dans la direction dans laquelle il souffle. L'aérostier pour décider dans une certaine mesure de sa direction car le vent tourne avec l'altitude\footnote{On estime ainsi que sur les 1000 premiers mètres de l'atmosphère, le vent tourne en moyenne de 20 à 40°, vers la droite dans l'hémisphère nord, vers la gauche dans l'hémisphère sud.}, mais cela reste assez limité.
+		
+		Pour parer à cet inconvénient, les ballons dirigeables ont été mis au point à partir des années 1850. Ces dirigeables reprennent le principe de sustentation des ballons, et on leur adjoint un système de propulsion. 
+		
+		\info{L'immense majorité des dirigeables sont des ballons à gaz, mais il existe également des dirigeables à air chaud.}
+		
+		\histoire{Le premier ballon dirigeable, conçu par Henri Giffard vole ainsi en 1852, propulsé par une machine à vapeur et gonflé au gaz d'éclairage, un gaz riche en hydrogène.}
+		
+		Les dirigeables sont donc équipés de systèmes de propulsion, le plus souvent des moteurs (électrique ou explosion), entrainant une ou plusieurs hélices ainsi que des systèmes de gouverne.
+		
+		Le ballon dirigeable présente de nombreux avantages :
+		\begin{itemize}
+			\item capacité de charge possiblement très importante, selon la taille de l'enveloppe du dirigeable,
+			\item capacité à réaliser du vol stationnaire ou très basse vitesse,
+			\item consommation d'énergie très faible. Il s'agit du mode de transport aérien le plus économe en terme de rapport masse transportée / consommation d'énergie.
+			\item peu de besoin en terme d'infrastructures : ne nécessite pas de pistes encombrantes. Les dirigeable de l'entre-deux guerre étaient accrochés à des mats lors de leurs escales		
+		\end{itemize}
+		
+		En revanche, les dirigeables souffrent d'une vitesse de croisière relativement faible (environ 130 km/h maximum), et sont, de part la taille de leur enveloppe, extrêmement sensibles aux conditions météorologiques.
+		
+		\info{Au moment de décollage, on avait fait en sorte que le poids du dirigeable soit compensé précisément par la poussée d'Archimède. Or, pendant son vol, le dirigeable consomme son carburant pour la propulsion, donc il s'allège. Si on ne fait rien, la poussée d'Archimède devient supérieure au poids, et le dirigeable monte. On pourrait décider de laisser échapper du gaz de l'enveloppe, de façon à réduire la poussée d'Archimède, mais cela implique qu'il faudrait refaire un complément de gaz de sustentation à chaque escale. La solution retenue a donc été de condenser la vapeur d'eau contenue dans les gaz de combustion, et de stocker cette eau dans des ballasts (la combustion d'un kg d'essence produit environ 1,42 kg d'eau).}
 	
 	
