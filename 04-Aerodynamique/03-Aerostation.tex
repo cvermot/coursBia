@@ -1,2 +1,69 @@
 \section{L'aérostation}
 	\subsection{Principes généraux}
+	
+	Une montgolfière vole grâce au \textbf{principe d'Archimède}. 
+			
+	\definition{Le principe d'Archimède s'exprime ainsi : \textit{"Tout corps plongé dans un fluide subit une force vers le haut égale au poids du fluide déplacé par ce corps."}}
+	
+	Tous les aérostats s'élèvent grâce à la différence de densité entre eux et l'air environnant. Ils sont plus légers que le volume d'air qu'ils occupent : si on fait le bilan de leur masse et qu'on la compare à la masse du volume d'air occupé par l'aérostat, on constatera que la masse de l'aérostat est inférieure à à celle du volume d'air occupé. 
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.4\textwidth]{04-Aerodynamique/img/montgolfiereArchimede}
+		\legende{Poussée d'Archimède sur un ballon}{img:montgolfiereArchimede}
+	\end{figure}
+	
+	On peut utiliser 2 types de gaz : l'air chaud qui exploite le principe que la densité d'un corps baisse généralement quand on le réchauffe, ou des gaz plus léger que l'air : l'hydrogène ou l'hélium.*
+	
+	\subsection{Ballons à air chaud}
+	
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|c|c|c|c|c|c|c|}
+		\hline
+			$\mathrm{T}$ (\degree $\mathrm{C}$) & 0 & 15   & 25   & 75 & 100 & 150 \\
+		\hline
+		$\mathrm{\rho}$ ($\mathrm{kg / m^{-3}}$) & 1,292 & 1,225 & 1,184 & 1,014 & 0,946 & 0,835 \\
+		\hline
+		Densité par rapport à l'air (15°) & $\sim$1,055 & 1 & $\sim$0,967 & $\sim$0,828 & $\sim$0,772 & $\sim$0,681 \\
+		\hline
+	\end{tabular}
+	\caption{Densité de l'air en fonction de sa température}
+	\end{table}
+	
+	On constate que plus l'air est chaud, plus il est léger. En pratique, ce qui intéresse les aérostiers, c'est la différence de température entre l'air extérieur et l'air contenu dans le ballon. On recherche la plus grande différence de température. Cela explique en partie pourquoi les vols en montgolfière ont souvent lieu le matin et le soir : on recherche des moments ou l'atmosphère n'est pas trop chaude\footnote{Un autre raison de ce choix est que les ballons sont très sensibles au vent, notamment pour décoller et atterrir. Sur une journée, le vent est généralement plus faible en début et en fin de journée.}.
+	
+	\exemple{Calculons la capacité d'emport d'une montgolfière d'un volume de 2500~$\mathrm{m^3}$ et pesant 2943 N (masse = 300 kg avec g valant 9,81), avec une température extérieure de 15~\degree$C$ et une température de l'air dans le ballon de 100~\degree$C$ ;	\begin{align}
+		F & = (\rho(_{T_{15}}) - \rho(_{T_{100}})) \times g \times V_{montgolfi\grave{e}re} \\
+		  & = (1,225 - 0,946) \times 9,81 \times 2500 \\
+		  & = 6\,842,475
+		\end{align} La poussée d'Archimède vaut $\mathrm{6\,842,475 N}$ soit une masse déplacée de $\mathrm{697,5 kg}$. \\ La montgolfière peut emporter $\mathrm{697,5 - 300 = 397,5 kg}$.}
+	
+	\subsection{Ballons à gaz}
+	
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|c|c|c|c|c|c|}
+		\hline
+			Gaz & Air  & Dihydrogène  & Hélium & Diazote & Dioxygène \\
+			 &   & ($\mathrm{H_2}$)  & ($\mathrm{He}$) & $(\mathrm{N_2}$) & ($\mathrm{O_2}$) \\
+		\hline
+		$\rho$ ($\mathrm{kg / m^{-3}}$) & 1,225 & 0,084 & 0,138 & 1,17 & 1,353 \\
+		\hline
+		Densité par rapport à l'air (15°) & 1 & $\sim$0,069 & $\sim$0,113 & $\sim$0,955 & $\sim$1,104 \\
+		\hline
+	\end{tabular}
+	\caption{Densité de quelques gaz à 15°}
+	\end{table}
+	
+	On a limité ce tableau aux 4 gaz les plus légers. On constate que les 3 seuls gaz utilisables pour faire s'élever un aérostat dans l'atmosphère terrestre sont le dihydrogène, l'hélium et le diazote. Cependant, on pratique, la différence de densité entre l'atmosphère et le diazote rend ce gaz inutilisable dans cet usage : il faudrait des ballons gigantesques pour porter une masse suffisante.
+	
+	\exemple{Calculons la capacité d'emport d'un ballon à gaz hélium d'un volume de 2500~$\mathrm{m^3}$ et pesant 2943 N (masse = 300 kg avec g valant 9,81) ;	\begin{align}
+		F & = (\rho(_{T_{air}}) - \rho(_{T_{h\acute{e}lium}})) \times g \times V_{ballon} \\
+		  & = (1,225 - 0,138) \times 9,81 \times 2500 \\
+		  & = 26\,658,675
+		\end{align} La poussée d'Archimède vaut $\mathrm{26\,658,675 N}$ soit une masse déplacée de $\mathrm{2717,5 kg}$. \\ Le ballon peut emporter $\mathrm{2717,5 - 300 = 2417,5 kg}$. \\ \\ On a vu au dessus qu'une montgolfière de même volume pouvait emporter $\mathrm{697,5 - 300 = 397,5 kg}$.}
+		
+		Cet exemple permet d'illustrer l'un des avantage des ballons à gaz par rapport aux ballons à air chaud : leur meilleure capacité d'emport. Par ailleurs, une montgolfière, pour rester en l'air, devra régulièrement réchauffer l'air contenu dans son enveloppe. L'aérostier devra donc emporter du combustible, qui viendra occuper une partie de la charge utile disponible pour le ballon. Les ballons à gaz, en revanche, n'ont pas besoin de ce type d'emport, ce qui laisse cette masse disponible pour la charge utile.
+	
+	
