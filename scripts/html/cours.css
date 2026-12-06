@@ -202,6 +202,12 @@ main .animation-differee.chargee { overflow: visible; border: 0; background: non
   background: linear-gradient(to right, #267c9d var(--avancement, 0%), #cbdde3 0);
 }
 main table { display: block; width: max-content; max-width: 100%; margin-inline: auto; overflow-x: auto; }
+main math[display="block"] { max-width: 100%; overflow-x: auto; }
+main .align-label .maketag mtext {
+  border: 1px solid currentColor;
+  border-radius: .6em;
+  padding: .05em .25em;
+}
 main #comparaison-moteur-explosionreacteurturbopropusleur-en-quelques-chiffres { overflow-wrap: anywhere; }
 main .comparaison-moteurs div.tabular { overflow-x: auto; }
 main .comparaison-moteurs table.tabular {
