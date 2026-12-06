@@ -13,6 +13,48 @@ import build
 
 
 class HtmlBuildTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
+    def test_align_mathml_has_separate_rows_and_preserves_surrounding_text(self):
+        source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
+        html_tag = source.split(r"\makeatletter", 1)[1].split(r"\makeatother", 1)[0]
+        thesis = (build.ROOT / "phdthesis.sty").read_text(encoding="utf-8")
+        pdf_tag = next(line for line in thesis.splitlines() if line.startswith(r"\def\tagform@"))
+        aerostation = (build.ROOT / "04-Aerodynamique/03-Aerostation.tex").read_text(encoding="utf-8")
+        course_aligns = re.findall(r"\\begin\{align\}.*?\\end\{align\}", aerostation, re.DOTALL)
+        self.assertEqual(len(course_aligns), 2)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "align.tex").write_text(
+                r"\documentclass{article}" "\n"
+                r"\usepackage{amsmath,fancybox}" "\n"
+                r"\makeatletter" "\n" + pdf_tag + "\n"
+                r"\ifdefined\HCode" "\n" + html_tag + "\n" r"\fi" "\n"
+                r"\makeatother" "\n"
+                r"\begin{document}" "\n"
+                r"Avant.\begin{align}F &= a+b\label{eq:test}\\ &= c\notag\\ &= d\end{align}" "\n"
+                r"Après, voir \eqref{eq:test}." "\n"
+                r"\begin{align*}x &= y & a &= b\\ &= z & c &= d\end{align*}" "\n"
+                + "\nEntre deux exemples.\n".join(course_aligns) + "\n"
+                r"\end{document}", encoding="utf-8")
+            command = ["make4ht", "-l", "-f", "html5", "align.tex", "2,mathml,svg"]
+            for _ in range(2):
+                result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            text = (root / "align.html").read_text(encoding="utf-8")
+            tables = re.findall(r"<math display='block'>.*?</math>", text, re.DOTALL)
+            self.assertEqual(len(tables), 4)
+            for table, count in zip(tables, (3, 2, 3, 3)):
+                xml = ET.fromstring(table)
+                rows = xml.findall(".//mtr")
+                self.assertEqual(len(rows), count)
+                self.assertTrue(all(len(row.findall("mtd")) >= 2 for row in rows))
+                self.assertFalse(any(row.findall("mtr") for row in rows))
+            self.assertGreaterEqual(len(ET.fromstring(tables[1]).findall(".//mtr")[0].findall("mtd")), 4)
+            self.assertEqual(tables[0].count("class='maketag'"), 2)
+            self.assertIn("Après", text[text.index(tables[0]) + len(tables[0]):])
+            self.assertIn("x1-2r1", tables[0])
+            self.assertIn("href='#x1-2r1'", text)
+
     @unittest.skipUnless(shutil.which("make4ht") and shutil.which("extractbb"),
                          "TeX4ht et extractbb sont nécessaires")
     def test_motor_comparison_table_is_not_rotated_in_html(self):

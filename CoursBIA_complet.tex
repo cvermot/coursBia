@@ -147,6 +147,10 @@
 \ifdefined\HCode
 \input{scripts/html/graphics.tex}
 \input{scripts/html/icones.tex}
+% Les boîtes fancybox des numéros d'équation produisent un MathML invalide.
+\makeatletter
+\def\tagform@#1{\maketag@@@{#1}}
+\makeatother
 \renewcommand{\contour}[2]{#2}
 \renewcommand{\anglais}[1]{\HCode{<span class="anglais">(}#1\HCode{)</span>}}
 \renewcommand{\createbox}[3]{\HCode{<aside class="encadre #2"><div class="encadre-contenu">}#1\HCode{</div></aside>}}
