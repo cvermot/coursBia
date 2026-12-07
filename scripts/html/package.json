@@ -2,6 +2,6 @@
   "private": true,
   "description": "Outils d'optimisation de la version HTML",
   "devDependencies": {
-    "svgo": "3.3.5"
+    "svgo": "4.1.0"
   }
 }
