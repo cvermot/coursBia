@@ -193,6 +193,56 @@ class HtmlBuildTests(unittest.TestCase):
         self.assertIn('href="annexe.html#s"', header)
         self.assertNotIn("#sub", header)
 
+    def test_menu_nests_headings_down_to_paragraphs_with_toggle_buttons(self):
+        page = build.parse_page(
+            "<h2 class='chapterHead' id='c'><span class='titlemark'>Chapitre 1</span><br />Titre</h2>"
+            "<h3 class='sectionHead' id='s'>1.1 Section</h3>"
+            "<h5 class='subsubsectionHead' id='d'>1.1.1.1 Détail</h5>"
+            "<p><span class='paragraphHead' id='p'><span class='titlemark'>1.1.1.1.1</span> "
+            "<a id='x'></a>Paragraphe</span></p>"
+        )
+        self.assertEqual(page.headings, [
+            ("c", 1, "Chapitre 1 Titre"), ("s", 2, "1.1 Section"),
+            ("d", 4, "1.1.1.1 Détail"), ("p", 5, "1.1.1.1.1 Paragraphe"),
+        ])
+        toc = [("ch.html#c", "1 Titre", 1), ("ch.html#s", "1.1 Section", 2)]
+        entries = build.menu_entries({"ch.html": page}, toc)
+        self.assertEqual([level for _, _, level in entries], [1, 2, 4, 5])
+        menu = build.menu_html(entries, "ch.html")
+        self.assertEqual(menu.count('class="deplier"'), 3)
+        self.assertIn('aria-expanded="true" aria-label="Afficher les sous-parties de 1 Titre">−</button>'
+                      '<a href="ch.html#c" aria-current="page">', menu)
+        self.assertIn('aria-expanded="false" aria-label="Afficher les sous-parties de 1.1 Section">+', menu)
+        self.assertEqual(menu.count(" hidden>"), 2)
+        self.assertIn('<li class="niveau-5"><a href="ch.html#p">1.1.1.1.1 Paragraphe</a></li>', menu)
+
+    def test_permalinks_redirect_to_the_current_location_of_each_label(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            work, output = root / "work", root / "out"
+            work.mkdir()
+            output.mkdir()
+            (work / "index.aux").write_text(
+                "\\newlabel{chap:etudeAeronef:reglageMelange}{{\\rEfLiNK{x6-60}{1.2}}{3}}\n"
+                "\\newlabel{annexe::tableau}{{\\rEfLiNK{x9-1}{A}}{4}}\n"
+                "\\newlabel{sans-lien}{{1}{2}}\n", encoding="utf-8")
+            pages = {"index.html": "<a id='x9-1'></a>", "indexch1.html": "<a id='x6-60'></a>"}
+            build.write_permalinks(work, pages, output)
+            redirect = (output / "permalink/chap-etudeAeronef-reglageMelange.html").read_text(encoding="utf-8")
+            self.assertIn('content="0; url=../indexch1.html#x6-60"', redirect)
+            self.assertIn("url=../index.html#x9-1", (output / "permalink/annexe--tableau.html").read_text())
+            self.assertFalse((output / "permalink/sans-lien.html").exists())
+            index = (output / "permalink/index.html").read_text(encoding="utf-8")
+            self.assertIn("annexe::tableau", index)
+            (output / "index.html").write_text("<a id='x9-1'></a>", encoding="utf-8")
+            (output / "indexch1.html").write_text("<a id='x6-60'></a>", encoding="utf-8")
+            build.validate_links(output)
+            (work / "index.aux").write_text(
+                "\\newlabel{a:b}{{\\rEfLiNK{x9-1}{A}}{4}}\\newlabel{a-b}{{\\rEfLiNK{x9-1}{A}}{4}}",
+                encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "en double"):
+                build.write_permalinks(work, pages, root)
+
     def test_glossary_entries_use_the_correct_page(self):
         text = '<span class="chapterToc"><a href="figures.html#glossaire">Glossaire</a></span>'
         fixed = build.repair_glossary_toc(text, "glossaire.html#glossaire1")
