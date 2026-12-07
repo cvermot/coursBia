@@ -353,7 +353,7 @@
 		\end{column}
  		\begin{column}{0.55\textwidth}
  		
- 		Indique l'assiette et l'inclinaison
+ 		Indique l'assiette (axe du tangage) et l'inclinaison (axe du roulis)
  		
  		Fonctionne grâce à des gyroscopes
  		
@@ -477,9 +477,9 @@
 		\end{column}
  		\begin{column}{0.55\textwidth}
  		
- 		L'aiguille (maquette) indique le taux de virage. Permet de réaliser un 360\textdegree en 2 minutes. Fonctionne grâce à un gyroscope.
+ 		L'aiguille (maquette) indique le taux de virage (axe du roulis). Permet de réaliser un 360\textdegree en 2 minutes. Fonctionne grâce à un gyroscope.
  		
- 		La bille indique le dérapage (vol "en crabe") et permet de vérifier la symétrie du vol.
+ 		La bille indique le dérapage (vol "en crabe") et permet de vérifier la symétrie du vol (axe du lacet).
  		
  		\astuce{Le pilote "tape dans la balle" : pour corriger un dérapage, on appuie sur le palonnier du côté de la bille.}
  			
@@ -515,67 +515,9 @@
 		\end{table}
 	\end{frame}
 	
-	\subsection{S'orienter par rapport au nord}
-	\begin{frame}{Le compas magnétique}
- 		\begin{columns}
- 		\begin{column}{0.45\textwidth}
-		\begin{figure}[H]	
-		\centering
-		\includegraphics[width=1\textwidth]{01-EtudeAeronefs/img/instruments/compasMagnetique.pdf}
-		\legende{Un compas magnétique}{img:compasMagnetique}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.55\textwidth}
- 		
- 		Le compas est une boussole, il fonctionne grâce au magnétisme terrestre. Il permet de lire le \textbf{cap magnétique}.
- 		
- 		Un liquide dans l'instrument permet d'amortir quelque peu les oscillations, mais cet instrument reste relativement sensible aux vibrations et turbulences.
- 			
- 		\end{column}
- 		\end{columns}
-	\end{frame}
-	
-	
-	\begin{frame}{Le conservateur de cap}
- 		\begin{columns}
- 		\begin{column}{0.45\textwidth}
-		\begin{figure}[H]	
-		\centering
-		%\begin{tikzpicture}
-			%\conservateurCap{30}
-		%	\conservateurCapAnim{120}{30}{120}{1}
-		%\end{tikzpicture}
-		\begin{animateinline}[controls]{30}
-		\multiframe{360}{i=0+1}{%
-		\begin{tikzpicture}
-		\conservateurCap{30+\i*1/3}
-		%\alti{(\altiDebut+(\pasPression*\i*\piedsParUniteDePression))}{(\pressionDebut+\pasPression*\i)};
-	\end{tikzpicture}
-	}
-	\end{animateinline}
-		\legende{Un conservateur de cap, virage à droite, cap de 30 à 150\textdegree}{tikz:instrumentsBase}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.55\textwidth}
- 		
- 		C'est un instrument gyroscopique qui indique le cap. Il reste pleinement exploitable durant les phases de turbulence, période durant laquelle le compas magnétique est difficilement utilisable.
- 		
- 		On le recale sur le compas quand le compas est utilisable.
- 			
- 		\end{column}
- 		\end{columns}
-	\end{frame}
-	
  
 \appendix 
 \section{QCM}
-\qmcBia{Étude des aéronefs et des engins spatiaux}
-{1}{Parmi ces instruments, celui qui utilise un gyroscope est :}
-{l'horizon artificiel}
-{le compas magnétique}
-{l'anémomètre}
-{le tachymètre} 
-{}
 
 \qmcBia{Étude des aéronefs et des engins spatiaux}
 {4}{Pour indiquer l'altitude, l'altimètre utilise : }
@@ -592,81 +534,6 @@
 {Il nécessite un recalage qui est fonction du QNH local}
 {Il est perturbé lors du passage en vol IMC (dans les nuages)} 
 {}
-
-\subsection{Complément - disposition en T}
-\begin{frame}{La disposition des instruments en "T" }
-	\begin{figure}[H]	
-	\centering
-	\resizebox{0.5\width}{0.5\height}{
-		\dessinerTdB{vitesse=120, 
-		altitude=4500,
-		calageAltitude=1013,
-		vz = -300,
-		cap = 180,
-		assiette = -12,
-		inclinaison = 23,
-		derapage = 0.5,
-    		virage = 0.75,
-		afficherT=true}
-	}
-	\legende{Disposition typique d'une planche de bord}{tikz:plancheDeBord}
-	\end{figure}
-\end{frame}
-
-\subsection{Complément - EFIS et glass cockpit}
-
-\begin{frame}{EFIS : on passe de ça, ....}
-
-	\begin{columns}
- 		\begin{column}{0.5\textwidth}
-			\begin{figure}[H]
-				\includegraphics[width=\linewidth]{01-EtudeAeronefs/img/ConcordeCockpitSinsheim.jpg}
-				\legende{Concorde}{img:ConcordeCockpitSinsheim}
-			\end{figure}
-		\end{column}
-		\begin{column}{0.5\textwidth}
-			\begin{figure}[H]
-				\includegraphics[width=\linewidth]{01-EtudeAeronefs/img/C172CockpitClassic.jpg}
-				\legende{Cessna 172 classique}{img:C172CockpitClassic}
-			\end{figure}
-		\end{column}
-	\end{columns}
-\end{frame}	
-
-\begin{frame}{... à ça (EFIS - glass cockpit)}
-
-	\begin{columns}
- 		\begin{column}{0.5\textwidth}
-			\begin{figure}[H]
-				\includegraphics[width=\linewidth]{01-EtudeAeronefs/img/A350Cockpit.jpg}
-				\legende{Airbus A350}{img:A350Cockpit}
-			\end{figure}
-		\end{column}
-		\begin{column}{0.5\textwidth}
-			\begin{figure}[H]
-				\includegraphics[width=\linewidth]{01-EtudeAeronefs/img/C172glassCockpit.jpg}
-				\legende{Cessna 172 glass cockpit}{img:C172glassCockpit}
-			\end{figure}
-		\end{column}
-	\end{columns}
-	
-	On retrouve sur un affichage synthétique et unifié l'ensemble des instruments classiques : altimètre, horizon, variomètre\ldots{} ainsi que des informations de navigation (cartes) et moteurs.
-\end{frame}	
-
-\begin{frame}{EFIS - Primary Flight Display}
-	\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.7\linewidth, trim={0 0 0 2.75cm}, clip]{01-EtudeAeronefs/img/G1000-PFD.png}
-	\legende{Écran de navigation primaire Garmin G1000}{screenshot:G1000-PFD}
-	\end{figure}
-\end{frame}
-\begin{frame}{EFIS - Multi Function Display}	
-	\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.7\linewidth, trim={0 0 0 2.75cm}, clip]{01-EtudeAeronefs/img/G1000-MFD.png}
-	\legende{Écran multifonction Garmin G1000}{screenshot:G1000-MFD}
-	\end{figure}
-\end{frame}
 
  
 \input{commun/beamerSlidesBiblio.tex} 

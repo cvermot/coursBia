@@ -1,5 +1,6 @@
 \input{commun/presentations.tex}
 \input{01-EtudeAeronefs/img/instruments/instruments.tex}
+\input{01-EtudeAeronefs/img/instruments/animationTdB.tex}
 \input{commun/echelleAltitudeMetres.tex}
 
 \title[Séance 6 - Instruments 2]{Séance 6 \\ Instruments de bord - partie 2}
@@ -25,453 +26,8 @@
  \tableofcontents
  \end{frame}
  
- \section{Altitude et vitesses}
 	
-	\subsection{Altitude et vitesse ascensionnelle}
-	\begin{frame}{Altimètre}
- 		\begin{columns}
- 		\begin{column}{0.45\textwidth}
-		\begin{figure}	
-		\centering
-			\begin{tikzpicture}
-				\altiHpa{4500}{1015}
-			\end{tikzpicture}
-		\legende{Un altimètre gradué en pieds (ft) 1~ft~=~0,3048~m}{tikz:instrumentsBase}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.55\textwidth}
- 			Indique l'altitude
- 			
- 			Le "calage" de l'altimètre est modifiable pour permettre de prendre en compte la variabilité de la pression atmosphérique dans le temps et dans l'espace
- 		\end{column}
- 		\end{columns}
-	\end{frame}	
-	
-	\begin{frame}{Altimètre - fonctionnement}
-		\begin{columns}
-		\begin{column}{0.48\textwidth}
-		\begin{itemize}
-				\item L'altimètre mesure la pression atmosphérique (pression statique)
-				\item La mesure est prise par la prise statique
-			\end{itemize}
-			\begin{figure}
-				\includegraphics[width=0.8\linewidth]{01-EtudeAeronefs/img/StaticPort}
-				\legende{Prises statiques, A330}{img:StaticPort}
-			\end{figure}	
-		\end{column}
- 		\begin{column}{0.52\textwidth}
-		\begin{figure}
-			% [trim={left bottom right top},clip]
-			\includegraphics[width=1\linewidth]{01-EtudeAeronefs/img/instruments/schemaAltimetre.pdf}
-			\legende{Fonctionnement d'un altimètre}{img:schemaAltimetre}
-		\end{figure}	
-		\end{column}
-		\end{columns}
-	\end{frame}	
-	
-	\begin{frame}{Altimètre - réglage du calage altimétrique}
- 		\begin{columns}
- 		\begin{column}{0.45\textwidth}
-		\begin{figure}	
-			\altiAnimReglageQnhHpa{360}{1500}{970}{1035}
-			\legende{Effet du réglage du QNH}{img:schemaAltimetre}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.55\textwidth}
- 			L'équipage peut régler l'altimètre pour prendre en compte la pression atmosphérique courante.
- 		\end{column}
- 		\end{columns}
-	\end{frame}
-	
-	\begin{frame}{Altimètre - lecture}
-	\begin{figure}[H]
-		\ifdefined\activeranimations 
-		\newcommand{\nbFramesAltitude}{160}
-		\else
-		\newcommand{\nbFramesAltitude}{1}
-		\fi
-		
-		\centering
-		\begin{animateinline}[controls,loop]{16}
-		    \multiframe{\nbFramesAltitude}{i=0+10}{
-			\begin{tikzpicture}[x=1cm,y=1cm, scale=0.7, every node/.style={scale=0.7}]
-				\echelleAltitudeMetres{10}{\i/100*0.3048}
-			\end{tikzpicture}
-			\begin{tikzpicture}
-				\altiHpa{\i*10}{1013}		
-			\end{tikzpicture}
-			}
-		\end{animateinline}
-	\end{figure}
-	\end{frame}
-	
-	\begin{frame}{Altimètre - réglage au QFE}
- 		\begin{columns}
- 		\begin{column}{0.77\textwidth}
-		\begin{figure}	
-		\centering
-			\includegraphics[width=1\linewidth]{02-Navigation/img/altimetrieQnh1000hPa.pdf}
-			\legende{Réglage au QFE}{img:altimetrieQnh1000hPa}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.23\textwidth}
- 			\centering
- 			\begin{tikzpicture}[scale=0.42, every node/.style={scale=0.42}]
-				\altiHpaLow{3500}{893}
-			\end{tikzpicture}
-			
-			\begin{tikzpicture}[scale=0.42, every node/.style={scale=0.42}]
-				\altiHpaLow{0}{893}
-			\end{tikzpicture}
-			
-			\begin{tikzpicture}[scale=0.42, every node/.style={scale=0.42}]
-				\altiHpaLow{0}{1000}
-			\end{tikzpicture}
-			
-			~
-
-			~
- 		\end{column}
- 		\end{columns}
-	\end{frame}
-	
-	\begin{frame}{Altimètre - réglage au QNH}
- 		\begin{columns}
- 		\begin{column}{0.77\textwidth}
-		\begin{figure}	
-		\centering
-			\includegraphics[width=1\linewidth]{02-Navigation/img/altimetrieQnh1000hPa.pdf}
-			\legende{Réglage au QNH}{img:altimetrieQnh1000hPa}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.23\textwidth}
- 			\centering
- 			\begin{tikzpicture}[scale=0.42, every node/.style={scale=0.42}]
-				\altiHpa{6500}{1000}
-			\end{tikzpicture}
-			
-			\begin{tikzpicture}[scale=0.42, every node/.style={scale=0.42}]
-				\altiHpa{3000}{1000}
-			\end{tikzpicture}
-			
-			\begin{tikzpicture}[scale=0.42, every node/.style={scale=0.42}]
-				\altiHpa{0}{1000}
-			\end{tikzpicture}
-			
-			~
-			
-			~
- 		\end{column}
- 		\end{columns}
-	\end{frame}
-	
-	\begin{frame}{Altimètre - réglage pression standard (1013,25 hPa)}
- 		\begin{columns}
- 		\begin{column}{0.77\textwidth}
-		\begin{figure}	
-		\centering
-			\includegraphics[width=1\linewidth]{02-Navigation/img/altimetrieQnh1000hPaAvecStd.pdf}
-			\legende{Réglage au 1013,25 hPa}{img:altimetrieQnh1000hPaAvecStd}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.23\textwidth}
- 			\centering
- 			\begin{tikzpicture}[scale=0.42, every node/.style={scale=0.42}]
-				\altiHpa{6871}{1013.25}
-			\end{tikzpicture}
-			
-			\begin{tikzpicture}[scale=0.42, every node/.style={scale=0.42}]
-				\altiHpa{3371}{1013.25}
-			\end{tikzpicture}
-			
-			\begin{tikzpicture}[scale=0.42, every node/.style={scale=0.42}]
-				\altiHpa{371}{1013.25}
-			\end{tikzpicture}
-			
-			~
-			
-			~
- 		\end{column}
- 		\end{columns}
-	\end{frame}
-	
-	
-	\begin{frame}{Variomètre}
- 		\begin{columns}
- 		\begin{column}{0.45\textwidth}
-		\begin{figure}[H]	
-		\centering
-			\begin{tikzpicture}
-				\vario{-500}
-			\end{tikzpicture}
-			\legende{Un variomètre affichant -500 ft/min}{tikz:instrumentsBase}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.55\textwidth}
- 			Indique la vitesse verticale (montée/descente)
- 		\end{column}
- 		\end{columns}
-	\end{frame}
-	
-	\begin{frame}{Variomètre - fonctionnement}
-		\begin{columns}
-		\begin{column}{0.42\textwidth}
-			\begin{itemize}
-				\item Utilise la pression statique
-				\item Une \textbf{fuite calibrée} dans le boîtier permet de créer un retard entre la pression dans le boîtier de l'instrument et la pression statique mesurée
-				\item La mesure n'est pas instantanée (il y a un délai entre la mise en montée/descente et l'affichage sur l'instrument).
-			\end{itemize}
-		\end{column}
- 		\begin{column}{0.58\textwidth}
-		\begin{figure}
-			% [trim={left bottom right top},clip]
-			\includegraphics[width=1\linewidth]{01-EtudeAeronefs/img/instruments/schemaVario.pdf}
-			\legende{Fonctionnement d'un variomètre}{img:schemaVario}
-		\end{figure}	
-		\end{column}
-		\end{columns}
-	\end{frame}		 
-
-	\subsection{Vitesse}
- 	\begin{frame}{Anémomètre}
- 		\begin{columns}
- 		\begin{column}{0.40\textwidth}
-		\begin{figure}	
-		\centering
-			\begin{tikzpicture}
-				\badin{110}
-			\end{tikzpicture}
-		\legende{Un "badin" - graduation en n\oe uds (kt) - 1 kt = 1,852 km/h}{tikz:instrumentsBase}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.60\textwidth}
- 			Indique la vitesse
- 			
- 			Les arcs représentent différentes vitesses :
- 			\begin{itemize}
- 				\item arc blanc : vitesse avec volets sortis (VFE, Velocity Flaps Extended)
- 				\item arc vert : vitesse en air turbulent (VNO, Velocity Normal Operating)
- 				\item arc jaune : vitesse en air calme
- 				\item trait rouge : vitesse à ne jamais dépasser (VNE, Velocity Never Exceeded)
- 			\end{itemize}
- 			\pause
- 			\histoire{L'anémomètre qui équipe nos avions a été inventé en 1911 par l'ingénieur français Raoul Badin, qui a donc donné son nom à cet instrument.}
- 		\end{column}
- 		\end{columns}
- 		
-	\end{frame}	
-	
-	\begin{frame}{Anémomètre - fonctionnement}
-		\begin{columns}
- 		\begin{column}{0.58\textwidth}
-		\begin{figure}
-			% [trim={left bottom right top},clip]
-			\includegraphics[width=1\linewidth]{01-EtudeAeronefs/img/instruments/schemaBadin.pdf}
-			\legende{Fonctionnement d'un badin}{img:schemaBadin}
-		\end{figure}	
-		\end{column}
-		\begin{column}{0.42\textwidth}
-		L'anémomètre utilise la \textbf{pression dynamique} en provenance du \textbf{tube Pitot}, et la \textbf{pression statique} en provenance de la \textbf{prise de pression statique}.
-		\pause
-		
-		\histoire{Le tube Pitot a été inventé en 1732 par le physicien français Henri Pitot.}
-		\end{column}
-		\end{columns}
-	\end{frame}	
-	
-	\begin{frame}{Anémomètre - mesure}
-		\begin{figure}
-			% [trim={left bottom right top},clip]
-			\includegraphics[width=0.76\linewidth]{01-EtudeAeronefs/img/tubesPitotG6000}
-			\legende{Pitot sur le fuselage d'un avion}{img:tubesPitotG6000}
-		\end{figure}	
-	\end{frame}
-	\begin{frame}{Anémomètre - mesure}
-		\begin{figure}
-			% [trim={left bottom right top},clip]
-			\includegraphics[width=0.76\linewidth]{01-EtudeAeronefs/img/tubePitotC172}
-			\legende{Pitot sur un Cessna 172}{img:tubePitotC172}
-		\end{figure}	
-	\end{frame}
-	
-	\section{Horizon et navigation}
-	\subsection{Situation horizontale}
-	\begin{frame}{L'horizon artificiel}
- 		\begin{columns}
- 		\begin{column}{0.45\textwidth}
-		\begin{figure}[H]	
-		\centering
-		\begin{tikzpicture}
-			\horizon{0}{0}
-		\end{tikzpicture}
-		\legende{Un horizon artificiel}{tikz:instrumentsBase}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.55\textwidth}
- 		
- 		Indique l'assiette et l'inclinaison
- 		
- 		Fonctionne grâce à des gyroscopes
- 		
- 		Permet de voler dans les nuages/sans visibilité
- 			
- 		\end{column}
- 		\end{columns}
-	\end{frame}
-	
-	\begin{frame}{Horizon artificiel - fonctionnement}
-		\begin{columns}
-		\begin{column}{0.42\textwidth}
-			\begin{itemize}
-				\item le gyroscope donne une inertie par rapport au mouvement de l'avion
-			\end{itemize}
-		\end{column}
- 		\begin{column}{0.58\textwidth}
-		\begin{figure}
-			% [trim={left bottom right top},clip]
-			\includegraphics[width=1\linewidth]{01-EtudeAeronefs/img/instruments/schemaHorizon.pdf}
-			\legende{Fonctionnement d'un horizon artificiel}{img:schemaHorizon}
-		\end{figure}	
-		\end{column}
-		\end{columns}
-	\end{frame}	
-	
-	\begin{frame}{Les indications de l'horizon artificiel}
-		\begin{table}[H]
-		  \centering
-		  \begin{tabular}{c c}
-		    \begin{minipage}{.49\textwidth}
-		      \begin{figure}[H]
-		  		\centering
-		  		\begin{tikzpicture}
-				\horizon{0}{10}
-				\end{tikzpicture}
-		  				\legende{Assiette de montée, 10\textdegree}{tikz:instrumentsBase}		
-				\end{figure}
-		    \end{minipage}
-		    &
-		    \begin{minipage}{.49\textwidth}
-		      \begin{figure}[H]
-		  		\centering
-		  		\begin{tikzpicture}
-				\horizon{0}{-10}
-				\end{tikzpicture}
-		  				\legende{Assiette de descente, -10\textdegree}{tikz:instrumentsBase}			
-				\end{figure}
-		    \end{minipage} 
-		  \end{tabular}
-		  %\caption{}
-		\end{table}
-	\end{frame}	
-	
-	\begin{frame}{Les indications de l'horizon artificiel}
-		\begin{table}[H]
-		  \centering
-		  \begin{tabular}{c c}
-		    \begin{minipage}{.49\textwidth}
-		      \begin{figure}[H]
-		  		\centering
-		  		\begin{tikzpicture}
-				\horizon{-30}{0}
-				\end{tikzpicture}
-		  				\legende{Inclinaison à gauche, 30\textdegree}{tikz:instrumentsBase}			
-				\end{figure}
-		    \end{minipage} 
-		    &
-		    \begin{minipage}{.49\textwidth}
-		      \begin{figure}[H]
-		  		\centering
-		  		\begin{tikzpicture}
-				\horizon{30}{0}
-				\end{tikzpicture}
-		  				\legende{Inclinaison à droite, 30\textdegree}{tikz:instrumentsBase}		
-				\end{figure}
-		    \end{minipage}
-		  \end{tabular}
-		  %\caption{}
-		\end{table}
-	\end{frame}
-	
-	\begin{frame}{Les indications de l'horizon artificiel}
-		\begin{table}[H]
-		  \centering
-		  \begin{tabular}{c c}
-		    \begin{minipage}{.49\textwidth}
-		      \begin{figure}[H]
-		  		\centering
-		  		\begin{tikzpicture}
-				\horizon{-20}{10}
-				\end{tikzpicture}
-		  				\legende{Inclinaison à gauche 20\textdegree et montée 10\textdegree}{tikz:instrumentsBase}			
-				\end{figure}
-		    \end{minipage} 
-		    &
-		    \begin{minipage}{.49\textwidth}
-		      \begin{figure}[H]
-		  		\centering
-		  		\begin{tikzpicture}
-				\horizon{60}{-10}
-				\end{tikzpicture}
-		  				\legende{Inclinaison à droite 60\textdegree et descente 10\textdegree}{tikz:instrumentsBase}		
-				\end{figure}
-		    \end{minipage}
-		  \end{tabular}
-		  %\caption{}
-		\end{table}
-	\end{frame}
-	
-	\begin{frame}{La bille-aiguille}
- 		\begin{columns}
- 		\begin{column}{0.45\textwidth}
-		\begin{figure}[H]	
-		\centering
-		\begin{tikzpicture}
-			\indicateurVirage{0}{0}
-		\end{tikzpicture}
-		\legende{Un indicateur de virage}{tikz:instrumentsBase}
-		\end{figure}
-		\end{column}
- 		\begin{column}{0.55\textwidth}
- 		
- 		L'aiguille (maquette) indique le taux de virage. Permet de réaliser un 360\textdegree en 2 minutes. Fonctionne grâce à un gyroscope.
- 		
- 		La bille indique le dérapage (vol "en crabe") et permet de vérifier la symétrie du vol.
- 		
- 		\astuce{Le pilote "tape dans la balle" : pour corriger un dérapage, on appuie sur le palonnier du côté de la bille.}
- 			
- 		\end{column}
- 		\end{columns}
-	\end{frame}
-	
-	\begin{frame}{Les indications de la bille-aiguille}
-		\begin{table}[H]
-		  \centering
-		  \begin{tabular}{c c}
-		    \begin{minipage}{.49\textwidth}
-		      \begin{figure}[H]
-		  		\centering
-		  		\begin{tikzpicture}
-				\indicateurVirage{1}{0}
-				\end{tikzpicture}
-		  				\legende{Virage à taux 1 à gauche}{tikz:instrumentsBase}			
-				\end{figure}
-		    \end{minipage} 
-		    &
-		    \begin{minipage}{.49\textwidth}
-		      \begin{figure}[H]
-		  		\centering
-		  		\begin{tikzpicture}
-				\indicateurVirage{0}{0.75}
-				\end{tikzpicture}
-		  				\legende{Avion en dérapage à droite}{tikz:instrumentsBase}		
-				\end{figure}
-		    \end{minipage}
-		  \end{tabular}
-		  %\caption{}
-		\end{table}
-	\end{frame}
-	
-	\subsection{S'orienter par rapport au nord}
+	\section{S'orienter par rapport au nord}
 	\begin{frame}{Le compas magnétique}
  		\begin{columns}
  		\begin{column}{0.45\textwidth}
@@ -522,34 +78,61 @@
  		\end{columns}
 	\end{frame}
 	
- 
-\appendix 
-\section{QCM}
-\qmcBia{Étude des aéronefs et des engins spatiaux}
-{1}{Parmi ces instruments, celui qui utilise un gyroscope est :}
-{l'horizon artificiel}
-{le compas magnétique}
-{l'anémomètre}
-{le tachymètre} 
-{}
-
-\qmcBia{Étude des aéronefs et des engins spatiaux}
-{4}{Pour indiquer l'altitude, l'altimètre utilise : }
-{la différence entre la pression totale et la pression dynamique}
-{la pression totale}
-{la pression dynamique}
-{la pression statique} 
-{}
-
-\qmcBia{Étude des aéronefs et des engins spatiaux}
-{2}{Quel est le principal défaut du variomètre ?}
-{Il manque de précision notamment en virage}
-{De par sa conception, il ne peut pas donner une information en instantané, il faut une phase de vol stabilisée}
-{Il nécessite un recalage qui est fonction du QNH local}
-{Il est perturbé lors du passage en vol IMC (dans les nuages)} 
-{}
-
-\subsection{Complément - disposition en T}
+	\section{Communiquer}
+	\subsection{Radio}
+	\begin{frame}{La radio aéronautique}
+		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=1\textwidth]{01-EtudeAeronefs/img/radioAero.jpg}
+		\legende{Une radio aéronautique}{img:radioAero.jpg}
+		\end{figure}
+		
+ 		
+ 		La radio permet de communiquer par la voix avec les contrôleurs au sol, et entre aéronefs.
+ 		
+ 		Fonctionne dans la bande aéronautique de 118 à 137 MHz.
+ 		
+ 		Fréquence de \textbf{détresse internationale : 121.500 MHz}
+ 			
+ 		
+	\end{frame}
+	
+	\subsection{Tranpondeur}
+	\begin{frame}{La transpondeur}
+		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=0.7\textwidth]{01-EtudeAeronefs/img/transpondeur.jpg}
+		\legende{Un transpondeur}{img:transpondeur.jpg}
+		\end{figure}
+ 		
+ 		Le transpondeur permet aux contrôleur d'identifier les aéronefs : le radar émet des demandes d'identifications auxquelles le transpondeur répond en fournissant :
+ 		\begin{itemize}
+ 			\item l'altitude de l'avion (référence 1013 hPa)
+ 			\item un code
+ 			\item l'immatriculation de l'avion
+ 			\item parfois d'autres informations (position GPS...)
+ 		\end{itemize}	
+	\end{frame}
+	
+	\begin{frame}{La transpondeur}
+		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=0.7\textwidth]{01-EtudeAeronefs/img/transpondeur.jpg}
+		\legende{Un transpondeur}{img:transpondeur.jpg}
+		\end{figure}
+ 		
+ 		Le code transpondeur est donné par le contrôleur mais il existe des codes standards :
+ 		
+ 		\begin{itemize}
+ 			\item 7000 : code "par défaut"
+ 			\item 7500 : détournement
+ 			\item 7600 : panne radio
+ 			\item 7700 : détresse
+ 		\end{itemize}	
+	\end{frame}
+	
+	\section{Planches de bord}
+	\subsection{Disposition en T}
 \begin{frame}{La disposition des instruments en "T" }
 	\begin{figure}[H]	
 	\centering
@@ -569,7 +152,15 @@
 	\end{figure}
 \end{frame}
 
-\subsection{Complément - EFIS et glass cockpit}
+\begin{frame}{La disposition des instruments en "T" }
+	\begin{figure}[H]
+	\centering
+	\resizebox{0.8\width}{0.8\height}{\dessinerTdBAnime}
+	\legende{Évolution des instruments pendant un vol}{tikz:plancheDeBordAnime}
+	\end{figure}
+\end{frame}
+
+\subsection{EFIS et glass cockpit}
 
 \begin{frame}{EFIS : on passe de ça, ....}
 
@@ -623,6 +214,62 @@
 	\legende{Écran multifonction Garmin G1000}{screenshot:G1000-MFD}
 	\end{figure}
 \end{frame}
+
+\section{Les autres instruments}
+	\begin{frame}{Contrôle du moteur}
+		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=0.25\textwidth]{01-EtudeAeronefs/img/instruments/compteTour.pdf}
+		\legende{Compte tour moteur ou tachymètre}{img:compteTour}
+		\end{figure}
+		
+		Affiche le régime de rotation du moteur. Permet d'afficher la puissance fournie.
+		
+	\end{frame}
+	\begin{frame}{Contrôle du moteur}
+ 		
+ 		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=0.25\textwidth]{01-EtudeAeronefs/img/instruments/pressionDAdmission.pdf}
+		\legende{Pression d'admission}{img:pressionDAdmission}
+		\end{figure}
+ 		Instrument de contrôle complémentaire du tachymètre, indispensable sur les avions équipés d'hélices à pas variable, puisqu'avec ce type de moteur, l'hélice tourne à vitesse constante.
+
+	\end{frame}
+	
+	\begin{frame}{Contrôle du moteur}
+		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=0.25\textwidth]{01-EtudeAeronefs/img/instruments/jaugeCarburant.pdf}
+		\legende{Jauges de carburant}{img:jaugeCarburant}
+		\end{figure}
+		
+		Permettent de connaitre le niveau de carburant dans les réservoirs.
+		
+		Les avions sont souvent équipés de plusieurs réservoirs, chacun dispose de sa propre jauge.
+	\end{frame}
+	
+	\begin{frame}{Contrôle du moteur}
+ 		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=0.25\textwidth]{01-EtudeAeronefs/img/instruments/temperaturePressionHuile.pdf}
+		\legende{Température et pression d'huile}{img:temperaturePressionHuile}
+		\end{figure}
+		\pause
+ 		Ils permettent de vérifier que la lubrification du moteur est assurée de façon convenable.
+	\end{frame}
+ 
+\appendix 
+\section{QCM}
+\qmcBia{Étude des aéronefs et des engins spatiaux}
+{1}{Parmi ces instruments, celui qui utilise un gyroscope est :}
+{l'horizon artificiel}
+{le compas magnétique}
+{l'anémomètre}
+{le tachymètre} 
+{}
+
+
 
  
 \input{commun/beamerSlidesBiblio.tex} 
