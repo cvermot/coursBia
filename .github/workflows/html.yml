@@ -22,7 +22,7 @@ jobs:
 
       - name: Restaurer le cache des animations
         id: cache-animations
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .cache/animations
           key: animations-${{ github.run_id }}
@@ -40,7 +40,7 @@ jobs:
 
       - name: Enregistrer le cache des animations
         if: ${{ always() && hashFiles('.cache/animations.modifie') != '' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .cache/animations
           key: animations-${{ github.run_id }}
