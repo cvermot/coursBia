@@ -26,6 +26,15 @@
     }
   });
 
+  document.querySelectorAll(".navigation-cours .deplier").forEach(toggle => {
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "−" : "+";
+      toggle.parentElement.querySelector(":scope > ul").hidden = !open;
+    });
+  });
+
   const dialog = document.createElement("dialog");
   dialog.className = "visionneuse";
   dialog.setAttribute("aria-label", "Image agrandie");

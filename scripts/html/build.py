@@ -203,6 +203,12 @@ def restore_svg_definitions(animations):
                             encoding="utf-8")
 
 
+HEADING_LEVELS = {
+    "chapterHead": 1, "likechapterHead": 1, "appendixHead": 1, "sectionHead": 2,
+    "subsectionHead": 3, "subsubsectionHead": 4, "paragraphHead": 5, "subparagraphHead": 6,
+}
+
+
 class PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -216,11 +222,22 @@ class PageParser(HTMLParser):
         self.toc = []
         self.toc_level = None
         self.toc_prefix = []
+        self.headings = []
+        self.heading = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if attrs.get("id"):
             self.ids.add(attrs["id"])
+        if self.heading and tag == "br":
+            self.heading[4].append(" ")
+        if self.heading and tag == self.heading[0]:
+            self.heading[3] += 1
+        elif not self.heading and attrs.get("id"):
+            level = next((HEADING_LEVELS[name] for name in attrs.get("class", "").split()
+                          if name in HEADING_LEVELS), None)
+            if level:
+                self.heading = [tag, level, attrs["id"], 1, []]
         if tag == "a" and attrs.get("name"):
             self.ids.add(attrs["name"])
         if tag == "span":
@@ -247,12 +264,20 @@ class PageParser(HTMLParser):
             self.resources.append(attrs["href"])
 
     def handle_data(self, data):
+        if self.heading:
+            self.heading[4].append(data)
         if self.chapter_href is not None:
             self.chapter_text.append(data)
         elif self.chapter_depth:
             self.toc_prefix.append(data)
 
     def handle_endtag(self, tag):
+        if self.heading and tag == self.heading[0]:
+            self.heading[3] -= 1
+            if not self.heading[3]:
+                _, level, anchor, _, text = self.heading
+                self.headings.append((anchor, level, " ".join("".join(text).split())))
+                self.heading = None
         if tag == "a" and self.chapter_href is not None:
             title = " ".join("".join(self.chapter_text).split())
             label = " ".join(("".join(self.toc_prefix) + " " + title).split())
@@ -321,23 +346,75 @@ def copy_svg_dependencies(source, target, work, output, seen):
                 seen.add((dependency, destination))
 
 
+def menu_html(entries, current):
+    """Construit le menu imbriqué ; les entrées ayant des descendants reçoivent un bouton « + »."""
+    root = {"children": [], "level": 0}
+    stack = [root]
+    for url, title, level in entries:
+        while stack[-1]["level"] >= level:
+            stack.pop()
+        node = {"url": url, "title": title, "level": level, "children": []}
+        stack[-1]["children"].append(node)
+        stack.append(node)
+
+    def render(nodes):
+        items = []
+        for node in nodes:
+            url, title, level = node["url"], node["title"], node["level"]
+            active = level == 1 and unquote(urlsplit(url).path) == current
+            state = ' aria-current="page"' if active else ""
+            link = f'<a href="{html.escape(url, quote=True)}"{state}>{html.escape(title)}</a>'
+            if node["children"]:
+                label = html.escape(f"Afficher les sous-parties de {title}", quote=True)
+                button = (f'<button type="button" class="deplier" aria-expanded="{str(active).lower()}" '
+                          f'aria-label="{label}">{"−" if active else "+"}</button>')
+                hidden = "" if active else " hidden"
+                items.append(f'<li class="niveau-{level} avec-sous-menu">{button}{link}'
+                             f'<ul{hidden}>{render(node["children"])}</ul></li>')
+            else:
+                items.append(f'<li class="niveau-{level}">{link}</li>')
+        return "".join(items)
+
+    return render(root["children"])
+
+
+def menu_entries(pages, toc):
+    """Insère les titres de niveau 3 à 6 (sous-sections à sous-paragraphes) sous leur section."""
+    positions = {}
+    for index, (url, title, _) in enumerate(toc):
+        parts = urlsplit(url)
+        positions.setdefault((parts.path, unquote(parts.fragment)), index)
+    children = {}
+    parent = None
+    for name, page in pages.items():
+        for anchor, level, text in page.headings:
+            if level <= 2:
+                match = positions.get((name, anchor))
+                if match is None:
+                    match = next((index for (path, _), index in positions.items()
+                                  if path == name and (text.endswith(toc[index][1]) or toc[index][1].endswith(text))), None)
+                parent = match if match is not None else parent
+            elif parent is not None:
+                children.setdefault(parent, []).append((f"{name}#{anchor}", text, level))
+    entries = []
+    for index, entry in enumerate(toc):
+        entries.append(entry)
+        entries.extend(children.get(index, []))
+    return entries
+
+
 def navigation(entries, current):
-    items = []
     chapters = [(url, title) for url, title, level in entries if level == 1]
     current_index = None
     for index, (url, _) in enumerate(chapters):
         if unquote(urlsplit(url).path) == current and current_index is None:
             current_index = index
-    for url, title, level in entries:
-        active = level == 1 and unquote(urlsplit(url).path) == current
-        state = ' aria-current="page"' if active else ""
-        items.append(f'<li class="niveau-{level}"><a href="{html.escape(url, quote=True)}"{state}>{html.escape(title)}</a></li>')
-    menu = "".join(items)
+    menu = menu_html(entries, current)
     header = (
         '<a class="saut-contenu" href="#contenu">Aller au contenu</a>'
         '<nav class="navigation-cours" aria-label="Navigation du cours">'
         '<a href="index.html"><strong>Cours BIA</strong></a>'
-        f'<details><summary>Chapitres</summary><ul>{menu}</ul></details>'
+        f'<details><summary>Chapitres</summary><ul class="menu-chapitres">{menu}</ul></details>'
         '<button id="choix-police" class="police" type="button" aria-pressed="false">'
         'Police OpenDyslexic</button></nav>'
     )
@@ -563,6 +640,7 @@ def assemble(work, output, animations, env):
             entries.append((url, title, level))
     if not entries:
         raise RuntimeError("La table des matières ne contient aucun chapitre.")
+    entries = menu_entries({name: parse_page(text) for name, text in pages.items()}, entries)
 
     referenced_animations = set()
     seen_svg = set()
@@ -619,7 +697,48 @@ def assemble(work, output, animations, env):
     for filename in FONT_FILES:
         shutil.copy2(work / "fonts" / filename, output / "fonts" / filename)
     shutil.copy2(work / "LICENSE-CC-BY-NC-SA", output / "LICENSE-CC-BY-NC-SA")
+    write_permalinks(work, pages, output)
     validate_links(output)
+
+
+def permalink_name(label):
+    return re.sub(r"[^A-Za-z0-9_.-]", "-", label)
+
+
+def write_permalinks(work, pages, output):
+    """Crée permalink/<label>.html : une redirection vers l'emplacement actuel de chaque \\label."""
+    aux = (work / "index.aux").read_text(encoding="utf-8", errors="replace")
+    labels = dict(re.findall(r"\\newlabel\{([^}]+)\}\{\{\\rEfLiNK\{([^}]+)\}", aux))
+    if not labels:
+        raise RuntimeError("Aucun \\label exploitable dans index.aux pour créer les permaliens.")
+    locations = {}
+    for name, text in pages.items():
+        for anchor in parse_page(text).ids:
+            locations.setdefault(anchor, name)
+    folder = output / "permalink"
+    folder.mkdir()
+    names = {}
+    for label, anchor in sorted(labels.items()):
+        name = permalink_name(label)
+        if name == "index" or name in names:
+            raise RuntimeError(f"Permalien en double après assainissement : {label} ({name})")
+        if anchor not in locations:
+            raise RuntimeError(f"Ancre {anchor} du label {label} absente du HTML.")
+        names[name] = (label, f"../{locations[anchor]}#{anchor}")
+    for name, (label, target) in names.items():
+        url = html.escape(target, quote=True)
+        (folder / f"{name}.html").write_text(
+            '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0; url={url}">'
+            '<meta name="robots" content="noindex"><title>Redirection</title></head>'
+            f'<body><p>Redirection vers <a href="{url}">{html.escape(label)}</a>…</p></body></html>',
+            encoding="utf-8")
+    rows = "".join(f'<li><a href="{html.escape(name, quote=True)}.html">{html.escape(name)}</a> '
+                   f'<small>(label <code>{html.escape(label)}</code>)</small></li>'
+                   for name, (label, _) in names.items())
+    (folder / "index.html").write_text(
+        '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Permaliens</title></head>'
+        f'<body><h1>Permaliens des labels</h1><ul>{rows}</ul></body></html>', encoding="utf-8")
 
 
 def restructure_timeline(text):
@@ -654,7 +773,8 @@ def restructure_timeline(text):
 
 
 def validate_links(output):
-    pages = {path: parse_page(path.read_text(encoding="utf-8")) for path in output.glob("*.html")}
+    files = [*output.glob("*.html"), *(output / "permalink").glob("*.html")]
+    pages = {path: parse_page(path.read_text(encoding="utf-8")) for path in files}
     errors = []
     for path, page in pages.items():
         for url in page.resources + page.links:

@@ -33,7 +33,8 @@ L'action « Génération HTML - Cours complet » s'exécute chaque nuit et peut 
 être lancée manuellement depuis l'onglet Actions. Son artefact `CoursBIA-HTML`
 contient toutes les ressources nécessaires : extraire l'archive puis ouvrir
 `index.html` dans un navigateur récent, même sans connexion. Le menu permet de
-changer de chapitre et le bouton « Police OpenDyslexic » active la police locale.
+changer de chapitre, jusqu'aux paragraphes : le bouton « + » d'une entrée déplie
+ses sous-parties. Le bouton « Police OpenDyslexic » active la police locale.
 Cliquer sur une image permet de l'agrandir, puis de la refermer.
 JavaScript doit être activé pour ces fonctions et pour les animations interactives.
 Les encadrés utilisent la police Font Awesome locale, comme le PDF.
@@ -91,6 +92,14 @@ toujours refaite, mais chaque page du DVI obtenu n'est convertie en SVG que si
 son contenu a changé (comparé par empreinte, avec les images et polices qu'elle
 cite et les versions des outils). Aucune liste de dépendances n'est à tenir à
 jour. Le workflow conserve ce répertoire avec `actions/cache`.
+
+Chaque `\label` du cours dispose d'un lien permanent `permalink/<label>.html`,
+où les caractères autres que lettres, chiffres, `_`, `.` et `-` sont remplacés
+par `-` : `\label{chap:aero:finesse}` donne `permalink/chap-aero-finesse.html`.
+Ce fichier redirige (`meta refresh`) vers l'emplacement actuel du label, ce qui
+garde les liens valides si l'ordre des chapitres change. `permalink/index.html`
+les liste tous. L'ensemble du système est décrit dans
+[`scripts/html/specifications.md`](scripts/html/specifications.md).
 
 Le cours est publié à l'adresse [brevet.initiation.aero/cours/](https://brevet.initiation.aero/cours/).
 Le workflow « Publication GitHub Pages » reconstruit le site de `docs/` et y

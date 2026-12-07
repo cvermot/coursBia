@@ -85,7 +85,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   font: inherit;
 }
 .navigation-cours details { position: relative; }
-.navigation-cours details ul {
+.navigation-cours .menu-chapitres {
   position: absolute;
   z-index: 11;
   top: 100%;
@@ -98,8 +98,24 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   background: #12304a;
   box-shadow: 0 .4rem 1rem #0005;
 }
-.navigation-cours li { margin: .45rem 0; }
-.navigation-cours li.niveau-2 { margin-left: 1.25rem; }
+.navigation-cours .menu-chapitres ul {
+  margin: 0;
+  padding: 0;
+}
+.navigation-cours .menu-chapitres ul[hidden] { display: none; }
+.navigation-cours li { margin: .45rem 0; list-style: none; padding-left: 1.9rem; }
+.navigation-cours li.avec-sous-menu { position: relative; }
+.navigation-cours li.avec-sous-menu > .deplier {
+  position: absolute;
+  left: 0;
+  top: -.05rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  line-height: 1;
+  text-align: center;
+}
+.navigation-cours li.niveau-6 { font-size: .92em; }
 .navigation-cours a[aria-current="page"] { font-weight: bold; }
 .navigation-cours .police { margin-left: auto; }
 .saut-contenu {
