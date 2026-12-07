@@ -253,5 +253,5 @@ TeX4ht, MuPDF ou `extractbb` sont ignorés s'ils sont absents ; la suite complè
 - Les ancres cibles des permaliens (`x6-60…`) dépendent de l'ordre du document ; elles sont recalculées à chaque
   génération, et seuls les permaliens sont à conserver dans les liens externes.
 - Les très grosses animations (plusieurs dizaines de Mo) restent coûteuses à afficher même après optimisation.
-- SVGO est épinglé à la version 3.3.2 ; une montée de version est à valider fichier par fichier.
+- SVGO est épinglé à la version 3.3.5 ; une montée de version est à valider fichier par fichier.
 - Le menu replié sans JavaScript ne permet pas d'atteindre les sous-niveaux (le sommaire général reste disponible).
