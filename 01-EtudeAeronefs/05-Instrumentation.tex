@@ -6,59 +6,7 @@
 		\item \textbf{instruments de navigation} : ils permettent à l'équipage de situer la position de l'avion dans l'espace : boussole, compas, GPS, VOR, montre...
 	\end{itemize}
 	
-	\subsection{Les instruments de contrôle primaire du vol}
-	\subsubsection{L'indicateur de vitesse}
-	L'\gls{anémomètre} \anglais{anemometer}, également appelé \gls{badin}, est un instrument qui permet de mesurer la vitesse de l'avion par rapport à l'air. C'est l'un des instruments les plus importants dans un avion.
-
-	\begin{figure}[H]	
-	\centering
-	\begin{tikzpicture}
-		\badin{110}
-	\end{tikzpicture}
-	\legende{Un "badin"}{tikz:instrumentsBase}
-	\end{figure}
-	
-	\histoire{L'anémomètre qui équipe nos avions a été inventé en 1911 par l'ingénieur français Raoul Badin, qui a donc donné son nom à cet instrument.}
-	
-	L'anémomètre comporte généralement au moins 3 arcs :
-	\begin{itemize}
-		\item un arc \textbf{vert} qui représente la vitesse d'utilisation normale de l'avion. Cet arc s'étend de la vitesse de décrochage en lisse à la \acrshort{vno} (\acrlong{vno} - vitesse d'utilisation normale), vitesse à ne pas dépasser en air turbulent
-		\item un arc \textbf{blanc} qui représente la vitesse d'utilisation de l'avion volets sortis. Cet arc s'étend de la vitesse de décrochage pleins volets à la \acrshort{vfe} (\acrlong{vfe} - vitesse volets sortis), vitesse à ne pas dépasser lorsque les volets sont sortis
-		\item un arc \textbf{jaune} qui représente les vitesses auxquelles il est possible de voler uniquement en air calme. Cet arc s'étend de la \acrshort{vno} à la \acrshort{vne} (\acrlong{vne} - vitesse à ne jamais dépasser). Cet arc est généralement terminé par un trait rouge qui rappelle la \acrshort{vne}.
-	\end{itemize}
-	
-	Sur les avions à trains rentrants, une quatrième vitesse est souvent représentée sur le badin : la \acrshort{vle} (\acrlong{vle} - vitesse maximale trains sortis).
-	
-	Dans la plupart des avions, le badin est gradué en n\oe uds (kt). La vitesse limite de chaque extrémité des arcs est bien sûr propre à chaque type d'avion.
-	
-	\alert{Un "badin" indique \textbf{toujours une vitesse par rapport à la masse d'air} dans laquelle évolue l'avion. Il ne faut pas confondre cette vitesse avec la vitesse sol que l'on peut obtenir grâce au GPS par exemple.}
-	
-	\begin{figure}[H]
-  		\centering
-    		\includegraphics[width=0.5\textwidth]{01-EtudeAeronefs/img/instruments/schemaBadin.pdf}
-  		\legende{Principe de fonctionnement d'un anémomètre}{img:schemaBadin}
-	\end{figure}	
-	
-	\paragraph{Le tube Pitot}
-	
-	L'anémomètre fonctionne grâce à un capteur appelé \gls{pitot} situé à l'extérieur de l'appareil. Sur les avions légers, ce capteur est habituellement situé sous l'aile. Sur les avions de ligne, ce capteur est généralement situé sur la partie avant du fuselage. Ces positionnements permettent d'éloigner le Pitot des influences aérodynamiques de surfaces portantes.
-	
-	Le tube Pitot est une sonde très importante pour le pilotage des aéronefs. C'est pourquoi ce capteur est généralement protégé lorsque l'aéronef est au sol, en mettant dessus un étui communément appelé \textit{flamme}. Lors de la prévol, on retire l'étui et on vérifie l'absence d'obstruction. Sur beaucoup d'avions, le tube Pitot peut également être chauffé pour empêcher la formation de glace nuisible à son fonctionnement.
-	
-	\histoire{Le tube Pitot a été inventé en 1732 par le physicien français Henri Pitot.}
-	
-	\begin{figure}[H]
-	\begin{minipage}[c]{0.5\linewidth}
-	\includegraphics[width=\linewidth]{01-EtudeAeronefs/img/tubePitotC172.jpg}
-	\legende{Tube Pitot équipé de sa protection sur Cessna 172}{img:tubePitotC172}
-	\end{minipage}
-	\hfill
-	\begin{minipage}[c]{0.5\linewidth}
-	\includegraphics[width=\linewidth]{01-EtudeAeronefs/img/tubesPitotG6000.jpg}
-	\legende{Tubes Pitot sur Bombardier Global 6000}{img:tubesPitotG6000}
-	\end{minipage}
-	\end{figure}
-	
+	\subsection{Les instruments de contrôle primaire du vol}	
 	\subsubsection{L'altimètre}
 	
 	L'\gls{altimètre} \anglais{altimeter} est un instrument qui permet de mesurer l'altitude ou la hauteur par rapport à une référence (par exemple le niveau de la mer ou la hauteur de l'aérodrome). Il fonctionne en mesurant la pression atmosphérique. En effet, la pression atmosphérique diminue avec l'altitude. Mesurer cette pression permet donc de mesurer indirectement l'altitude. \\
@@ -85,12 +33,18 @@
 	\legende{Montée d'une altitude de 0 à 16\,000 pieds}{img:schemaAltimetre}
 	\end{figure}
 	
-	\paragraph{Fonctionnement} La pièce qui effectue la mesure dans un altimètre est la capsule \gls{anéroïde}. Il s'agit d'une capsule métallique étanche et conçue pour pouvoir être déformée par la pression atmosphérique. La mesure de cette déformation est ensuite amplifiée pour être affichée sur le cadran de l'altimètre.
+	\paragraph{Fonctionnement}\label{chap:etudeAer:fonctionnementAltimetre} La pièce qui effectue la mesure dans un altimètre est la capsule \gls{anéroïde}. Il s'agit d'une capsule métallique étanche et conçue pour pouvoir être déformée par la pression atmosphérique. La mesure de cette déformation est ensuite amplifiée pour être affichée sur le cadran de l'altimètre. L'altimètre mesure la pression statique.
 	
 	\begin{figure}[H]
   		\centering
     		\includegraphics[width=0.5\textwidth]{01-EtudeAeronefs/img/instruments/schemaAltimetre.pdf}
   		\legende{Principe de fonctionnement d'un altimètre}{img:schemaAltimetre}
+	\end{figure}	
+	
+	La pression atmosphérique est captée à l'extérieur de l'aéronef par une prise de pression statique (souvent simplement appelé prise statique), qui est généralement un simple "trou" sur le fuselage auquel est connecté le tuyau qui amène la pression à l'instrument.
+	\begin{figure}
+		\includegraphics[width=0.8\linewidth]{01-EtudeAeronefs/img/StaticPort.jpg}
+		\legende{Prises statiques sur un A330}{img:StaticPort}
 	\end{figure}	
 	
 	\paragraph{Calage altimétrique}
@@ -221,6 +175,68 @@
   	\end{tabular}
  	%\caption{}
 	\end{table}
+	
+	\subsubsection{L'indicateur de vitesse}
+	L'\gls{anémomètre} \anglais{anemometer}, également appelé \gls{badin}, est un instrument qui permet de mesurer la vitesse de l'avion par rapport à l'air. C'est l'un des instruments les plus importants dans un avion.
+
+	\begin{figure}[H]	
+	\centering
+	\begin{tikzpicture}
+		\badin{110}
+	\end{tikzpicture}
+	\legende{Un "badin"}{tikz:instrumentsBase}
+	\end{figure}
+	
+	\histoire{L'anémomètre qui équipe nos avions a été inventé en 1911 par l'ingénieur français Raoul Badin, qui a donc donné son nom à cet instrument.}
+	
+	L'anémomètre comporte généralement au moins 3 arcs :
+	\begin{itemize}
+		\item un arc \textbf{vert} qui représente la vitesse d'utilisation normale de l'avion. Cet arc s'étend de la vitesse de décrochage en lisse à la \acrshort{vno} (\acrlong{vno} - vitesse d'utilisation normale), vitesse à ne pas dépasser en air turbulent
+		\item un arc \textbf{blanc} qui représente la vitesse d'utilisation de l'avion volets sortis. Cet arc s'étend de la vitesse de décrochage pleins volets à la \acrshort{vfe} (\acrlong{vfe} - vitesse volets sortis), vitesse à ne pas dépasser lorsque les volets sont sortis
+		\item un arc \textbf{jaune} qui représente les vitesses auxquelles il est possible de voler uniquement en air calme. Cet arc s'étend de la \acrshort{vno} à la \acrshort{vne} (\acrlong{vne} - vitesse à ne jamais dépasser). Cet arc est généralement terminé par un trait rouge qui rappelle la \acrshort{vne}.
+	\end{itemize}
+	
+	Sur les avions à trains rentrants, une quatrième vitesse est souvent représentée sur le badin : la \acrshort{vle} (\acrlong{vle} - vitesse maximale trains sortis).
+	
+	Dans la plupart des avions, le badin est gradué en n\oe uds (kt). La vitesse limite de chaque extrémité des arcs est bien sûr propre à chaque type d'avion.
+	
+	\alert{Un "badin" indique \textbf{toujours une vitesse par rapport à la masse d'air} dans laquelle évolue l'avion. Il ne faut pas confondre cette vitesse avec la vitesse sol que l'on peut obtenir grâce au GPS par exemple.}
+	
+	\paragraph{Fonctionnement}
+	L'anémomètre affiche une pression dynamique, qui s'obtient en faisant la différence entre la pression totale (en provenance du tube pitot) et la pression statique (en provenance de la prise de pression statique (cf \ref{chap:etudeAer:fonctionnementAltimetre}).
+	
+	\begin{align*}
+		P_{totale} & = P_{statique} + P_{dynamique}
+		P_{dynamique} & = P_{totale} - P_{statique}
+	\end{align*}
+	
+	Dans l'anémomètre, une capsule similaire à la capsule anéroïde de l'altimètre effectue cette différence, puis sa position est mesurée et affichée sur la face avant de l'instrument grâce à un système mécanique.
+	
+	\begin{figure}[H]
+  		\centering
+    		\includegraphics[width=0.5\textwidth]{01-EtudeAeronefs/img/instruments/schemaBadin.pdf}
+  		\legende{Principe de fonctionnement d'un anémomètre}{img:schemaBadin}
+	\end{figure}	
+	
+	\paragraph{Le tube Pitot}
+	
+	L'anémomètre fonctionne grâce à un capteur appelé \gls{pitot} situé à l'extérieur de l'appareil. Sur les avions légers, ce capteur est habituellement situé sous l'aile. Sur les avions de ligne, ce capteur est généralement situé sur la partie avant du fuselage. Ces positionnements permettent d'éloigner le Pitot des influences aérodynamiques de surfaces portantes.
+	
+	Le tube Pitot est une sonde très importante pour le pilotage des aéronefs. C'est pourquoi ce capteur est généralement protégé lorsque l'aéronef est au sol, en mettant dessus un étui communément appelé \textit{flamme}. Lors de la prévol, on retire l'étui et on vérifie l'absence d'obstruction. Sur beaucoup d'avions, le tube Pitot peut également être chauffé pour empêcher la formation de glace nuisible à son fonctionnement.
+	
+	\histoire{Le tube Pitot a été inventé en 1732 par le physicien français Henri Pitot.}
+	
+	\begin{figure}[H]
+	\begin{minipage}[c]{0.5\linewidth}
+	\includegraphics[width=\linewidth]{01-EtudeAeronefs/img/tubePitotC172.jpg}
+	\legende{Tube Pitot équipé de sa protection sur Cessna 172}{img:tubePitotC172}
+	\end{minipage}
+	\hfill
+	\begin{minipage}[c]{0.5\linewidth}
+	\includegraphics[width=\linewidth]{01-EtudeAeronefs/img/tubesPitotG6000.jpg}
+	\legende{Tubes Pitot sur Bombardier Global 6000}{img:tubesPitotG6000}
+	\end{minipage}
+	\end{figure}
 	
 	\subsubsection{Le variomètre}
 	Le \gls{variomètre} \anglais{variometer} est un instrument qui indique la vitesse verticale (montée/descente) d'un aéronef. Cette vitesse est exprimée en pieds/minute (ft/min)\footnote{Sauf en planeur et en Russie, qui utilisent le mètre/minute}.

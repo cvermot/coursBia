@@ -36,7 +36,7 @@
 \usetheme{Warsaw}
 \setbeamertemplate{page number in head/foot}[totalframenumber]
 
-\newcommand{\anglais}[1]{(\textit{\color{blue}#1})}
+\newcommand{\anglais}[1]{(\contourlength{0.5pt}\textit{\color{blue}\contour{white}{#1}})}
 \newcommand{\legende}[2]{\caption{#1\ifdefined\activerbibliobeamer \cite{#2}\fi}}
 \newcommand{\histoire}[1]{\begin{awesomeblock}{2pt}{\fawsomeHistoire}{black!75}#1\end{awesomeblock}}
 \newcommand{\info}[1]{\begin{awesomeblock}{2pt}{\fawsomeInfo}{blue!75}#1\end{awesomeblock}}

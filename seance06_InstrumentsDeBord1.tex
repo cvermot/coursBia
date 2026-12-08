@@ -72,21 +72,30 @@
 	\end{frame}
 	
 	\subsection{Altitude et vitesse ascensionnelle}
-	\begin{frame}{Altimètre}
+	\begin{frame}{Altimètre \anglais{altimeter}}
  		\begin{columns}
  		\begin{column}{0.45\textwidth}
 		\begin{figure}	
 		\centering
 			\begin{tikzpicture}
-				\altiHpa{4500}{1015}
+				\altiHpa{3900}{1015}
 			\end{tikzpicture}
-		\legende{Un altimètre gradué en pieds (ft) 1~ft~=~0,3048~m}{tikz:instrumentsBase}
+		\legende{Un altimètre gradué en pieds (ft \anglais{feets}) 1~ft~=~0,3048~m}{tikz:instrumentsBase}
 		\end{figure}
 		\end{column}
  		\begin{column}{0.55\textwidth}
  			Indique l'altitude
  			
 			Le "calage" de l'altimètre est modifiable pour permettre de prendre en compte la variabilité de la pression atmosphérique dans le temps et dans l'espace.
+			
+			\pause
+			L'altimètre se lit comme une horloge :
+			\begin{itemize}
+				\item Grande aiguille : centaines de pieds
+				\item Petite aiguille : milliers de pieds
+				\item Aiguille fine : dizaines de milliers
+			\end{itemize}
+			L'altimètre affiche : \pause 3900 pieds
  		\end{column}
  		\end{columns}
 	\end{frame}	
@@ -240,7 +249,7 @@
 	\end{frame}
 	
 	
-	\begin{frame}{Variomètre}
+	\begin{frame}{Variomètre \anglais{variometer}}
  		\begin{columns}
  		\begin{column}{0.45\textwidth}
 		\begin{figure}[H]	
@@ -277,7 +286,7 @@
 	\end{frame}		 
 
 	\subsection{Vitesse}
- 	\begin{frame}{Anémomètre}
+ 	\begin{frame}{Anémomètre \anglais{anemometer}}
  		\begin{columns}
  		\begin{column}{0.40\textwidth}
 		\begin{figure}	
@@ -285,17 +294,16 @@
 			\begin{tikzpicture}
 				\badin{110}
 			\end{tikzpicture}
-		\legende{Un "badin" - graduation en n\oe uds (kt) - 1 kt = 1,852 km/h}{tikz:instrumentsBase}
+		\legende{Un "badin" - graduation en n\oe uds (kt \anglais{knots}) - 1 kt = 1,852 km/h}{tikz:instrumentsBase}
 		\end{figure}
 		\end{column}
  		\begin{column}{0.60\textwidth}
  			Indique la vitesse
  			
- 			Les arcs représentent différentes vitesses :
  			\begin{itemize}
- 				\item arc blanc : vitesse avec volets sortis (VFE, Velocity Flaps Extended)
- 				\item arc vert : vitesse en air turbulent (VNO, Velocity Normal Operating)
- 				\item arc jaune : vitesse en air calme
+ 				\item arc\pause blanc : vitesse avec volets sortis (VFE, Velocity Flaps Extended)
+ 				\item arc vert : zone de vitesse utilisable en air turbulent (VNO, Velocity Normal Operating)
+ 				\item arc jaune : zone de vitesse utilisable uniquement en air calme
  				\item trait rouge : vitesse à ne jamais dépasser (VNE, Velocity Never Exceeded)
  			\end{itemize}
  			\pause
@@ -315,7 +323,7 @@
 		\end{figure}	
 		\end{column}
 		\begin{column}{0.42\textwidth}
-		L'anémomètre utilise la \textbf{pression dynamique} en provenance du \textbf{tube Pitot}, et la \textbf{pression statique} en provenance de la \textbf{prise de pression statique}.
+		L'anémomètre calcule la \textbf{pression dynamique} en soustrayant la  \textbf{pression totale} en provenance du \textbf{tube Pitot}, et la \textbf{pression statique} en provenance de la \textbf{prise de pression statique}.
 		\pause
 		
 		\histoire{Le tube Pitot a été inventé en 1732 par le physicien français Henri Pitot.}
@@ -340,7 +348,7 @@
 	
 	\section{Horizon et navigation}
 	\subsection{Situation horizontale}
-	\begin{frame}{L'horizon artificiel}
+	\begin{frame}{L'horizon artificiel \anglais{attitude indicator - artificial horizon}}
  		\begin{columns}
  		\begin{column}{0.45\textwidth}
 		\begin{figure}[H]	
@@ -390,7 +398,7 @@
 		  		\begin{tikzpicture}
 				\horizon{0}{10}
 				\end{tikzpicture}
-		  				\legende{Assiette de montée, 10\textdegree}{tikz:instrumentsBase}		
+		  				\pause\legende{Assiette de montée, 10\textdegree}{tikz:instrumentsBase}		
 				\end{figure}
 		    \end{minipage}
 		    &
@@ -400,7 +408,7 @@
 		  		\begin{tikzpicture}
 				\horizon{0}{-10}
 				\end{tikzpicture}
-		  				\legende{Assiette de descente, -10\textdegree}{tikz:instrumentsBase}			
+		  				\pause\legende{Assiette de descente, -10\textdegree}{tikz:instrumentsBase}			
 				\end{figure}
 		    \end{minipage} 
 		  \end{tabular}
@@ -418,7 +426,7 @@
 		  		\begin{tikzpicture}
 				\horizon{-30}{0}
 				\end{tikzpicture}
-		  				\legende{Inclinaison à gauche, 30\textdegree}{tikz:instrumentsBase}			
+		  				\pause\legende{Inclinaison à gauche, 30\textdegree}{tikz:instrumentsBase}			
 				\end{figure}
 		    \end{minipage} 
 		    &
@@ -426,9 +434,9 @@
 		      \begin{figure}[H]
 		  		\centering
 		  		\begin{tikzpicture}
-				\horizon{30}{0}
+				\horizon{45}{0}
 				\end{tikzpicture}
-		  				\legende{Inclinaison à droite, 30\textdegree}{tikz:instrumentsBase}		
+		  				\pause\legende{Inclinaison à droite, 45\textdegree}{tikz:instrumentsBase}		
 				\end{figure}
 		    \end{minipage}
 		  \end{tabular}
@@ -464,7 +472,7 @@
 		\end{table}
 	\end{frame}
 	
-	\begin{frame}{La bille-aiguille}
+	\begin{frame}{La bille-aiguille - indicateur de virage \anglais{turn and slip indicator}}
  		\begin{columns}
  		\begin{column}{0.45\textwidth}
 		\begin{figure}[H]	
@@ -534,6 +542,35 @@
 {Il nécessite un recalage qui est fonction du QNH local}
 {Il est perturbé lors du passage en vol IMC (dans les nuages)} 
 {}
+
+\qmcBia{Étude des aéronefs et des engins spatiaux}
+{2}{L'instrument qui vous permet de détecter une glissade est :}
+{le conservateur de cap}
+{la bille}
+{l'horizon artificiel}
+{le variomètre} 
+{}
+
+\qmcBia{Quel instrument utilise la PT (Pression Totale) ?}
+{4}{Quel est le principal défaut du variomètre ?}
+{horizon artificiel}
+{variomètre}
+{altimètre}
+{anémomètre} 
+{}
+
+\qmcBia{You can read "two thousands feet" on :}
+{3}{Quel est le principal défaut du variomètre ?}
+{a voltmeter}
+{a tachometer}
+{an altimeter}
+{an airspeed indicator} 
+{}
+
+
+
+
+
 
  
 \input{commun/beamerSlidesBiblio.tex} 
