@@ -28,7 +28,7 @@ jobs:
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
-       contains(fromJSON('["schedule", "workflow_dispatch", "push"]'), github.event.workflow_run.event))
+       contains(fromJSON('["workflow_dispatch", "push"]'), github.event.workflow_run.event))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -76,7 +76,7 @@ jobs:
               --jq 'select(.path == ".github/workflows/html.yml" and .status == "completed" and
                            .conclusion == "success" and .head_branch == "main" and
                            .head_repository.full_name == "'"$REPOSITORY"'" and
-                           (.event == "schedule" or .event == "workflow_dispatch" or .event == "push")) | .id')
+                           (.event == "workflow_dispatch" or .event == "push")) | .id')
             if [ -n "$valid_run" ]; then
               echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
               echo "artifact_id=$artifact_id" >> "$GITHUB_OUTPUT"

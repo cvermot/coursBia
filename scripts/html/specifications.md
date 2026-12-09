@@ -94,8 +94,9 @@ identique à celle des pages HTML.
 
 - **Instruments** (`make_instrument_figures`) : les `tikzpicture` d'instruments et le tableau de bord sont
   extraits des sources, compilés avec `instruments.tex` puis convertis en PNG (300 dpi, canal alpha) par MuPDF.
-  Le HTML est réécrit pour pointer vers `instruments-html/instrument-N.png`. Le nombre d'images doit correspondre
-  au nombre de sources, sinon la génération échoue.
+  Des marqueurs temporaires placés autour de chaque figure permettent de réécrire le HTML vers
+  `instruments-html/instrument-N.png`, quel que soit l'ordre des instruments. Chaque marqueur doit
+  correspondre à une seule image et à une seule source, sinon la génération échoue.
 - **Organisation de l'année** : rendue en PNG pour conserver les accents.
 - **Comparaison des motorisations** : rendue en PNG (`comparaison-html.png`) ; le tableau de l'annexe D.1 du
   HTML est corrigé (rotation, largeur de colonnes).

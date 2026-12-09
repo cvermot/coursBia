@@ -70,19 +70,32 @@ def make_html(work, env):
         work, env, "comparaison-png.log")
 
 
-def instrument_pictures(work):
-    source = (work / "01-EtudeAeronefs/05-Instrumentation.tex").read_text(encoding="utf-8")
-    source = re.sub(r"(?m)^\s*%.*$", "", source)
+def instrument_picture_matches(source):
+    source = re.sub(r"(?m)^[ \t]*%[^\n]*", lambda match: " " * len(match.group()), source)
     pattern = r"\\begin\{tikzpicture\}(?:\[[^\]]*\])?.*?\\end\{tikzpicture\}"
     names = r"\\(?:horizon|indicateurVirage|conservateurCap|ils|badin|vario|altiHpaLow|altiHpa|alti)\{"
-    pictures = [match.group() for match in re.finditer(pattern, source, re.DOTALL)
-                if re.search(names, match.group())]
+    return [match for match in re.finditer(pattern, source, re.DOTALL)
+            if re.search(names, match.group())]
+
+
+def instrument_pictures(work):
+    source = (work / "01-EtudeAeronefs/05-Instrumentation.tex").read_text(encoding="utf-8")
+    pictures = [match.group() for match in instrument_picture_matches(source)]
+    source = re.sub(r"(?m)^\s*%.*$", "", source)
     dashboard = re.search(r"\\dessinerTdB\{[^{}]*\}", source, re.DOTALL)
     if not pictures or not dashboard:
         raise RuntimeError("Figures des instruments introuvables dans les sources.")
     pictures = [re.sub(r"\\begin\{tikzpicture\}\[[^\]]*\]",
                        lambda _: r"\begin{tikzpicture}", picture, count=1) for picture in pictures]
     return pictures, dashboard.group()
+
+
+def mark_instrument_pictures(source):
+    for number, match in reversed(list(enumerate(instrument_picture_matches(source), 1))):
+        start = rf"\HCode{{<!--biafigure{number}debut-->}}"
+        end = rf"\HCode{{<!--biafigure{number}fin-->}}"
+        source = source[:match.start()] + start + source[match.start():match.end()] + end + source[match.end():]
+    return source
 
 
 def make_instrument_figures(work, env):
@@ -517,38 +530,45 @@ def rewrite_static_images(text, work):
     return text
 
 
-def rewrite_instruments(text, work):
-    start = re.search(r"\bid=['\"]un-badin-source-tikzinstrumentsbase['\"]", text)
-    if not start:
-        return text
-    end = re.search(r"\bid=['\"]un-ils-source-tikzinstrumentsbase['\"][^>]*>.*?<img\b[^>]*>",
-                    text[start.start():], re.DOTALL)
-    if not end:
-        raise RuntimeError("Fin des figures d'instruments introuvable.")
+def rewrite_instruments(pages, work):
     pictures, _ = instrument_pictures(work)
-    finish = start.start() + end.end()
-    segment = text[start.start():finish]
+    marker = re.compile(r"<!--\s*biafigure(\d+)debut\s*-->(.*?)<!--\s*biafigure\1fin\s*-->", re.DOTALL)
     image = re.compile(r"<img\b[^>]*\bsrc=(['\"])(index\d+x\.svg)\1[^>]*>")
-    matches = list(image.finditer(segment))
-    if len(matches) != len(pictures):
-        raise RuntimeError(f"Figures d'instruments : {len(matches)} images HTML pour {len(pictures)} sources.")
-    for number, match in reversed(list(enumerate(matches, 1))):
-        tag = match.group()
-        inside_table = segment.rfind("<table", 0, match.start()) > segment.rfind("</table", 0, match.start())
-        inside_figure = segment.rfind("<figure", 0, match.start()) > max(
-            segment.rfind("</figure", 0, match.start()), segment.rfind("<table", 0, match.start()))
-        if inside_table and not inside_figure:
-            tag = tag.replace("<img", '<img class="instrument-calage"', 1)
-        tag = tag.replace(match.group(2), f"instruments-html/instrument-{number}.png")
-        segment = segment[:match.start()] + tag + segment[match.end():]
-    text = text[:start.start()] + segment + text[finish:]
     dashboard = (r"(<p\b[^>]*id=['\"]disposition-typique-dune-planche-de-bord"
                  r"[^'\"]*['\"][^>]*>.*?<img\b[^>]*\bsrc=['\"])[^'\"]+")
-    text, count = re.subn(dashboard, rf"\1instruments-html/instrument-{len(pictures) + 1}.png",
-                          text, flags=re.DOTALL)
-    if count != 1:
+    found = []
+    dashboard_count = 0
+    result = {}
+    for name, text in pages.items():
+        def replace(match):
+            number = int(match.group(1))
+            found.append(number)
+            segment = match.group(2)
+            images = list(image.finditer(segment))
+            if len(images) != 1:
+                raise RuntimeError(f"Figure d'instrument {number} : {len(images)} images HTML détectées.")
+            image_match = images[0]
+            tag = image_match.group()
+            inside_table = text.rfind("<table", 0, match.start()) > text.rfind("</table", 0, match.start())
+            inside_figure = text.rfind("<figure", 0, match.start()) > max(
+                text.rfind("</figure", 0, match.start()), text.rfind("<table", 0, match.start()))
+            if inside_table and not inside_figure:
+                tag = tag.replace("<img", '<img class="instrument-calage"', 1)
+            tag = tag.replace(image_match.group(2), f"instruments-html/instrument-{number}.png")
+            return segment[:image_match.start()] + tag + segment[image_match.end():]
+
+        text = marker.sub(replace, text)
+        if re.search(r"<!--\s*biafigure\d+(?:debut|fin)\s*-->", text):
+            raise RuntimeError("Marqueurs de figures d'instruments incomplets dans le HTML.")
+        text, count = re.subn(dashboard, rf"\1instruments-html/instrument-{len(pictures) + 1}.png",
+                              text, flags=re.DOTALL)
+        dashboard_count += count
+        result[name] = text
+    if sorted(found) != list(range(1, len(pictures) + 1)):
+        raise RuntimeError(f"Figures d'instruments : marqueurs {sorted(found)} pour {len(pictures)} sources.")
+    if dashboard_count != 1:
         raise RuntimeError("Figure de la planche de bord introuvable.")
-    return text
+    return result
 
 
 def repair_links(pages):
@@ -617,12 +637,8 @@ def assemble(work, output, animations, env):
         make_organisation_figure(work, env)
         pages = {name: rewrite_organisation(text) for name, text in pages.items()}
     repair_links(pages)
-    instrument_pages = [name for name, text in pages.items()
-                        if "un-badin-source-tikzinstrumentsbase" in parse_page(text).ids]
-    if len(instrument_pages) != 1:
-        raise RuntimeError("Page des instruments absente ou ambiguë dans le HTML.")
-    pages = {name: rewrite_instruments(rewrite_static_images(deduplicate_toc(text), work), work)
-             for name, text in pages.items()}
+    pages = {name: rewrite_static_images(deduplicate_toc(text), work) for name, text in pages.items()}
+    pages = rewrite_instruments(pages, work)
     glossary = [url for url, title, level in parse_page(pages["index.html"]).toc
                 if title == "Glossaire" and level == 1]
     if len(glossary) != 1:
@@ -809,7 +825,13 @@ def main():
         env = os.environ.copy()
         env["PATH"] = str(work / HTML_DIR) + os.pathsep + env["PATH"]
         prepare_bounds(work, env)
-        make_html(work, env)
+        instrument_source = work / "01-EtudeAeronefs/05-Instrumentation.tex"
+        source = instrument_source.read_text(encoding="utf-8")
+        instrument_source.write_text(mark_instrument_pictures(source), encoding="utf-8")
+        try:
+            make_html(work, env)
+        finally:
+            instrument_source.write_text(source, encoding="utf-8")
         make_instrument_figures(work, env)
         cache = animation_cache.AnimationCache(args.animation_cache.resolve()) if args.animation_cache else None
         animations = make_animations(work, env, cache)

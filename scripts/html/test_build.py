@@ -313,25 +313,70 @@ class HtmlBuildTests(unittest.TestCase):
             self.assertIn('src="before.svg"', result)
             self.assertIn('src="after.svg"', result)
 
-    def test_replaces_composite_instruments_and_rejects_mismatched_counts(self):
+    def test_marks_instruments_in_source_order_without_marking_comments(self):
+        source = (r"% \begin{tikzpicture}\badin{1}\end{tikzpicture}" "\n"
+                  r"\begin{tikzpicture}\altiHpa{1}{2}\end{tikzpicture}" "\n"
+                  r"\begin{tikzpicture}\other{1}\end{tikzpicture}" "\n"
+                  r"\begin{tikzpicture}\badin{1}\end{tikzpicture}")
+        marked = build.mark_instrument_pictures(source)
+        self.assertIn(r"\HCode{<!--biafigure1debut-->}\begin{tikzpicture}\altiHpa", marked)
+        self.assertIn(r"\HCode{<!--biafigure2debut-->}\begin{tikzpicture}\badin", marked)
+        self.assertEqual(marked.count("debut-->"), 2)
+
+    @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
+    def test_instrument_markers_survive_tex4ht(self):
+        source = (r"\begin{tikzpicture}\altiHpa{1}{2}\end{tikzpicture}" "\n"
+                  r"\begin{tikzpicture}\badin{1}\end{tikzpicture}")
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            page = (
-                '<p id="un-badin-source-tikzinstrumentsbase"><img src="index1x.svg"></p>'
-                '<p><img src="index2x.svg"></p><figure class="float"><table><tr><td>'
-                '<img src="index3x.svg"></td></tr></table></figure>'
-                '<p id="un-ils-source-tikzinstrumentsbase"><img src="index4x.svg"></p>'
-                '<p id="disposition-typique-dune-planche-de-bord-source"><img src="index5x.svg"></p>'
-                '<p><img src="other.svg"></p>'
-            )
-            with patch.object(build, "instrument_pictures", return_value=(["p"] * 4, "dashboard")):
-                result = build.rewrite_instruments(page, root)
-                self.assertIn('class="instrument-calage" src="instruments-html/instrument-3.png"', result)
-                self.assertIn('src="instruments-html/instrument-5.png"', result)
-                self.assertIn('src="other.svg"', result)
-            with patch.object(build, "instrument_pictures", return_value=(["p"], "dashboard")):
-                with self.assertRaisesRegex(RuntimeError, "images HTML"):
-                    build.rewrite_instruments(page, root)
+            (root / "figures.tex").write_text(
+                r"\documentclass{article}" "\n"
+                r"\usepackage[french]{babel}\usepackage{tikz}" "\n"
+                r"\newcommand{\altiHpa}[2]{\draw (0,0) circle (1);}" "\n"
+                r"\newcommand{\badin}[1]{\draw (0,0) circle (1);}" "\n"
+                r"\begin{document}" "\n" + build.mark_instrument_pictures(source) + "\n"
+                r"\end{document}", encoding="utf-8")
+            subprocess.run(["make4ht", "-l", "-f", "html5", "figures.tex", "2,mathml,svg"],
+                           cwd=root, check=True, capture_output=True, text=True)
+            page = (root / "figures.html").read_text(encoding="utf-8")
+            page += ('<p id="disposition-typique-dune-planche-de-bord-source">'
+                     '<img src="index4x.svg"></p>')
+            # TeX4ht names images after the job; the course uses the job name "index".
+            page = page.replace("figures0x.svg", "index0x.svg").replace("figures1x.svg", "index1x.svg")
+            with patch.object(build, "instrument_pictures", return_value=(["p"] * 2, "dashboard")):
+                result = build.rewrite_instruments({"figures.html": page}, root)["figures.html"]
+            self.assertIn("instruments-html/instrument-1.png", result)
+            self.assertIn("instruments-html/instrument-2.png", result)
+
+    def test_replaces_marked_instruments_across_pages_and_rejects_invalid_markers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pages = {
+                "first.html": ('<p><!-- biafigure1debut --> <img src="index1x.svg">'
+                               '<!-- biafigure1fin --></p><img src="index99x.svg">'
+                               '<table><tr><td><!-- biafigure2debut --> <img src="index2x.svg">'
+                               '<!-- biafigure2fin --></td></tr></table>'),
+                "second.html": ('<table><tr><td><figure><!-- biafigure3debut -->'
+                                '<img src="index3x.svg"><!-- biafigure3fin --></figure></td></tr></table>'
+                                '<p id="disposition-typique-dune-planche-de-bord-source">'
+                                '<img src="index4x.svg"></p>'),
+            }
+            with patch.object(build, "instrument_pictures", return_value=(["p"] * 3, "dashboard")):
+                result = build.rewrite_instruments(pages, root)
+                self.assertIn('src="instruments-html/instrument-1.png"', result["first.html"])
+                self.assertIn('class="instrument-calage" src="instruments-html/instrument-2.png"', result["first.html"])
+                self.assertIn('src="index99x.svg"', result["first.html"])
+                self.assertIn('<img src="instruments-html/instrument-3.png"', result["second.html"])
+                self.assertIn('src="instruments-html/instrument-4.png"', result["second.html"])
+                self.assertNotIn("biafigure", "".join(result.values()))
+                for broken in (
+                    pages["first.html"].replace("biafigure2fin", "biafigure9fin"),
+                    pages["first.html"].replace('<img src="index2x.svg">', ''),
+                    pages["first.html"].replace("biafigure2", "biafigure1"),
+                ):
+                    with self.subTest(broken=broken):
+                        with self.assertRaisesRegex(RuntimeError, "instrument"):
+                            build.rewrite_instruments({**pages, "first.html": broken}, root)
 
     @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
     def test_timeline_icons_keep_their_unicode_and_accessible_labels(self):
