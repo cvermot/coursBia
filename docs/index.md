@@ -67,6 +67,18 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Vidéo : les commandes de vol](https://www.youtube.com/watch?v=a1QV0qPpj6k&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=44&pp=iAQB)
 - [Vidéo : stabilité autour de l'axe du roulis : rôle du dièdre](https://www.youtube.com/watch?v=ARK5lMWQR7I&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=24&pp=iAQB)
 
+## Séance 6 : Instruments de bord - partie 1
+- Altimètre et variométre
+- Badin
+- Horizon artificiel et indicateur de virage
+
+[Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance06_InstrumentsDeBord1.pdf)
+
+[Cours BIA](https://github.com/cvermot/coursBia/releases/latest/download/CoursBIA_complet.pdf) chapitre 1.5 <small class="maj-cours"></small>
+
+- [Vidéo : Les instruments de pilotage](https://www.youtube.com/watch?v=x6lPBBJQao0&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=40)
+- [Vidéo : Calage altimétrique](https://www.youtube.com/watch?v=aNlKw_Gen8M&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=12)
+
 <!--
 ## Séance 5 : Atmosphère
 - Composition et structure de l'atmopshère
@@ -88,13 +100,6 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 [Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance7_Aerodrome_ReglesDeVol_handout.pdf)
 
 - [Vidéo : Aérodromes, tour de piste, cartes VAC](https://www.youtube.com/watch?v=eE7jrWVOmzE&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=14&pp=iAQB)
-
-## Séance 7 : Instruments de bord
-
-[Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance6_InstrumentsDeBord_handout.pdf)
-
-- [Vidéo : Les instruments de pilotage](https://www.youtube.com/watch?v=x6lPBBJQao0&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=40)
-- [Vidéo : Calage altimétrique](https://www.youtube.com/watch?v=aNlKw_Gen8M&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=12)
 
 ## Séance 8 : Cartographie & Navigation
 

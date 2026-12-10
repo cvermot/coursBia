@@ -1,4 +1,4 @@
-\section{L'instrumentation de bord}
+\section{L'instrumentation de bord}\label{chap:etudeAeronef:instrumentsDeBord}
 	Les instruments de bord \anglais{flight instruments} permettent à l'équipage de contrôler l'ensemble du vol. On peut les regrouper en 3 grandes familles :
 	\begin{itemize}
 		\item \textbf{instruments de contrôle du vol} : ils permettent à l'équipage de contrôler les paramètres de base du vol : vitesses horizontale et verticale, attitude et altitude
@@ -7,7 +7,7 @@
 	\end{itemize}
 	
 	\subsection{Les instruments de contrôle primaire du vol}	
-	\subsubsection{L'altimètre}
+	\subsubsection{L'altimètre}\label{chap:etudeAeronef:altimetre}
 	
 	L'\gls{altimètre} \anglais{altimeter} est un instrument qui permet de mesurer l'altitude ou la hauteur par rapport à une référence (par exemple le niveau de la mer ou la hauteur de l'aérodrome). Il fonctionne en mesurant la pression atmosphérique. En effet, la pression atmosphérique diminue avec l'altitude. Mesurer cette pression permet donc de mesurer indirectement l'altitude. \\
 	
@@ -176,7 +176,7 @@
  	%\caption{}
 	\end{table}
 	
-	\subsubsection{L'indicateur de vitesse}
+	\subsubsection{L'indicateur de vitesse}\label{chap:etudeAeronef:badin}
 	L'\gls{anémomètre} \anglais{anemometer}, également appelé \gls{badin}, est un instrument qui permet de mesurer la vitesse de l'avion par rapport à l'air. C'est l'un des instruments les plus importants dans un avion.
 
 	\begin{figure}[H]	
@@ -238,7 +238,7 @@
 	\end{minipage}
 	\end{figure}
 	
-	\subsubsection{Le variomètre}
+	\subsubsection{Le variomètre}\label{chap:etudeAeronef:variometre}
 	Le \gls{variomètre} \anglais{variometer} est un instrument qui indique la vitesse verticale (montée/descente) d'un aéronef. Cette vitesse est exprimée en pieds/minute (ft/min)\footnote{Sauf en planeur et en Russie, qui utilisent le mètre/minute}.
 	
 	\begin{figure}[H]	
@@ -261,7 +261,7 @@
 	
 	\info{Le variomètre ne peut afficher une vitesse réellement instantanée : il y a un léger délai entre la variation de vitesse verticale et son affichage sur le variomètre.}
 	
-	\subsubsection{L'horizon artificiel}
+	\subsubsection{L'horizon artificiel}\label{chap:etudeAeronef:horizonArtificiel}
 	L'\gls{horizon artificiel} \anglais{attitude indicator} est un appareil qui affiche l'inclinaison et l'assiette d'un aéronef. L'horizon artificiel permet de piloter l'aéronef lorsqu'il évolue sans visibilité, dans un nuage, par exemple.
 	
 %\begin{table}[H]
@@ -405,7 +405,7 @@
 	\info{Cet appareil affiche en réalité un taux de virage. Lorsque la maquette de l'avion est alignée avec l'un des 2 repères du pourtour de l'instrument, l'aéronef effectue un tour complet (360°) en 2 minutes. Ce taux est appelé "taux standard".}
 	
 	\subsection{Les instruments de navigation}
-	\subsubsection{Le compas magnétique}	
+	\subsubsection{Le compas magnétique}	\label{chap:etudeAeronef:compasMagnetique}
 	Le \gls{compas magnétique} \anglais{magnetic compass}, également appelé \gls{boussole} utilise le champ magnétique terrestre pour fournir un cap à l'équipage.
 	
 	\begin{figure}[H]
@@ -414,7 +414,7 @@
   	\legende{Un compas magnétique}{img:compas}
 	\end{figure}	
 	
-	\subsubsection{Le conservateur de cap}
+	\subsubsection{Le conservateur de cap}\label{chap:etudeAeronef:conservateurDeCap}
 	
 	Le \gls{conservateur de cap} \anglais{heading indicator}, également appelé directionnel, est un instrument gyroscopique qui permet d'afficher le cap suivi par l'aéronef. Il s'utilise en complément de la boussole et offre un confort d'usage supérieur à celle-ci. En effet, la boussole peut devenir difficilement lisible en cas de turbulences ou de vibrations, car son indication sera instable. 	On recale le conservateur de cap sur la boussole dans les phases de vol stables.
 	
@@ -426,7 +426,7 @@
 	\legende{Un conservateur de cap indiquant un cap à 85°}{tikz:instrumentsBase}
 	\end{figure}
 	
-	\subsubsection{Les instruments de radionavigation}
+	\subsubsection{Les instruments de radionavigation}\label{chap:etudeAeronef:radionavigation}
 	\info{L'utilisation pratique des instruments de navigation sera abordée dans le chapitre dédié à la navigation. Ces instruments ne seront donc que brièvement décrits ici.}
 	
 	\paragraph{Le VOR et le DME}
@@ -446,7 +446,7 @@
 	\paragraph{L'ADF}
 	L'\acrshort{adf} \anglais{\acrlong{adf}}
 	
-	\subsection{Les instruments de contrôle de la machine}
+	\subsection{Les instruments de contrôle de la machine}\label{chap:etudeAeronef:instrumentsControleMachine}
 	
 		\subsubsection{Compte-tours}
 		Le compte-tours \anglais{tachymeter} ou tachymètre permet de connaître le régime de rotation du moteur. Sur beaucoup d'avions, l'hélice est en prise directe sur le moteur, donc cet indicateur indique également la vitesse de rotation de l'hélice.
@@ -515,7 +515,7 @@
   			\legende{Mesure de dépression et ampèremètre}{img:voltmetreAmperemetre}
 		\end{figure}	
 	
-	\subsection{Conception des planches de bord}
+	\subsection{Conception des planches de bord}\label{chap:etudeAeronef:conceptionTdB}
 	Il n'existe pas de normalisation de la disposition des instruments dans un cockpit. Cependant, on retrouve dans la majorité des cockpits une disposition standard "en T" des instruments de navigation de base : anémomètre, horizon artificiel et altimètre sur une ligne, et conservateur de cap sous l'horizon artificiel.
 	
 	\begin{figure}[H]	
@@ -565,7 +565,7 @@
 		\item Le pilote remet les ailes à plat et conserve le palier. On constate que compte tenu de la vitesse de 70 kts, inférieure aux 110 kts d'origine, l'assiette est positive.
 	\end{enumerate}
 	
-	\subsection{Le glass cockpit}
+	\subsection{Le glass cockpit}\label{chap:etudeAeronef:glassCockpit}
 	
 	De plus en plus d'avions sont équipés d'une avionique dite "\gls{glasscockpit}". Ce type d'avionique vise à regrouper l'ensemble des instruments sur un ou plusieurs écrans qui occupent alors la majeure partie de l'espace de la planche de bord.
 	
