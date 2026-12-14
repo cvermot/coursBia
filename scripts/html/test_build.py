@@ -13,6 +13,34 @@ import build
 
 
 class HtmlBuildTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("make4ht") and shutil.which("biber"),
+                         "TeX4ht et biber sont nécessaires")
+    def test_dashboard_bibliography_citation_compiles(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copy2(build.ROOT / "01-EtudeAeronefs/biblio.bib", root / "biblio.bib")
+            (root / "bibliography.tex").write_text(r"""
+\documentclass{article}
+\usepackage{hyperref}
+\usepackage[backend=biber,style=numeric]{biblatex}
+\addbibresource{biblio.bib}
+\newcommand{\iaAssisted}{assiste par IA}
+\begin{document}
+\nocite{tikz:plancheDeBordAnime,tikz:plancheDeBord,tikz:instrumentsBase}
+\printbibliography
+\end{document}
+""", encoding="utf-8")
+            command = ["make4ht", "-n", "-l", "-f", "html5", "-m", "draft",
+                       "bibliography.tex", "2,mathml,svg"]
+            for step in (command, ["biber", "bibliography"], command[:1] + command[2:]):
+                result = subprocess.run(step, cwd=root, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            html = "".join(path.read_text(encoding="utf-8") for path in root.glob("bibliography*.html"))
+            self.assertRegex(html, r"Animation\s+assiste\s+par\s+IA")
+            target = re.search(r"id='X0-tikz_plancheDeBord'>\s*\[(\d+)\]", html)
+            self.assertIsNotNone(target)
+            self.assertRegex(html, r"proposés\s+par\s+\[.*?<a[^>]*>" + target.group(1) + r"</a>\]")
+
     @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
     def test_align_mathml_has_separate_rows_and_preserves_surrounding_text(self):
         source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
