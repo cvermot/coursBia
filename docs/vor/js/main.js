@@ -7,13 +7,15 @@
   let scenario, kmParPx;
   let etat; // { x, y, capDeg, altitudeFt, recepteurs: [...] }
   let elCarte, surcouche, elAvion, instHi, instAlt;
+  let animation = null, dernierInstant = null;
 
   // ---------- mise en place d'un scénario ----------
   function charger(sc) {
+    pauseVol();
+    arreterMorse();
     scenario = sc;
     kmParPx = sc.carte.largeurKm / sc.carte.largeurPx;
     etat = { x: sc.depart.x, y: sc.depart.y, capDeg: sc.depart.capDeg, altitudeFt: sc.depart.altitudeFt, recepteurs: [] };
-    arreterMorse();
     construireCarte();
     construireRecepteurs();
     ajuster();
@@ -45,7 +47,7 @@
 
     elAvion = document.createElement("div");
     elAvion.id = "avion";
-    elAvion.innerHTML = '<img src="img/silhouetteAvion.svg" alt="avion"><div class="poignee" title="Tourner l\'avion"></div>';
+    elAvion.innerHTML = '<img src="img/silhouetteAvion.svg" alt="avion" draggable="false"><div class="poignee" title="Tourner l\'avion"></div>';
     elCarte.appendChild(elAvion);
     brancherAvion();
   }
@@ -61,6 +63,9 @@
     const poignee = elAvion.querySelector(".poignee");
     let decalage = null;
     img.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      pauseVol();
       img.setPointerCapture(e.pointerId);
       const p = pointCarte(e);
       decalage = { x: etat.x - p.x, y: etat.y - p.y };
@@ -72,6 +77,8 @@
     });
     img.addEventListener("pointerup", () => (decalage = null));
     img.addEventListener("pointercancel", () => (decalage = null));
+    img.addEventListener("lostpointercapture", () => (decalage = null));
+    img.addEventListener("dragstart", (e) => e.preventDefault());
     elAvion.addEventListener("wheel", (e) => {
       e.preventDefault();
       definirCap(etat.capDeg + (e.deltaY < 0 ? 5 : -5));
@@ -100,6 +107,39 @@
   function definirAltitudeFt(ft) {
     etat.altitudeFt = Math.max(0, ft);
     rendre();
+  }
+
+  function pauseVol(message = "En pause. Vol sans vent, en temps réel.") {
+    if (animation !== null) cancelAnimationFrame(animation);
+    animation = null;
+    dernierInstant = null;
+    $("vol").textContent = "▶ Avancer";
+    $("vol").setAttribute("aria-pressed", "false");
+    $("vol-statut").textContent = message;
+  }
+
+  function avancer(instant) {
+    if (dernierInstant !== null) {
+      const position = Nav.avancer(etat, Number($("in-vitesse").value), (instant - dernierInstant) / 1000, kmParPx, scenario.carte);
+      placer(position.x, position.y);
+      if (position.limite) {
+        pauseVol("Limite de la carte atteinte : vol en pause.");
+        return;
+      }
+    }
+    dernierInstant = instant;
+    animation = requestAnimationFrame(avancer);
+  }
+
+  function vitesseValide() {
+    const champ = $("in-vitesse");
+    return champ.value !== "" && champ.validity.valid && Number.isFinite(champ.valueAsNumber) && champ.valueAsNumber > 0;
+  }
+
+  function majVitesse() {
+    const valide = vitesseValide();
+    $("vitesse-kmh").textContent = valide ? `${Math.round(Nav.nmVersKm($("in-vitesse").valueAsNumber))} km/h` : "— km/h";
+    if (!valide && animation !== null) pauseVol("Saisir une vitesse sol valide supérieure ou égale à 1 kt.");
   }
 
   // adapte la taille de la carte à la largeur disponible
@@ -283,6 +323,24 @@
     $("in-cap").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirCap(v); });
     $("cap-moins").addEventListener("click", () => definirCap(etat.capDeg - 10));
     $("cap-plus").addEventListener("click", () => definirCap(etat.capDeg + 10));
+    $("in-vitesse").addEventListener("input", majVitesse);
+    $("vol").addEventListener("click", () => {
+      if (animation !== null) {
+        pauseVol();
+      } else if (!vitesseValide()) {
+        pauseVol("Saisir une vitesse sol valide supérieure ou égale à 1 kt.");
+        $("in-vitesse").reportValidity();
+      } else {
+        $("vol").textContent = "⏸ Pause";
+        $("vol").setAttribute("aria-pressed", "true");
+        $("vol-statut").textContent = "Vol sans vent, en temps réel. Le déplacement manuel met le vol en pause.";
+        dernierInstant = null;
+        animation = requestAnimationFrame(avancer);
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && animation !== null) pauseVol("Onglet masqué : vol en pause.");
+    });
     $("in-alt-ft").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(v); });
     $("in-alt-m").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(Nav.mVersFt(v)); });
     $("in-alt-range").addEventListener("input", (e) => definirAltitudeFt(parseFloat(e.target.value)));

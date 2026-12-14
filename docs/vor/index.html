@@ -21,6 +21,10 @@
       <h2>Avion</h2>
       <div class="ligne"><label>Cap <input id="in-cap" type="number" min="0" max="360" step="1"> °</label>
         <button id="cap-moins" title="Tourner à gauche">↺ 10°</button><button id="cap-plus" title="Tourner à droite">↻ 10°</button></div>
+      <div class="ligne"><label>Vitesse sol <input id="in-vitesse" type="number" min="1" step="any" value="120"> kt</label>
+        <span id="vitesse-kmh">222 km/h</span>
+        <button id="vol" type="button" aria-pressed="false">▶ Avancer</button></div>
+      <div id="vol-statut" class="petit" aria-live="polite">En pause. Vol sans vent, en temps réel.</div>
       <div class="ligne"><label>Altitude <input id="in-alt-ft" type="number" min="0" step="100"> ft</label>
         <label>= <input id="in-alt-m" type="number" min="0" step="50"> m</label></div>
       <input id="in-alt-range" type="range" min="0" max="12000" step="100">

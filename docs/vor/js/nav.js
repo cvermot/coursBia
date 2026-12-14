@@ -28,6 +28,25 @@
     distanceSolKm(balise, avion, kmParPx) {
       return Math.hypot(avion.x - balise.x, avion.y - balise.y) * kmParPx;
     },
+    // Avance en temps réel, en s'arrêtant à la première limite de la carte.
+    avancer(avion, vitesseKt, secondes, kmParPx, carte) {
+      const distance = Nav.nmVersKm(vitesseKt) * secondes / 3600 / kmParPx;
+      const angle = avion.capDeg * Math.PI / 180;
+      const sin = Math.sin(angle), cos = Math.cos(angle);
+      const dx = Math.abs(sin) < 1e-12 ? 0 : distance * sin;
+      const dy = Math.abs(cos) < 1e-12 ? 0 : -distance * cos;
+      const fractions = [1];
+      if (dx > 0) fractions.push((carte.largeurPx - avion.x) / dx);
+      if (dx < 0) fractions.push(-avion.x / dx);
+      if (dy > 0) fractions.push((carte.hauteurPx - avion.y) / dy);
+      if (dy < 0) fractions.push(-avion.y / dy);
+      const fraction = Math.max(0, Math.min(...fractions));
+      return {
+        x: avion.x + dx * fraction,
+        y: avion.y + dy * fraction,
+        limite: fraction < 1,
+      };
+    },
     // Distance oblique mesurée par le DME
     distanceObliqueKm(distSolKm, altitudeAvionM, altitudeBaliseM) {
       const dh = (altitudeAvionM - altitudeBaliseM) / 1000;
