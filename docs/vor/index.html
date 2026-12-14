@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur VOR-DME — Cours BIA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Simulateur VOR-DME</h1>
+  <label>Scénario <select id="scenario"></select></label>
+  <span class="aide">Glisser l'avion pour le déplacer ; glisser le rond bleu devant le nez (ou la molette sur l'avion) pour le faire tourner ; tourner le bouton en bas à gauche du VOR (ou la molette sur l'instrument) pour sélectionner la radiale.</span>
+</header>
+<main>
+  <section id="zone-carte">
+    <div id="carte"></div>
+  </section>
+  <aside>
+    <section class="boite" id="avion-controles">
+      <h2>Avion</h2>
+      <div class="ligne"><label>Cap <input id="in-cap" type="number" min="0" max="360" step="1"> °</label>
+        <button id="cap-moins" title="Tourner à gauche">↺ 10°</button><button id="cap-plus" title="Tourner à droite">↻ 10°</button></div>
+      <div class="ligne"><label>Altitude <input id="in-alt-ft" type="number" min="0" step="100"> ft</label>
+        <label>= <input id="in-alt-m" type="number" min="0" step="50"> m</label></div>
+      <input id="in-alt-range" type="range" min="0" max="12000" step="100">
+    </section>
+    <section class="boite instruments-avion">
+      <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
+      <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
+    </section>
+    <div id="recepteurs"></div>
+  </aside>
+</main>
+<script src="js/nav.js"></script>
+<script src="js/morse.js"></script>
+<script src="js/instruments.js"></script>
+<script src="scenarios/bordeaux.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
