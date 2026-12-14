@@ -27,8 +27,9 @@
  \end{frame}
  
 	
-	\section{S'orienter par rapport au nord}
-	\begin{frame}{Le compas magnétique}
+	\section{S'orienter}
+	\subsection{Par rapport au nord}
+	\begin{frame}{Le compas magnétique \anglais{magnetic compass}}
  		\begin{columns}
  		\begin{column}{0.45\textwidth}
 		\begin{figure}[H]	
@@ -48,9 +49,9 @@
 	\end{frame}
 	
 	
-	\begin{frame}{Le conservateur de cap}
+	\begin{frame}{Le conservateur de cap \anglais{gyrocompass}}
  		\begin{columns}
- 		\begin{column}{0.45\textwidth}
+ 		\begin{column}{0.50\textwidth}
 		\begin{figure}[H]	
 		\centering
 		%\begin{tikzpicture}
@@ -68,12 +69,58 @@
 		\legende{Un conservateur de cap, virage à droite, cap de 30 à 150\textdegree}{tikz:instrumentsBase}
 		\end{figure}
 		\end{column}
- 		\begin{column}{0.55\textwidth}
+ 		\begin{column}{0.50\textwidth}
  		
  		C'est un instrument gyroscopique qui indique le cap. Il reste pleinement exploitable durant les phases de turbulence, période durant laquelle le compas magnétique est difficilement utilisable.
  		
  		On le recale sur le compas quand le compas est utilisable.
  			
+ 		\end{column}
+ 		\end{columns}
+	\end{frame}
+	
+	\subsection{Par rapport à d'autres repères}
+	\begin{frame}{Le VOR \anglais{VHF Omnidirectional Range}}
+ 		\begin{columns}
+ 		\begin{column}{0.45\textwidth}
+		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=1\textwidth]{01-EtudeAeronefs/img/instruments/vor/vor.pdf}
+		\legende{Un VOR}{tikz:instrumentsDerive}
+		\end{figure}
+		\end{column}
+ 		\begin{column}{0.55\textwidth}
+ 		Permet de se situer par rapport à une balise radio au sol.
+ 		
+ 		\begin{itemize}
+ 			\item Le pilote saisi la fréquence de la balise,
+ 			\item Il sélectionne la radiale qu'il veut suivre (= cap vers la balise),
+ 			\item La ligne indique si on se trouve à gauche ou à droite de la radiale sélectionnée.
+ 		\end{itemize}
+ 		
+ 		\pause
+ 		On combine souvent le VOR avec le DME \anglais{Distance Measuring Equipment}, qui permet d'obtenir la distance à la balise.
+ 			
+ 		\end{column}
+ 		\end{columns}
+	\end{frame}
+	
+	\begin{frame}{Le VOR \anglais{VHF Omnidirectional Range} - sur une carte}
+		\begin{columns}
+ 		\begin{column}{0.45\textwidth}
+		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=1\textwidth]{02-Navigation/img/VOR-TOU.png}
+		\legende{Le VOR-DME de Toulouse}{img:ignOaci}
+		\end{figure}
+		\end{column}
+ 		
+ 		\begin{column}{0.45\textwidth}
+		\begin{figure}[H]	
+		\centering
+		\includegraphics[width=1\textwidth]{02-Navigation/img/VOR.jpg}
+		\legende{Photo d'un VOR}{img:vor}
+		\end{figure}	
  		\end{column}
  		\end{columns}
 	\end{frame}
@@ -131,7 +178,7 @@
  		\end{itemize}	
 	\end{frame}
 	
-	\section{Planches de bord}
+\section{Des dipositions... et d'autres instruments}
 	\subsection{Disposition en T}
 \begin{frame}{La disposition des instruments en "T" }
 	\begin{figure}[H]	
@@ -215,7 +262,6 @@
 	\end{figure}
 \end{frame}
 
-\section{Les autres instruments}
 	\begin{frame}{Contrôle du moteur}
 		\begin{figure}[H]	
 		\centering
@@ -268,7 +314,33 @@
 {le tachymètre} 
 {}
 
+\qmcBia{Étude des aéronefs et des engins spatiaux}
+{2}{L'instrument du tableau de bord n'utilisant pas un gyroscope est :}
+{l'indicateur de virage}
+{le compas magnétique}
+{le conservateur de cap}
+{l'horizon artificiel} 
+{}
 
+
+\qmcBia{Étude des aéronefs et des engins spatiaux}
+{1}{\begin{figure}[H]	
+		\centering
+		\includegraphics[width=0.25\textwidth]{imgPresentations/bia2022Q3.17.png}
+		\end{figure}L'équipement du tableau de bord est un :}
+{EFIS}
+{horizon artificiel}
+{GPS}
+{une carte déroulante} 
+{}
+
+\qmcBia{Anglais}
+{2}{L'anémomètre est appelé :}
+{speedmaster}
+{airspeed indicator}
+{speedtachymeter}
+{vertical speed indicator} 
+{}
 
  
 \input{commun/beamerSlidesBiblio.tex} 
