@@ -10,21 +10,33 @@
 <header>
   <h1>Simulateur VOR-DME</h1>
   <label>Scénario <select id="scenario"></select></label>
-  <span class="aide">Glisser l'avion pour le déplacer ; glisser le rond bleu devant le nez (ou la molette sur l'avion) pour le faire tourner ; tourner le bouton en bas à gauche du VOR (ou la molette sur l'instrument) pour sélectionner la radiale.</span>
+  <details class="aide">
+    <summary>Aide et sources</summary>
+    <div class="aide-contenu">
+      <strong>Utilisation</strong>
+      <p>Glissez l'avion sur la carte ; utilisez sa poignée bleue, la molette ou le champ de cap pour l'orienter. Réglez la vitesse puis lancez le vol automatique. Les boutons sur la carte règlent le zoom ; les barres de défilement déplacent la vue.</p>
+      <p>Réglez la fréquence de la balise ; glissez verticalement le bouton OBS en bas à gauche du VOR, utilisez la molette sur l'instrument ou saisissez la route. Le DME indique la distance oblique. QDR est la radiale depuis la balise ; QDM est la direction opposée vers la balise.</p>
+      <p>Pour réordonner les instruments, glissez leur poignée ⋮⋮ sur l'autre ensemble, ou cliquez dessus.</p>
+      <strong>Cours</strong>
+      <p><a href="../index.html">Supports du cours BIA</a> · <a href="https://github.com/cvermot/coursBia/releases/latest/download/seance8_CartographieNavigation_handout.pdf">Cartographie et navigation</a></p>
+      <strong>Sources graphiques</strong>
+      <p>Carte : extrait IGN OACI 1/500 000, <a href="https://www.geoportail.gouv.fr/carte?l0=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN-OACI::GEOPORTAIL:OGC:WMTS(1)&amp;permalink=yes">SIA / Géoportail</a>, tous droits réservés. Silhouette : extrait du <a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak">Pilot's Handbook of Aeronautical Knowledge</a> (FAA, chapitre 16). Instruments : SVG adaptés de <a href="https://github.com/marek-cel/QFlightinstruments">QFlightinstruments</a> de Marek Cel, licence MIT.</p>
+    </div>
+  </details>
 </header>
 <main>
   <div class="espace-carte">
-    <div class="ligne zoom-controles" role="group" aria-label="Zoom de la carte">
-      <span>Carte</span>
-      <button id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
-      <output id="zoom-valeur" aria-live="polite">100 %</output>
-      <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
-      <button id="zoom-reset" type="button">Vue entière</button>
-      <span class="petit">Déplacer la vue avec les barres de défilement.</span>
+    <div class="cadre-carte" id="cadre-carte">
+      <div class="ligne zoom-controles" role="group" aria-label="Zoom de la carte">
+        <button id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
+        <output id="zoom-valeur" aria-live="polite">100 %</output>
+        <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
+        <button id="zoom-reset" type="button">Vue entière</button>
+      </div>
+      <section id="zone-carte" tabindex="0" aria-label="Carte de navigation">
+        <div id="carte-etendue"><div id="carte"></div></div>
+      </section>
     </div>
-    <section id="zone-carte" tabindex="0" aria-label="Carte de navigation">
-      <div id="carte-etendue"><div id="carte"></div></div>
-    </section>
     <section class="boite" id="avion-controles">
       <h2>Avion</h2>
       <div class="ligne"><label>Cap <input id="in-cap" type="number" min="0" max="360" step="1"> °</label>
@@ -38,13 +50,20 @@
       <input id="in-alt-range" type="range" min="0" max="12000" step="100">
     </section>
   </div>
-  <aside>
-    <section class="boite instruments-avion">
-      <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
-      <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
-    </section>
-    <div id="recepteurs"></div>
+  <aside id="ensembles-instruments">
+    <div class="ensemble" data-nom="VOR-DME">
+      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer l'ensemble VOR-DME" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
+      <div id="recepteurs"></div>
+    </div>
+    <div class="ensemble" data-nom="conservateur de cap et altimètre">
+      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer le conservateur de cap et l'altimètre" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
+      <section class="boite instruments-avion">
+        <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
+        <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
+      </section>
+    </div>
   </aside>
+  <span id="ordre-statut" class="texte-cache" aria-live="polite"></span>
 </main>
 <script src="js/nav.js"></script>
 <script src="js/morse.js"></script>

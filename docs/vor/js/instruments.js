@@ -16,10 +16,7 @@
     el.style.transform = `rotate(${deg}deg)`;
   };
 
-  // Angle (deg, horaire depuis le haut) du pointeur autour d'un centre
-  const angleAutour = (e, c) => (Math.atan2(e.clientX - c.x, c.y - e.clientY) * 180) / Math.PI;
-
-  // ---- VOR : l'OBS est piloté par la molette ou en tournant le bouton ----
+  // ---- VOR : l'OBS est piloté par la molette ou par glissement vertical ----
   const BOUTON = { x: 37.6, y: 202.9 };
   const PX_PAR_DEG = 4.6; // déflexion de l'aiguille (px sur 240) par degré d'écart
 
@@ -35,6 +32,10 @@
       this.to = couche(this.el, dossier + "vor_to.svg");
       couche(this.el, dossier + "vor_case.svg");
       this.bouton = couche(this.el, dossier + "vor_button.svg", "bouton");
+      this.cible = document.createElement("div");
+      this.cible.className = "cible-obs";
+      this.cible.title = "Glisser vers le haut ou le bas pour régler l'OBS";
+      this.el.appendChild(this.cible);
       this.onObs = onObs;
       this.obs = 0;
       this._brancherBouton();
@@ -45,31 +46,23 @@
     }
 
     _brancherBouton() {
-      const b = this.bouton;
-      b.style.cursor = "grab";
-      let dernier = null;
-      const centre = () => {
-        const r = this.el.getBoundingClientRect();
-        const k = r.width / TAILLE;
-        return { x: r.left + BOUTON.x * k, y: r.top + BOUTON.y * k };
-      };
+      const b = this.cible;
+      let debut = null;
       b.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
         b.setPointerCapture(e.pointerId);
-        dernier = angleAutour(e, centre());
+        debut = { y: e.clientY, obs: this.obs, echelle: this.el.getBoundingClientRect().width / TAILLE };
         b.style.cursor = "grabbing";
       });
       b.addEventListener("pointermove", (e) => {
-        if (dernier === null) return;
-        const a = angleAutour(e, centre());
-        let d = a - dernier;
-        if (d > 180) d -= 360;
-        if (d < -180) d += 360;
-        dernier = a;
-        this.onObs(this.obs + d);
+        if (debut === null) return;
+        this.onObs(debut.obs + (debut.y - e.clientY) / debut.echelle);
       });
-      const fin = () => { dernier = null; b.style.cursor = "grab"; };
+      const fin = () => { debut = null; b.style.cursor = "grab"; };
       b.addEventListener("pointerup", fin);
       b.addEventListener("pointercancel", fin);
+      b.addEventListener("lostpointercapture", fin);
     }
 
     maj({ obsDeg, indication }) {

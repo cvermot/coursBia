@@ -1,6 +1,6 @@
 // Scénario = une carte + ses balises. Pour un nouveau scénario (ex. 2 VOR pour illustrer
 // les recoupements), copier ce fichier, adapter les champs et l'enregistrer dans VOR_SCENARIOS
-// puis le référencer dans index.html : l'interface crée un récepteur VOR/DME par balise.
+// puis le référencer dans index.html : le récepteur unique s'accorde sur les fréquences des balises.
 (window.VOR_SCENARIOS = window.VOR_SCENARIOS || []).push({
   id: "bordeaux",
   nom: "Zone de Bordeaux (1 VOR)",
@@ -17,5 +17,5 @@
     }
   ],
   depart: { x: 1250, y: 520, capDeg: 270, altitudeFt: 3000 },
-  frequenceParDefaut: [113.75] // une entrée par récepteur ; sinon la fréquence de la balise correspondante
+  frequenceParDefaut: 113.75 // sinon la fréquence de la première balise
 });

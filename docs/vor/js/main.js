@@ -1,6 +1,6 @@
 (function () {
   const { Nav, Instruments, Morse } = window;
-  const COULEURS = ["#d6249f", "#e07b00", "#0a8f4e", "#7a3cd6"];
+  const COULEUR_VOR = "#d6249f";
   const $ = (id) => document.getElementById(id);
   const arrondi = (v, n = 1) => (Math.round(v * 10 ** n) / 10 ** n).toString();
 
@@ -152,8 +152,11 @@
     const centreY = (zone.scrollTop + zone.clientHeight / 2) / ancienK;
     const hauteurDisponible = Math.max(180, window.innerHeight - zone.getBoundingClientRect().top
       - $("avion-controles").offsetHeight - 38);
-    echelleBase = Math.min(zone.clientWidth / scenario.carte.largeurPx, hauteurDisponible / scenario.carte.hauteurPx);
-    zone.style.height = `${scenario.carte.hauteurPx * echelleBase + 2 * zone.clientTop}px`;
+    const bord = 2 * zone.clientTop;
+    const largeurDisponible = $("cadre-carte").clientWidth - bord;
+    echelleBase = Math.min(largeurDisponible / scenario.carte.largeurPx, hauteurDisponible / scenario.carte.hauteurPx);
+    zone.style.width = `${scenario.carte.largeurPx * echelleBase + bord}px`;
+    zone.style.height = `${scenario.carte.hauteurPx * echelleBase + bord}px`;
     appliquerZoom(centreX, centreY);
   }
 
@@ -175,19 +178,19 @@
     const k = echelleBase * zoom;
     const centreX = (zone.scrollLeft + zone.clientWidth / 2) / k;
     const centreY = (zone.scrollTop + zone.clientHeight / 2) / k;
-    zoom = Math.max(1, Math.min(4, nouveauZoom));
+    zoom = Math.max(1, Math.min(4, Math.round(nouveauZoom * 10) / 10));
     appliquerZoom(centreX, centreY);
   }
 
-  // ---------- récepteurs VOR/DME (un par balise du scénario) ----------
+  // ---------- récepteur VOR/DME, accordable sur les balises du scénario ----------
   function construireRecepteurs() {
     const conteneur = $("recepteurs");
     conteneur.innerHTML = "";
-    scenario.balises.forEach((b, i) => {
+    {
+      const b = scenario.balises[0];
       const r = {
-        index: i,
-        couleur: COULEURS[i % COULEURS.length],
-        frequence: (scenario.frequenceParDefaut && scenario.frequenceParDefaut[i]) || b.frequence,
+        couleur: COULEUR_VOR,
+        frequence: scenario.frequenceParDefaut ?? b.frequence,
         obsDeg: 0,
         arretMorse: null,
         morseIndicatif: null,
@@ -198,7 +201,7 @@
       boite.innerHTML = `
         <div class="instr"></div>
         <div class="infos">
-          <h2>VOR/DME n°${i + 1} <span class="indic"></span></h2>
+          <h2>VOR/DME <span class="indic"></span></h2>
           <div class="ligne"><label>Fréquence <input class="f" type="number" min="108" max="117.95" step="0.05"> MHz</label></div>
           <div class="ligne"><label>OBS <input class="obs" type="number" min="0" max="360" step="1"> °</label></div>
           <div class="ligne petit statut"></div>
@@ -258,7 +261,7 @@
       r.el.morse.addEventListener("change", rendre);
       r.el.trait.addEventListener("change", rendre);
       etat.recepteurs.push(r);
-    });
+    }
   }
 
   function balise(r) {
@@ -272,6 +275,49 @@
   // ---------- affichage ----------
   function majChamp(input, valeur) {
     if (document.activeElement !== input) input.value = valeur;
+  }
+
+  function brancherOrdreInstruments() {
+    const conteneur = $("ensembles-instruments");
+    const ensembles = [...conteneur.querySelectorAll(".ensemble")];
+    let source = null;
+    const deplacer = (element, cible) => {
+      if (element === cible) return;
+      if (element.nextElementSibling === cible) conteneur.insertBefore(cible, element);
+      else conteneur.insertBefore(element, cible);
+      $("ordre-statut").textContent = `Ordre : ${[...conteneur.children].map((e) => e.dataset.nom).join(", puis ")}.`;
+    };
+    ensembles.forEach((element) => {
+      const poignee = element.querySelector(".poignee-ensemble");
+      poignee.addEventListener("click", () => {
+        deplacer(element, ensembles.find((autre) => autre !== element));
+        poignee.focus();
+      });
+      poignee.addEventListener("dragstart", (e) => {
+        source = element;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", element.dataset.nom);
+      });
+      poignee.addEventListener("dragend", () => {
+        source = null;
+        ensembles.forEach((ensemble) => ensemble.classList.remove("cible-deplacement"));
+      });
+      element.addEventListener("dragover", (e) => {
+        if (!source || source === element) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        element.classList.add("cible-deplacement");
+      });
+      element.addEventListener("dragleave", (e) => {
+        if (!element.contains(e.relatedTarget)) element.classList.remove("cible-deplacement");
+      });
+      element.addEventListener("drop", (e) => {
+        if (!source || source === element) return;
+        e.preventDefault();
+        element.classList.remove("cible-deplacement");
+        deplacer(source, element);
+      });
+    });
   }
 
   function rendre() {
@@ -344,6 +390,7 @@
   function init() {
     instHi = new Instruments.InstrumentHi($("inst-hi"));
     instAlt = new Instruments.InstrumentAlt($("inst-alt"));
+    brancherOrdreInstruments();
 
     const select = $("scenario");
     window.VOR_SCENARIOS.forEach((s, i) => select.add(new Option(s.nom, i)));
@@ -373,8 +420,8 @@
     $("in-alt-ft").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(v); });
     $("in-alt-m").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(Nav.mVersFt(v)); });
     $("in-alt-range").addEventListener("input", (e) => definirAltitudeFt(parseFloat(e.target.value)));
-    $("zoom-moins").addEventListener("click", () => changerZoom(zoom / 2));
-    $("zoom-plus").addEventListener("click", () => changerZoom(zoom * 2));
+    $("zoom-moins").addEventListener("click", () => changerZoom(zoom - 0.1));
+    $("zoom-plus").addEventListener("click", () => changerZoom(zoom + 0.1));
     $("zoom-reset").addEventListener("click", () => changerZoom(1));
     window.addEventListener("resize", () => scenario && ajuster());
 
