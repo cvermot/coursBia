@@ -8,6 +8,7 @@
   let etat; // { x, y, capDeg, altitudeFt, recepteurs: [...] }
   let elCarte, surcouche, elAvion, instHi, instAlt;
   let animation = null, dernierInstant = null;
+  let zoom = 1, echelleBase = 1;
 
   // ---------- mise en place d'un scénario ----------
   function charger(sc) {
@@ -18,6 +19,7 @@
     etat = { x: sc.depart.x, y: sc.depart.y, capDeg: sc.depart.capDeg, altitudeFt: sc.depart.altitudeFt, recepteurs: [] };
     construireCarte();
     construireRecepteurs();
+    zoom = 1;
     ajuster();
     rendre();
   }
@@ -142,12 +144,39 @@
     if (!valide && animation !== null) pauseVol("Saisir une vitesse sol valide supérieure ou égale à 1 kt.");
   }
 
-  // adapte la taille de la carte à la largeur disponible
+  // La vue entière tient dans la largeur et, si possible, dans la hauteur de l'écran.
   function ajuster() {
     const zone = $("zone-carte");
-    const k = zone.clientWidth / scenario.carte.largeurPx;
+    const ancienK = echelleBase * zoom;
+    const centreX = (zone.scrollLeft + zone.clientWidth / 2) / ancienK;
+    const centreY = (zone.scrollTop + zone.clientHeight / 2) / ancienK;
+    const hauteurDisponible = Math.max(180, window.innerHeight - zone.getBoundingClientRect().top
+      - $("avion-controles").offsetHeight - 38);
+    echelleBase = Math.min(zone.clientWidth / scenario.carte.largeurPx, hauteurDisponible / scenario.carte.hauteurPx);
+    zone.style.height = `${scenario.carte.hauteurPx * echelleBase + 2 * zone.clientTop}px`;
+    appliquerZoom(centreX, centreY);
+  }
+
+  function appliquerZoom(centreX, centreY) {
+    const zone = $("zone-carte");
+    const k = echelleBase * zoom;
     elCarte.style.transform = `scale(${k})`;
-    zone.style.height = scenario.carte.hauteurPx * k + "px";
+    $("carte-etendue").style.width = `${scenario.carte.largeurPx * k}px`;
+    $("carte-etendue").style.height = `${scenario.carte.hauteurPx * k}px`;
+    zone.scrollLeft = centreX * k - zone.clientWidth / 2;
+    zone.scrollTop = centreY * k - zone.clientHeight / 2;
+    $("zoom-valeur").textContent = `${Math.round(zoom * 100)} %`;
+    $("zoom-moins").disabled = zoom <= 1;
+    $("zoom-plus").disabled = zoom >= 4;
+  }
+
+  function changerZoom(nouveauZoom) {
+    const zone = $("zone-carte");
+    const k = echelleBase * zoom;
+    const centreX = (zone.scrollLeft + zone.clientWidth / 2) / k;
+    const centreY = (zone.scrollTop + zone.clientHeight / 2) / k;
+    zoom = Math.max(1, Math.min(4, nouveauZoom));
+    appliquerZoom(centreX, centreY);
   }
 
   // ---------- récepteurs VOR/DME (un par balise du scénario) ----------
@@ -344,6 +373,9 @@
     $("in-alt-ft").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(v); });
     $("in-alt-m").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(Nav.mVersFt(v)); });
     $("in-alt-range").addEventListener("input", (e) => definirAltitudeFt(parseFloat(e.target.value)));
+    $("zoom-moins").addEventListener("click", () => changerZoom(zoom / 2));
+    $("zoom-plus").addEventListener("click", () => changerZoom(zoom * 2));
+    $("zoom-reset").addEventListener("click", () => changerZoom(1));
     window.addEventListener("resize", () => scenario && ajuster());
 
     charger(window.VOR_SCENARIOS[0]);

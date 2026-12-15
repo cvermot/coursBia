@@ -13,10 +13,18 @@
   <span class="aide">Glisser l'avion pour le déplacer ; glisser le rond bleu devant le nez (ou la molette sur l'avion) pour le faire tourner ; tourner le bouton en bas à gauche du VOR (ou la molette sur l'instrument) pour sélectionner la radiale.</span>
 </header>
 <main>
-  <section id="zone-carte">
-    <div id="carte"></div>
-  </section>
-  <aside>
+  <div class="espace-carte">
+    <div class="ligne zoom-controles" role="group" aria-label="Zoom de la carte">
+      <span>Carte</span>
+      <button id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
+      <output id="zoom-valeur" aria-live="polite">100 %</output>
+      <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
+      <button id="zoom-reset" type="button">Vue entière</button>
+      <span class="petit">Déplacer la vue avec les barres de défilement.</span>
+    </div>
+    <section id="zone-carte" tabindex="0" aria-label="Carte de navigation">
+      <div id="carte-etendue"><div id="carte"></div></div>
+    </section>
     <section class="boite" id="avion-controles">
       <h2>Avion</h2>
       <div class="ligne"><label>Cap <input id="in-cap" type="number" min="0" max="360" step="1"> °</label>
@@ -29,6 +37,8 @@
         <label>= <input id="in-alt-m" type="number" min="0" step="50"> m</label></div>
       <input id="in-alt-range" type="range" min="0" max="12000" step="100">
     </section>
+  </div>
+  <aside>
     <section class="boite instruments-avion">
       <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
       <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
