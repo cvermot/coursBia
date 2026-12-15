@@ -44,9 +44,11 @@ button { font: inherit; cursor: pointer; }
 .recepteur { display: flex; flex-wrap: wrap; gap: 10px; border-left: 6px solid var(--couleur); }
 .recepteur .infos { flex: 1 1 240px; }
 .recepteur h2 { padding-right: 35px; }
+.recepteur .statut { min-height: 2.8em; }
 .indic { font-weight: bold; letter-spacing: 2px; }
 .dme { background: #111; color: #5f5; font-family: monospace; padding: 6px 8px; border-radius: 4px; margin: 6px 0; }
 .dme .ligne { margin: 2px 0; }
+.dme .sol { min-height: 1.4em; }
 .dme input { background: #222; color: #5f5; border: 1px solid #373; font-family: monospace; width: 90px; }
 .dme input:disabled { color: #585; }
 .petit { font-size: 12px; color: #556; }
