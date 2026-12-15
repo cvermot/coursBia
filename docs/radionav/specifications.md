@@ -16,8 +16,6 @@ L'ADF pointe vers la NDB relativement au nez de l'avion. La rose est fixe en mod
 
 ## Hypothèses et scénarios
 
-Le nord de la carte est assimilé au nord magnétique. La portée VOR/DME est une approximation de visibilité radio basée sur la hauteur de l'avion au-dessus de la balise ; les masques de relief ne sont pas simulés. Les NDB sont reçus sur toute la carte, sans effets météorologiques. L'échelle Tarbes-Toulouse est approximative.
+Le nord de la carte est assimilé au nord magnétique. La portée VOR/DME est une approximation de visibilité radio basée sur la hauteur de l'avion au-dessus de la balise ; les masques de relief ne sont pas simulés. Les NDB sont reçus sur toute la carte, sans effets météorologiques.
 
 Les scénarios JavaScript de `scenarios/` définissent la carte, ses dimensions et son échelle, les balises et leurs coordonnées en pixels, types, fréquences, indicatifs et altitudes en mètres, ainsi que l'état initial de l'avion. Un scénario peut configurer `adf.mode` (`standard`, `mobile`, `rmi`), `adf.verrouille` et `adf.frequenceParDefaut`. Il doit être référencé dans `index.html`.
-
-Les scénarios fournis couvrent Bordeaux et la zone Tarbes-Toulouse. Les altitudes DME utilisées sont BMC 161 ft, TBO 1 020 ft, TOU 555 ft et AGN 868 ft.

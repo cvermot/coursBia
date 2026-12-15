@@ -2,10 +2,10 @@
   id: "tarbes-toulouse",
   nom: "Zone de Tarbes-Toulouse (VOR & NDB)",
   // Largeur approximative déduite des méridiens 0° et 1°E de la carte.
-  carte: { image: "img/carteNavigationZoneTarbesToulouse.png", largeurPx: 1975, hauteurPx: 1132, largeurKm: 150 },
+  carte: { image: "img/carteNavigationZoneTarbesToulouse.png", largeurPx: 1975, hauteurPx: 1132, largeurKm: 149 },
   balises: [
     // Altitudes AMSL en ft, converties en mètres.
-    { type: "VOR", id: "LMB", nom: "Lembeye", x: 276, y: 633, frequence: 111.8, indicatif: "LMB", altitudeM: 299 },
+    { type: "VOR", id: "LMB", nom: "Lembeye", x: 276, y: 633, frequence: 111.8, indicatif: "LMB", altitudeM: 964 * 0.3048 },
     { type: "VOR-DME", id: "TBO", nom: "Tarbes", x: 450, y: 830, frequence: 113.9, indicatif: "TBO", altitudeM: 1020 * 0.3048 },
     { type: "DME", id: "AGN", nom: "Agen", x: 1124, y: 13, frequence: 114.8, indicatif: "AGN", altitudeM: 868 * 0.3048 },
     { type: "VOR-DME", id: "TOU", nom: "Toulouse", x: 1688, y: 319, frequence: 117.7, indicatif: "TOU", altitudeM: 555 * 0.3048 },

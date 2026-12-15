@@ -3,7 +3,7 @@
 // puis le référencer dans index.html : le récepteur unique s'accorde sur les fréquences des balises.
 (window.VOR_SCENARIOS = window.VOR_SCENARIOS || []).push({
   id: "bordeaux",
-  nom: "Zone de Bordeaux (1 VOR)",
+  nom: "Zone de Bordeaux (VOR)",
   carte: { image: "img/carteNavigationZoneBordeaux.png", largeurPx: 2044, hauteurPx: 1227, largeurKm: 168 },
   // Pas de déclinaison magnétique : le haut de la carte est pris comme le nord magnétique.
   balises: [
