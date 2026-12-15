@@ -358,11 +358,11 @@
       e.nm.placeholder = e.km.placeholder = "---";
       e.sol.textContent = sol === null ? "" : `Distance au sol : ${arrondi(Nav.kmVersNm(sol), 1)} NM = ${arrondi(sol, 1)} km`;
       e.statut.textContent = !bal
-        ? "Aucune balise reçue sur cette fréquence : flag."
+        ? "Aucune balise sur cette fréquence : flag."
         : oblique === null
           ? "Balise hors de portée : flag."
           : ind.flag
-            ? "Balise reçue mais indication inutilisable (flag) : cône de silence ou perpendiculaire à la radiale."
+            ? "Flag : cône de silence ou perpendiculaire."
             : `Radiale actuelle : ${Math.round(radiale)}° — ${ind.versus === "TO" ? "vers (TO)" : "depuis (FROM)"} la balise.`;
 
       // tracés sur la carte
