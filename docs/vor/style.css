@@ -37,6 +37,7 @@ input[type=range] { width: 100%; }
 button { font: inherit; cursor: pointer; }
 .instruments-avion { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-around; padding-top: 30px; }
 .instrument { position: relative; width: 240px; height: 240px; max-width: 100%; }
+.instruments-avion .instrument { overflow: hidden; }
 .instrument .couche { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .instrument .couche.bouton { pointer-events: none; }
 .cible-obs { position: absolute; left: 7%; top: 76%; width: 17%; height: 17%; cursor: grab; touch-action: none; border-radius: 50%; }
