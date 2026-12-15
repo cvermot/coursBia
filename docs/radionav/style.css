@@ -44,8 +44,7 @@ button { font: inherit; cursor: pointer; }
 .instrument .couche.bouton { pointer-events: none; }
 .cible-obs { position: absolute; left: 7%; top: 76%; width: 17%; height: 17%; cursor: grab; touch-action: none; border-radius: 50%; }
 .instrument-adf { overflow: hidden; }
-.adf-aiguille { filter: invert(1); }
-.cible-adf { position: absolute; left: 9%; top: 72%; width: 17%; height: 17%; cursor: grab; touch-action: none; border-radius: 50%; }
+.cible-adf { position: absolute; left: 7%; top: 76%; width: 17%; height: 17%; cursor: grab; touch-action: none; border-radius: 50%; }
 .legende { text-align: center; font-size: 12px; }
 .recepteur { display: flex; flex-wrap: wrap; gap: 10px; border-left: 6px solid var(--couleur); }
 .recepteur .infos { flex: 1 1 240px; }

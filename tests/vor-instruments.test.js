@@ -16,7 +16,7 @@ test("le glissement de l'OBS reste stable même près du centre et après plusie
   }
   const window = {};
   const document = { createElement: element };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/vor/js/instruments.js"), "utf8"), { window, document });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
   let instrument;
   const values = [];
   instrument = new window.Instruments.InstrumentVor(element(), {
@@ -46,7 +46,7 @@ test("l'ADF affiche le gisement et la rose selon le mode sélectionné", () => {
     getBoundingClientRect() { return { width: 240 }; },
   });
   const window = {}, document = { createElement: element };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/vor/js/instruments.js"), "utf8"), { window, document });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
   const valeurs = [];
   const instrument = new window.Instruments.InstrumentAdf(element(), { onRose(value) { valeurs.push(value); } });
   instrument.maj({ mode: "standard", roseDeg: 70, capDeg: 120, gisementDeg: 35 });

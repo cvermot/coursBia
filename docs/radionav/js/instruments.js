@@ -110,11 +110,9 @@
     constructor(conteneur, { onRose }) {
       this.el = conteneur;
       this.el.classList.add("instrument", "instrument-adf");
-      couche(this.el, "img/adf/adf_back.svg");
-      this.rose = couche(this.el, "img/adf/adf_rose.svg");
-      this.aiguille = couche(this.el, "img/adf/adf_arrow.svg", "adf-aiguille");
+      this.rose = couche(this.el, "img/adf/adf_face.svg");
+      this.aiguille = couche(this.el, "img/adf/adf_arrow.svg");
       couche(this.el, "img/adf/adf_case.svg");
-      couche(this.el, "img/adf/adf_face.svg");
       this.bouton = couche(this.el, "img/adf/adf_button.svg", "bouton");
       this.cible = document.createElement("div");
       this.cible.className = "cible-adf";
@@ -147,6 +145,7 @@
       this.valeurRose = roseDeg;
       tourne(this.rose, -(mode === "rmi" ? capDeg : mode === "mobile" ? roseDeg : 0));
       tourne(this.aiguille, gisementDeg ?? 0);
+      tourne(this.bouton, roseDeg * 2, BOUTON.x, BOUTON.y);
       this.aiguille.style.visibility = gisementDeg === null ? "hidden" : "visible";
       this.bouton.style.visibility = this.cible.style.visibility = mode === "mobile" ? "visible" : "hidden";
     }

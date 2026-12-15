@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const Nav = require("../docs/vor/js/nav.js");
+const Nav = require("../docs/radionav/js/nav.js");
 
 const carte = { largeurPx: 2044, hauteurPx: 1227 };
 const kmParPx = 168 / carte.largeurPx;
@@ -27,7 +27,7 @@ test("la distance DME dépend de la différence d'altitude avec la balise", () =
 test("les altitudes DME des scénarios sont correctement converties en mètres", () => {
   const window = {};
   for (const nom of ["bordeaux", "tarbes-toulouse"]) {
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, `../docs/vor/scenarios/${nom}.js`), "utf8"), { window });
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, `../docs/radionav/scenarios/${nom}.js`), "utf8"), { window });
   }
   const balises = window.VOR_SCENARIOS.flatMap((scenario) => scenario.balises);
   for (const [id, altitudeFt] of [["BMC", 161], ["TBO", 1020], ["TOU", 555], ["AGN", 868]]) {

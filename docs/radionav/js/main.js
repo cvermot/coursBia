@@ -1,6 +1,8 @@
 (function () {
   const { Nav, Instruments, Morse } = window;
   const COULEUR_VOR = "#d6249f";
+  const COULEUR_ADF = "#3676b9";
+  const NS = "http://www.w3.org/2000/svg";
   const $ = (id) => document.getElementById(id);
   const arrondi = (v, n = 1) => (Math.round(v * 10 ** n) / 10 ** n).toString();
 
@@ -8,7 +10,7 @@
   let etat; // { x, y, capDeg, altitudeFt, recepteurs: [...] }
   let elCarte, surcouche, elAvion, instHi, instAlt;
   let animation = null, dernierInstant = null;
-  let zoom = 1, echelleBase = 1;
+  let zoom = 1, echelleBase = 1, carteMasquee = false;
 
   // ---------- mise en place d'un scénario ----------
   function charger(sc) {
@@ -34,18 +36,34 @@
     const fond = document.createElement("img");
     fond.className = "fond";
     fond.src = carte.image;
+    fond.style.visibility = carteMasquee ? "hidden" : "visible";
     elCarte.appendChild(fond);
 
-    const NS = "http://www.w3.org/2000/svg";
     surcouche = document.createElementNS(NS, "svg");
     surcouche.setAttribute("class", "surcouche");
     surcouche.setAttribute("viewBox", `0 0 ${carte.largeurPx} ${carte.hauteurPx}`);
     elCarte.appendChild(surcouche);
     balises.forEach((b) => {
       const g = document.createElementNS(NS, "g");
-      g.innerHTML = `<circle cx="${b.x}" cy="${b.y}" r="16" fill="none" stroke="#000" stroke-width="3"/>
-        <text x="${b.x + 22}" y="${b.y - 18}" font-size="30" font-weight="bold" stroke="#fff" stroke-width="6" paint-order="stroke">${b.indicatif}</text>`;
+      const picto = { VOR: "vor", "VOR-DME": "vordme", DME: "dme", NDB: "ndb" }[b.type];
+      const image = document.createElementNS(NS, "image");
+      image.setAttribute("href", `img/picto-${picto}.svg`);
+      image.setAttribute("x", Math.max(0, Math.min(b.x - 20, carte.largeurPx - 40)));
+      image.setAttribute("y", Math.max(0, Math.min(b.y - 20, carte.hauteurPx - 40)));
+      image.setAttribute("width", "40");
+      image.setAttribute("height", "40");
+      const texte = document.createElementNS(NS, "text");
+      texte.textContent = b.indicatif;
+      texte.setAttribute("font-size", "30");
+      texte.setAttribute("font-weight", "bold");
+      texte.setAttribute("stroke", "#fff");
+      texte.setAttribute("stroke-width", "6");
+      texte.setAttribute("paint-order", "stroke");
+      g.append(image, texte);
       surcouche.appendChild(g);
+      const largeur = texte.getBBox().width;
+      texte.setAttribute("x", Math.max(4, Math.min(b.x + 24, carte.largeurPx - largeur - 4)));
+      texte.setAttribute("y", Math.max(30, Math.min(b.y - 20, carte.hauteurPx - 6)));
     });
 
     elAvion = document.createElement("div");
@@ -221,7 +239,7 @@
       mode: config.mode ?? "standard", roseDeg: 0, arretMorse: null, morseIndicatif: null };
     const boite = document.createElement("section");
     boite.className = "boite recepteur adf";
-    boite.style.setProperty("--couleur", "#3676b9");
+    boite.style.setProperty("--couleur", COULEUR_ADF);
     boite.innerHTML = `
       <div class="instr"></div>
       <div class="infos">
@@ -231,11 +249,20 @@
         <div class="ligne reglage"><label>Rose <input class="rose" type="number" min="0" max="360" step="1"> °</label></div>
         <div class="ligne petit statut"></div>
         <div class="ligne"><label><input class="morse" type="checkbox"> Écouter l'indicatif (morse)</label></div>
+        <div class="ligne"><label><input class="trait" type="checkbox" checked> Relier l'avion à la balise</label></div>
+        <div class="ligne"><label><input class="gisement" type="checkbox"> Afficher l'angle de gisement</label></div>
       </div>`;
     conteneur.appendChild(boite);
     a.el = { indic: boite.querySelector(".indic"), mode: boite.querySelector(".mode"),
       rose: boite.querySelector(".rose"), reglage: boite.querySelector(".reglage"),
-      statut: boite.querySelector(".statut"), morse: boite.querySelector(".morse") };
+      statut: boite.querySelector(".statut"), morse: boite.querySelector(".morse"),
+      trait: boite.querySelector(".trait"), gisement: boite.querySelector(".gisement") };
+    a.trace = document.createElementNS(NS, "g");
+    a.trace.innerHTML = `<line class="liaison" stroke="${COULEUR_ADF}" stroke-width="6"/>
+      <line class="axe" stroke="${COULEUR_ADF}" stroke-width="3" stroke-dasharray="10 8"/>
+      <path class="arc" fill="none" stroke="${COULEUR_ADF}" stroke-width="4"/>
+      <text class="angle" fill="${COULEUR_ADF}" font-size="26" font-weight="bold" stroke="white" stroke-width="5" paint-order="stroke"></text>`;
+    surcouche.insertBefore(a.trace, surcouche.firstChild);
     a.instrument = new Instruments.InstrumentAdf(boite.querySelector(".instr"), {
       onRose: (v) => { a.roseDeg = Nav.norm360(v); rendre(); },
     });
@@ -247,6 +274,8 @@
       if (Number.isFinite(v)) { a.roseDeg = Nav.norm360(v); rendre(); }
     });
     a.el.morse.addEventListener("change", rendre);
+    a.el.trait.addEventListener("change", rendre);
+    a.el.gisement.addEventListener("change", rendre);
     etat.adf = a;
     brancherFrequence(boite.querySelector(".frequence"), balises, a.frequence, "kHz", (v) => {
       a.frequence = v; rendre();
@@ -286,7 +315,7 @@
             <div class="petit sol" style="color:#8c8"></div>
           </div>
           <div class="ligne"><label><input class="morse" type="checkbox"> Écouter l'indicatif (morse)</label></div>
-          <div class="ligne"><label><input class="trait" type="checkbox" checked> Afficher la radiale sur la carte</label></div>
+          <div class="ligne"><label><input class="trait" type="checkbox" checked> Afficher la liaison sur la carte</label></div>
         </div>`;
       conteneur.appendChild(boite);
       r.el = {
@@ -302,7 +331,6 @@
         onObs: (v) => { r.obsDeg = Nav.norm360(v); rendre(); },
       });
 
-      const NS = "http://www.w3.org/2000/svg";
       r.radialeSvg = document.createElementNS(NS, "line");
       r.routeSvg = document.createElementNS(NS, "line");
       r.routeSvg.setAttribute("stroke", r.couleur);
@@ -447,8 +475,11 @@
             : `Radiale actuelle : ${Math.round(radiale)}° — ${ind.versus === "TO" ? "vers (TO)" : "depuis (FROM)"} la balise.`;
 
       // tracés sur la carte
-      const afficher = aVor && enPortee && !ind.flag && e.trait.checked;
-      [r.radialeSvg, r.routeSvg].forEach((l) => l.setAttribute("visibility", afficher ? "visible" : "hidden"));
+      const afficherVor = aVor && enPortee && !ind.flag && e.trait.checked;
+      const afficherDme = aDme && !aVor && enPortee && e.trait.checked;
+      r.radialeSvg.setAttribute("visibility", afficherVor || afficherDme ? "visible" : "hidden");
+      r.radialeSvg.setAttribute("stroke-dasharray", afficherDme ? "18 12" : "none");
+      r.routeSvg.setAttribute("visibility", afficherVor ? "visible" : "hidden");
       if (bal) {
         r.radialeSvg.setAttribute("x1", bal.x); r.radialeSvg.setAttribute("y1", bal.y);
         r.radialeSvg.setAttribute("x2", etat.x); r.radialeSvg.setAttribute("y2", etat.y);
@@ -476,6 +507,30 @@
         gisement === null ? "Gisement indéterminé à la verticale de la balise." : `Gisement : ${Math.round(gisement) % 360}°.`;
       a.el.reglage.hidden = a.mode !== "mobile";
       majChamp(a.el.rose, Math.round(a.roseDeg));
+      const liaison = a.trace.querySelector(".liaison");
+      const axe = a.trace.querySelector(".axe");
+      const arc = a.trace.querySelector(".arc");
+      const angle = a.trace.querySelector(".angle");
+      const montrerAngle = gisement !== null && a.el.gisement.checked;
+      liaison.setAttribute("visibility", bal && (a.el.trait.checked || montrerAngle) ? "visible" : "hidden");
+      [axe, arc, angle].forEach((el) => el.setAttribute("visibility", montrerAngle ? "visible" : "hidden"));
+      if (bal) {
+        liaison.setAttribute("x1", etat.x); liaison.setAttribute("y1", etat.y);
+        liaison.setAttribute("x2", bal.x); liaison.setAttribute("y2", bal.y);
+      }
+      if (montrerAngle) {
+        const rayon = 100;
+        const point = (deg, r) => ({ x: etat.x + r * Math.sin(deg * Math.PI / 180), y: etat.y - r * Math.cos(deg * Math.PI / 180) });
+        const debut = point(etat.capDeg, rayon);
+        const fin = point(etat.capDeg + gisement, rayon);
+        const etiquette = point(etat.capDeg + gisement / 2, rayon + 30);
+        axe.setAttribute("x1", etat.x); axe.setAttribute("y1", etat.y);
+        axe.setAttribute("x2", debut.x); axe.setAttribute("y2", debut.y);
+        arc.setAttribute("d", `M ${debut.x} ${debut.y} A ${rayon} ${rayon} 0 ${gisement > 180 ? 1 : 0} 1 ${fin.x} ${fin.y}`);
+        angle.setAttribute("x", Math.max(4, Math.min(etiquette.x, scenario.carte.largeurPx - 80)));
+        angle.setAttribute("y", Math.max(26, Math.min(etiquette.y, scenario.carte.hauteurPx - 6)));
+        angle.textContent = `${Math.round(gisement) % 360}°`;
+      }
       const veut = bal && a.el.morse.checked ? bal.indicatif : null;
       if (veut !== a.morseIndicatif) {
         if (a.arretMorse) a.arretMorse();
@@ -522,6 +577,13 @@
     $("zoom-moins").addEventListener("click", () => changerZoom(zoom - 0.1));
     $("zoom-plus").addEventListener("click", () => changerZoom(zoom + 0.1));
     $("zoom-reset").addEventListener("click", () => changerZoom(1));
+    $("masquer-carte").addEventListener("click", (e) => {
+      const fond = elCarte.querySelector(".fond");
+      carteMasquee = !carteMasquee;
+      fond.style.visibility = carteMasquee ? "hidden" : "visible";
+      e.currentTarget.textContent = carteMasquee ? "Afficher la carte" : "Masquer la carte";
+      e.currentTarget.setAttribute("aria-pressed", String(carteMasquee));
+    });
     window.addEventListener("resize", () => scenario && ajuster());
 
     charger(window.VOR_SCENARIOS[0]);

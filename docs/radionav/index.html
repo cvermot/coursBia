@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulateur VOR-DME — Cours BIA</title>
+<title>Simulateur radionavigation — Cours BIA</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Simulateur VOR-DME</h1>
+  <h1>Simulateur radionavigation</h1>
   <label>Scénario <select id="scenario"></select></label>
   <details class="aide">
     <summary>Aide et sources</summary>
@@ -16,7 +16,8 @@
       <strong>Utilisation</strong>
       <p>Glissez l'avion sur la carte ; utilisez sa poignée bleue, la molette ou le champ de cap pour l'orienter. Réglez la vitesse puis lancez le vol automatique. Les boutons sur la carte règlent le zoom ; les barres de défilement déplacent la vue.</p>
       <p>Réglez la fréquence de la balise ; glissez verticalement le bouton OBS en bas à gauche du VOR, utilisez la molette sur l'instrument ou saisissez la route. Le DME indique la distance oblique. QDR est la radiale depuis la balise ; QDM est la direction opposée vers la balise.</p>
-      <p>ADF : l'aiguille indique le gisement de la balise NDB par rapport au nez de l'avion. La rose est fixe, réglable manuellement, ou synchronisée avec le cap en mode RMI. Choisissez une fréquence dans la liste ou « Autre fréquence » pour la saisir.</p>
+      <p>ADF : l'aiguille indique le gisement de la balise NDB par rapport au nez de l'avion. La rose est fixe, réglable manuellement, ou synchronisée avec le cap en mode RMI. L'angle de gisement peut être tracé sur la carte dans le sens horaire depuis le nez. Choisissez une fréquence dans la liste ou « Autre fréquence » pour la saisir.</p>
+      <p>Le fond de carte peut être masqué sans cacher les balises, l'avion ni les tracés. Les récepteurs permettent d'afficher leurs liaisons ; celle d'un DME seul est en pointillés.</p>
       <p>Modèle simplifié : le nord de la carte est pris pour le nord magnétique. Les distances DME tiennent compte de l'altitude des balises. La portée VOR/DME est approximée à partir de la hauteur de l'avion au-dessus de la balise, sans masque de relief. L'échelle Tarbes–Toulouse est approximative. Les NDB sont reçus sur toute la carte, sans effets météorologiques. Ces indications ne sont pas utilisables pour la navigation réelle.</p>
       <p>Pour réordonner les instruments, glissez leur poignée ⋮⋮ sur l'autre ensemble, ou cliquez dessus.</p>
       <strong>Cours</strong>
@@ -35,6 +36,7 @@
         <output id="zoom-valeur" aria-live="polite">100 %</output>
         <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
         <button id="zoom-reset" type="button">Vue entière</button>
+        <button id="masquer-carte" type="button" aria-pressed="false">Masquer la carte</button>
       </div>
       <section id="zone-carte" tabindex="0" aria-label="Carte de navigation">
         <div id="carte-etendue"><div id="carte"></div></div>

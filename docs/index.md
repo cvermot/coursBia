@@ -108,7 +108,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Vidéo : définition du mille nautique](https://www.youtube.com/watch?v=TimNFBSfW50&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=30)
 - [Vidéo : outil de navigation : les cartes aéronautiques](https://www.youtube.com/watch?v=D5ewZoe1rWo&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=28)
 - [Vidéo : heure du coucher de soleil en fonction de la longitude](https://www.youtube.com/watch?v=s4cEIhBhQpE&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=29)
-- [Simulation : VOR-DME](./vor/index.html)
+- [Simulation : radionavigation](./radionav/index.html)
 
 ## Séance 9 : Espaces aériens & Sécurité
 
