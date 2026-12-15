@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="222.00963"
+   height="222.43605"
+   id="svg2"
+   version="1.1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="adf.svg"
+   inkscape:export-filename="adf_button.svg"
+   inkscape:export-xdpi="90"
+   inkscape:export-ydpi="90"
+   viewBox="0 0 208.13403 208.5338"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <defs
+     id="defs4">
+    <linearGradient
+       id="swatch56"
+       inkscape:swatch="solid">
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1;"
+         offset="0"
+         id="stop56" />
+    </linearGradient>
+    <radialGradient
+       fx="0"
+       fy="0"
+       cx="0"
+       cy="0"
+       r="1"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(222.44159,-3.4509806,3.4389114,222.4414,121.82669,1063.6757)"
+       spreadMethod="pad"
+       id="radialGradient774">
+      <stop
+         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         offset="0"
+         id="stop773" />
+      <stop
+         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         offset="1"
+         id="stop774" />
+    </radialGradient>
+    <radialGradient
+       fx="0"
+       fy="0"
+       cx="0"
+       cy="0"
+       r="1"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(206.63046,-3.205666,3.1944547,206.63028,118.65098,822.27356)"
+       spreadMethod="pad"
+       id="radialGradient778">
+      <stop
+         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         offset="0"
+         id="stop777" />
+      <stop
+         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         offset="1"
+         id="stop778" />
+    </radialGradient>
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="3.6203868"
+     inkscape:cx="116.28592"
+     inkscape:cy="139.62596"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     inkscape:window-width="2240"
+     inkscape:window-height="1294"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:object-nodes="true"
+     inkscape:snap-midpoints="false"
+     inkscape:snap-center="false"
+     inkscape:snap-object-midpoints="false"
+     inkscape:object-paths="false"
+     showguides="true"
+     inkscape:guide-bbox="true"
+     inkscape:snap-global="true"
+     inkscape:snap-nodes="true"
+     inkscape:showpageshadow="2"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1">
+    <inkscape:page
+       x="0"
+       y="0"
+       width="208.13403"
+       height="208.5338"
+       id="page2"
+       margin="0"
+       bleed="0" />
+  </sodipodi:namedview>
+  <metadata
+     id="metadata7">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-15.933736,-827.89571)">
+    <g
+       id="g5">
+      <path
+         id="path774"
+         d="m 119.07837,834.17398 c -53.980961,0.83655 -97.06658,45.28998 -96.234899,99.26124 v 0 c 0.839398,54.00222 45.275024,97.06988 99.252109,96.22948 v 0 c 53.99263,-0.8404 97.07628,-45.26865 96.2446,-99.25925 v 0 c -0.41391,-26.447 -11.28849,-50.27615 -28.61904,-67.6067 v 0 C 171.67373,844.75134 146.62589,833.75086 119.07837,834.17398 M 30.0859,933.32263 c -0.769789,-49.97999 39.128538,-91.14151 89.09691,-91.90235 v 0 c 50.00908,-0.78605 91.13549,39.10808 91.89945,89.09386 v 0 c 0.78143,49.97998 -39.10139,91.14156 -89.09886,91.90046 v 0 c -25.493745,0.3998 -48.699019,-9.7889 -65.409585,-26.49949 v 0 c -0.0047,-0.005 -0.01085,-0.0109 -0.0124,-0.0124 v 0 C 40.515413,979.8567 30.46229,957.80229 30.087077,933.32381"
+         style="fill:url(#radialGradient774);stroke:none;stroke-width:2.74005" />
+      <path
+         id="path778"
+         d="M 115.84096,828.38287 C 58.434447,830.66874 13.732838,879.08248 16.017557,936.51021 v 0 c 2.294391,57.42191 50.686336,102.10149 108.114173,99.83689 v 0 c 57.43172,-2.2878 102.13331,-50.69768 99.85249,-108.12927 v 0 c -1.09202,-27.21032 -12.53237,-51.56646 -30.38021,-69.4182 v 0 C 173.78578,838.9814 146.07002,827.18467 115.84096,828.38287 M 19.166065,933.92354 C 18.301508,878.24151 62.747266,832.393 118.43714,831.53319 v 0 c 55.68792,-0.87342 101.5398,43.57569 102.39662,99.25386 v 0 c 0.87232,55.69758 -43.59672,101.54605 -99.27881,102.39815 v 0 c -28.405855,0.4406 -54.259657,-10.9086 -72.876681,-29.5257 v 0 c -0.0015,0 -0.0062,-0.01 -0.0062,-0.01 v 0 C 30.795139,985.7764 19.587298,961.20716 19.165677,933.92315"
+         style="fill:url(#radialGradient778);stroke:none;stroke-width:2.74005" />
+      <path
+         id="path779"
+         d="m 137.77285,926.09912 -0.029,-1.6217 -16.39521,0.24845 -0.15085,-10.38505 -1.62557,0.033 0.17024,10.38116 -16.38942,0.24265 0.029,1.64107 16.37004,-0.25815 0.28239,17.51509 -4.71397,0.0796 0.0348,1.94526 4.71396,-0.0834 0.0658,4.54927 1.6217,-0.0175 -0.0774,-4.54927 4.70428,-0.0776 -0.0213,-1.93945 -4.71397,0.0679 -0.27271,-17.52476 z"
+         style="fill:#f7941e;fill-opacity:1;fill-rule:nonzero;stroke:#eab649;stroke-width:0.687753;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    </g>
+  </g>
+</svg>
