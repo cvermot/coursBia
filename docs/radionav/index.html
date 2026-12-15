@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur radionavigation — Cours BIA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Simulateur radionavigation</h1>
+  <label>Scénario <select id="scenario"></select></label>
+  <details class="aide">
+    <summary>Aide et sources</summary>
+    <div class="aide-contenu">
+      <strong>Utilisation</strong>
+      <p>Glissez l'avion sur la carte ; utilisez sa poignée bleue, la molette ou le champ de cap pour l'orienter. Réglez la vitesse puis lancez le vol automatique. Les boutons sur la carte règlent le zoom ; les barres de défilement déplacent la vue.</p>
+      <p>Réglez la fréquence de la balise ; glissez verticalement le bouton OBS en bas à gauche du VOR, utilisez la molette sur l'instrument ou saisissez la route. Le DME indique la distance oblique. QDR est la radiale depuis la balise ; QDM est la direction opposée vers la balise.</p>
+      <p>ADF : l'aiguille indique le gisement de la balise NDB par rapport au nez de l'avion. La rose est fixe, réglable manuellement, ou synchronisée avec le cap en mode RMI. L'angle de gisement peut être tracé sur la carte dans le sens horaire depuis le nez. Choisissez une fréquence dans la liste ou « Autre fréquence » pour la saisir.</p>
+      <p>Le fond de carte peut être masqué sans cacher les balises, l'avion ni les tracés. Les récepteurs permettent d'afficher leurs liaisons ; celle d'un DME seul est en pointillés.</p>
+      <p>Modèle simplifié : le nord de la carte est pris pour le nord magnétique. Les distances DME tiennent compte de l'altitude des balises. La portée VOR/DME est approximée à partir de la hauteur de l'avion au-dessus de la balise, sans masque de relief. L'échelle Tarbes–Toulouse est approximative. Les NDB sont reçus sur toute la carte, sans effets météorologiques. Ces indications ne sont pas utilisables pour la navigation réelle.</p>
+      <p>Pour réordonner les instruments, glissez leur poignée ⋮⋮ sur l'autre ensemble, ou cliquez dessus.</p>
+      <strong>Cours</strong>
+      <p><a href="../index.html">Supports du cours BIA</a> · <a href="https://github.com/cvermot/coursBia/releases/latest/download/seance8_CartographieNavigation_handout.pdf">Cartographie et navigation</a></p>
+      <strong>Sources graphiques</strong>
+      <p>Carte : extrait IGN OACI 1/500 000, <a href="https://www.geoportail.gouv.fr/carte?l0=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN-OACI::GEOPORTAIL:OGC:WMTS(1)&amp;permalink=yes">SIA / Géoportail</a>, tous droits réservés. Silhouette : extrait du <a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak">Pilot's Handbook of Aeronautical Knowledge</a> (FAA, chapitre 16). Instruments : SVG adaptés de <a href="https://github.com/marek-cel/QFlightinstruments">QFlightinstruments</a> de Marek Cel, licence MIT.</p>
+      <p>Altitude de LMB : <a href="https://en.pilothub.pl/navaids/fr/lmb/vor">PilotHub</a>. Altitudes DME fournies pour le scénario : BMC 161 ft, TBO 1 020 ft, TOU 555 ft, AGN 868 ft.</p>
+    </div>
+  </details>
+</header>
+<main>
+  <div class="espace-carte">
+    <div class="cadre-carte" id="cadre-carte">
+      <div class="ligne zoom-controles" role="group" aria-label="Zoom de la carte">
+        <button id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
+        <output id="zoom-valeur" aria-live="polite">100 %</output>
+        <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
+        <button id="zoom-reset" type="button">Vue entière</button>
+        <button id="masquer-carte" type="button" aria-pressed="false">Masquer la carte</button>
+      </div>
+      <section id="zone-carte" tabindex="0" aria-label="Carte de navigation">
+        <div id="carte-etendue"><div id="carte"></div></div>
+      </section>
+    </div>
+    <section class="boite" id="avion-controles">
+      <h2>Avion</h2>
+      <div class="ligne"><label>Cap <input id="in-cap" type="number" min="0" max="360" step="1"> °</label>
+        <button id="cap-moins" title="Tourner à gauche">↺ 10°</button><button id="cap-plus" title="Tourner à droite">↻ 10°</button></div>
+      <div class="ligne"><label>Vitesse sol <input id="in-vitesse" type="number" min="1" step="any" value="120"> kt</label>
+        <span id="vitesse-kmh">222 km/h</span>
+        <button id="vol" type="button" aria-pressed="false">▶ Avancer</button></div>
+      <div id="vol-statut" class="petit" aria-live="polite">En pause. Vol sans vent, en temps réel.</div>
+      <div class="ligne"><label>Altitude <input id="in-alt-ft" type="number" min="0" step="100"> ft</label>
+        <label>= <input id="in-alt-m" type="number" min="0" step="50"> m</label></div>
+      <input id="in-alt-range" type="range" min="0" max="12000" step="100">
+    </section>
+  </div>
+  <aside id="ensembles-instruments">
+    <div class="ensemble" data-nom="VOR-DME">
+      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer l'ensemble VOR-DME" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
+      <div id="recepteurs"></div>
+    </div>
+    <div class="ensemble" id="ensemble-adf" data-nom="ADF" hidden>
+      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer l'ensemble ADF" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
+      <div id="recepteur-adf"></div>
+    </div>
+    <div class="ensemble" data-nom="conservateur de cap et altimètre">
+      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer le conservateur de cap et l'altimètre" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
+      <section class="boite instruments-avion">
+        <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
+        <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
+      </section>
+    </div>
+  </aside>
+  <span id="ordre-statut" class="texte-cache" aria-live="polite"></span>
+</main>
+<script src="js/nav.js"></script>
+<script src="js/morse.js"></script>
+<script src="js/instruments.js"></script>
+<script src="scenarios/bordeaux.js"></script>
+<script src="scenarios/tarbes-toulouse.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

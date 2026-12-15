@@ -1,0 +1,67 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+
+test("le glissement de l'OBS reste stable même près du centre et après plusieurs mouvements", () => {
+  function element() {
+    return {
+      style: {}, classList: { add() {} }, listeners: {}, children: [],
+      appendChild(child) { this.children.push(child); },
+      addEventListener(type, handler) { this.listeners[type] = handler; },
+      setPointerCapture() {},
+      getBoundingClientRect() { return { width: 240 }; },
+    };
+  }
+  const window = {};
+  const document = { createElement: element };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  let instrument;
+  const values = [];
+  instrument = new window.Instruments.InstrumentVor(element(), {
+    onObs(value) {
+      values.push(value);
+      instrument.maj({ obsDeg: value, indication: { deviationDeg: 0, flag: false } });
+    },
+  });
+
+  const cible = instrument.cible;
+  cible.listeners.pointerdown({ button: 0, pointerId: 1, clientY: 100, preventDefault() {} });
+  cible.listeners.pointermove({ clientY: 90 });
+  cible.listeners.pointermove({ clientY: 90 });
+  cible.listeners.pointermove({ clientY: 100 });
+  assert.deepEqual(values, [10, 10, 0]);
+  cible.listeners.lostpointercapture();
+  cible.listeners.pointermove({ clientY: 50 });
+  assert.deepEqual(values, [10, 10, 0]);
+});
+
+test("l'ADF affiche le gisement et la rose selon le mode sélectionné", () => {
+  const element = () => ({
+    style: {}, classList: { add() {} }, listeners: {}, children: [],
+    appendChild(child) { this.children.push(child); },
+    addEventListener(type, handler) { this.listeners[type] = handler; },
+    setPointerCapture() {},
+    getBoundingClientRect() { return { width: 240 }; },
+  });
+  const window = {}, document = { createElement: element };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  const valeurs = [];
+  const instrument = new window.Instruments.InstrumentAdf(element(), { onRose(value) { valeurs.push(value); } });
+  instrument.maj({ mode: "standard", roseDeg: 70, capDeg: 120, gisementDeg: 35 });
+  assert.equal(instrument.rose.style.transform, "rotate(0deg)");
+  assert.equal(instrument.aiguille.style.transform, "rotate(35deg)");
+  assert.equal(instrument.bouton.style.visibility, "hidden");
+  instrument.maj({ mode: "mobile", roseDeg: 70, capDeg: 120, gisementDeg: 35 });
+  assert.equal(instrument.rose.style.transform, "rotate(-70deg)");
+  assert.equal(instrument.bouton.style.visibility, "visible");
+  instrument.cible.listeners.pointerdown({ button: 0, pointerId: 1, clientY: 100, preventDefault() {} });
+  instrument.cible.listeners.pointermove({ clientY: 90 });
+  instrument.cible.listeners.lostpointercapture();
+  instrument.cible.listeners.pointermove({ clientY: 80 });
+  assert.deepEqual(valeurs, [80]);
+  instrument.maj({ mode: "rmi", roseDeg: 70, capDeg: 120, gisementDeg: null });
+  assert.equal(instrument.rose.style.transform, "rotate(-120deg)");
+  assert.equal(instrument.aiguille.style.visibility, "hidden");
+});
