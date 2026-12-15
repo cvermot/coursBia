@@ -16,9 +16,10 @@
     arreterMorse();
     scenario = sc;
     kmParPx = sc.carte.largeurKm / sc.carte.largeurPx;
-    etat = { x: sc.depart.x, y: sc.depart.y, capDeg: sc.depart.capDeg, altitudeFt: sc.depart.altitudeFt, recepteurs: [] };
+    etat = { x: sc.depart.x, y: sc.depart.y, capDeg: sc.depart.capDeg, altitudeFt: sc.depart.altitudeFt, recepteurs: [], adf: null };
     construireCarte();
     construireRecepteurs();
+    construireAdf();
     zoom = 1;
     ajuster();
     rendre();
@@ -182,12 +183,85 @@
     appliquerZoom(centreX, centreY);
   }
 
+  function brancherFrequence(conteneur, balises, initiale, unite, onChange) {
+    const label = document.createElement("label");
+    label.textContent = "Fréquence ";
+    const liste = document.createElement("select");
+    liste.setAttribute("aria-label", `Fréquence ${unite}`);
+    balises.forEach((b) => liste.add(new Option(`${b.frequence} ${unite} – ${b.indicatif}`, String(b.frequence))));
+    liste.add(new Option("Autre fréquence…", "autre"));
+    const saisie = document.createElement("input");
+    saisie.type = "number";
+    saisie.step = unite === "MHz" ? "0.05" : "1";
+    saisie.min = unite === "MHz" ? "108" : "190";
+    saisie.max = unite === "MHz" ? "117.95" : "1750";
+    saisie.setAttribute("aria-label", `Autre fréquence en ${unite}`);
+    saisie.hidden = true;
+    label.appendChild(liste);
+    conteneur.append(label, saisie);
+    liste.value = balises.some((b) => b.frequence === initiale) ? String(initiale) : "autre";
+    if (liste.value === "autre") { saisie.hidden = false; saisie.value = initiale; }
+    const actualiser = () => {
+      saisie.hidden = liste.value !== "autre";
+      const valeur = liste.value === "autre" ? saisie.valueAsNumber : Number(liste.value);
+      onChange(Number.isFinite(valeur) ? valeur : null);
+    };
+    liste.addEventListener("change", actualiser);
+    saisie.addEventListener("input", actualiser);
+  }
+
+  function construireAdf() {
+    const conteneur = $("recepteur-adf");
+    const balises = scenario.balises.filter((b) => b.type === "NDB");
+    conteneur.innerHTML = "";
+    $("ensemble-adf").hidden = !balises.length;
+    if (!balises.length) return;
+    const config = scenario.adf || {};
+    const a = { frequence: config.frequenceParDefaut ?? balises[0].frequence,
+      mode: config.mode ?? "standard", roseDeg: 0, arretMorse: null, morseIndicatif: null };
+    const boite = document.createElement("section");
+    boite.className = "boite recepteur adf";
+    boite.style.setProperty("--couleur", "#3676b9");
+    boite.innerHTML = `
+      <div class="instr"></div>
+      <div class="infos">
+        <h2>ADF <span class="indic"></span></h2>
+        <div class="ligne frequence"></div>
+        <div class="ligne"><label>Mode <select class="mode" title="Standard : rose fixe, lecture du gisement. Rose mobile : rose réglable manuellement. RMI : rose synchronisée avec le conservateur de cap."><option value="standard">Standard</option><option value="mobile">Rose mobile</option><option value="rmi">RMI</option></select></label></div>
+        <div class="ligne reglage"><label>Rose <input class="rose" type="number" min="0" max="360" step="1"> °</label></div>
+        <div class="ligne petit statut"></div>
+        <div class="ligne"><label><input class="morse" type="checkbox"> Écouter l'indicatif (morse)</label></div>
+      </div>`;
+    conteneur.appendChild(boite);
+    a.el = { indic: boite.querySelector(".indic"), mode: boite.querySelector(".mode"),
+      rose: boite.querySelector(".rose"), reglage: boite.querySelector(".reglage"),
+      statut: boite.querySelector(".statut"), morse: boite.querySelector(".morse") };
+    a.instrument = new Instruments.InstrumentAdf(boite.querySelector(".instr"), {
+      onRose: (v) => { a.roseDeg = Nav.norm360(v); rendre(); },
+    });
+    a.el.mode.value = a.mode;
+    a.el.mode.disabled = Boolean(config.verrouille);
+    a.el.mode.addEventListener("change", () => { a.mode = a.el.mode.value; rendre(); });
+    a.el.rose.addEventListener("input", () => {
+      const v = a.el.rose.valueAsNumber;
+      if (Number.isFinite(v)) { a.roseDeg = Nav.norm360(v); rendre(); }
+    });
+    a.el.morse.addEventListener("change", rendre);
+    etat.adf = a;
+    brancherFrequence(boite.querySelector(".frequence"), balises, a.frequence, "kHz", (v) => {
+      a.frequence = v; rendre();
+    });
+  }
+
   // ---------- récepteur VOR/DME, accordable sur les balises du scénario ----------
   function construireRecepteurs() {
     const conteneur = $("recepteurs");
     conteneur.innerHTML = "";
+    const disponibles = scenario.balises.filter((b) => ["VOR", "VOR-DME", "DME"].includes(b.type));
+    conteneur.parentElement.hidden = disponibles.length === 0;
+    if (!disponibles.length) return;
     {
-      const b = scenario.balises[0];
+      const b = disponibles[0];
       const r = {
         couleur: COULEUR_VOR,
         frequence: scenario.frequenceParDefaut ?? b.frequence,
@@ -202,7 +276,7 @@
         <div class="instr"></div>
         <div class="infos">
           <h2>VOR/DME <span class="indic"></span></h2>
-          <div class="ligne"><label>Fréquence <input class="f" type="number" min="108" max="117.95" step="0.05"> MHz</label></div>
+          <div class="ligne frequence"></div>
           <div class="ligne"><label>OBS <input class="obs" type="number" min="0" max="360" step="1"> °</label></div>
           <div class="ligne petit statut"></div>
           <div class="ligne qd" title="QDR : route magnétique de la balise vers l'avion (radiale). QDM : route magnétique de l'avion vers la balise (QDR ± 180°)."><span>QDR <b class="qdr">---</b>°</span><span>QDM <b class="qdm">---</b>°</span></div>
@@ -218,7 +292,7 @@
       r.el = {
         boite,
         indic: boite.querySelector(".indic"),
-        f: boite.querySelector(".f"), obs: boite.querySelector(".obs"),
+        obs: boite.querySelector(".obs"),
         statut: boite.querySelector(".statut"),
         qdr: boite.querySelector(".qdr"), qdm: boite.querySelector(".qdm"),
         nm: boite.querySelector(".d-nm"), km: boite.querySelector(".d-km"), sol: boite.querySelector(".sol"),
@@ -240,10 +314,8 @@
       surcouche.insertBefore(r.routeSvg, surcouche.firstChild);
       surcouche.insertBefore(r.radialeSvg, surcouche.firstChild);
 
-      r.el.f.value = r.frequence.toFixed(2);
-      r.el.f.addEventListener("input", () => {
-        const v = parseFloat(r.el.f.value);
-        if (!isNaN(v)) { r.frequence = v; rendre(); }
+      brancherFrequence(boite.querySelector(".frequence"), disponibles, r.frequence, "MHz", (v) => {
+        r.frequence = v; rendre();
       });
       r.el.obs.addEventListener("input", () => {
         const v = parseFloat(r.el.obs.value);
@@ -265,11 +337,12 @@
   }
 
   function balise(r) {
-    return scenario.balises.find((b) => Math.abs(b.frequence - r.frequence) < 0.005) || null;
+    return scenario.balises.find((b) => ["VOR", "VOR-DME", "DME"].includes(b.type) && Math.abs(b.frequence - r.frequence) < 0.005) || null;
   }
 
   function arreterMorse() {
     (etat ? etat.recepteurs : []).forEach((r) => r.arretMorse && r.arretMorse());
+    if (etat?.adf?.arretMorse) etat.adf.arretMorse();
   }
 
   // ---------- affichage ----------
@@ -283,14 +356,17 @@
     let source = null;
     const deplacer = (element, cible) => {
       if (element === cible) return;
-      if (element.nextElementSibling === cible) conteneur.insertBefore(cible, element);
-      else conteneur.insertBefore(element, cible);
-      $("ordre-statut").textContent = `Ordre : ${[...conteneur.children].map((e) => e.dataset.nom).join(", puis ")}.`;
+      const enfants = [...conteneur.children];
+      conteneur.insertBefore(element, enfants.indexOf(element) < enfants.indexOf(cible) ? cible.nextElementSibling : cible);
+      $("ordre-statut").textContent = `Ordre : ${[...conteneur.children].filter((e) => !e.hidden).map((e) => e.dataset.nom).join(", puis ")}.`;
     };
     ensembles.forEach((element) => {
       const poignee = element.querySelector(".poignee-ensemble");
       poignee.addEventListener("click", () => {
-        deplacer(element, ensembles.find((autre) => autre !== element));
+        const visibles = [...conteneur.children].filter((autre) => !autre.hidden);
+        const cible = visibles[(visibles.indexOf(element) + 1) % visibles.length];
+        if (!cible || cible === element) return;
+        deplacer(element, cible);
         poignee.focus();
       });
       poignee.addEventListener("dragstart", (e) => {
@@ -332,6 +408,8 @@
 
     etat.recepteurs.forEach((r) => {
       const bal = balise(r);
+      const aVor = bal && (bal.type === "VOR" || bal.type === "VOR-DME");
+      const aDme = bal && (bal.type === "DME" || bal.type === "VOR-DME");
       let ind = { flag: true, versus: null, deviationDeg: 0 };
       let oblique = null;
       let sol = null;
@@ -340,18 +418,19 @@
         radiale = Nav.radiale(bal, etat);
         sol = Nav.distanceSolKm(bal, etat, kmParPx);
         const hauteurM = altM - bal.altitudeM;
-        ind = Nav.indicationVor({ radialeDeg: radiale, obsDeg: r.obsDeg, frequenceOk: true, distSolKm: sol, hauteurM });
+        ind = Nav.indicationVor({ radialeDeg: radiale, obsDeg: r.obsDeg, frequenceOk: Boolean(aVor), distSolKm: sol, hauteurM });
         const enPortee = Nav.porteeNm(Nav.mVersFt(hauteurM)) >= Nav.kmVersNm(sol);
-        if (enPortee) oblique = Nav.distanceObliqueKm(sol, altM, bal.altitudeM);
+        if (enPortee && aDme) oblique = Nav.distanceObliqueKm(sol, altM, bal.altitudeM);
         else sol = null;
       }
       r.vor.maj({ obsDeg: r.obsDeg, indication: ind });
       const e = r.el;
       majChamp(e.obs, Math.round(r.obsDeg));
-      e.indic.textContent = bal && oblique !== null ? bal.indicatif : "";
+      const enPortee = bal && Nav.porteeNm(Nav.mVersFt(altM - bal.altitudeM)) >= Nav.kmVersNm(Nav.distanceSolKm(bal, etat, kmParPx));
+      e.indic.textContent = enPortee ? bal.indicatif : "";
       const pad = (v) => String(Math.round(v) % 360).padStart(3, "0");
-      e.qdr.textContent = oblique === null ? "---" : pad(radiale);
-      e.qdm.textContent = oblique === null ? "---" : pad(Nav.norm360(radiale + 180));
+      e.qdr.textContent = !aVor || !enPortee || ind.flag ? "---" : pad(radiale);
+      e.qdm.textContent = !aVor || !enPortee || ind.flag ? "---" : pad(Nav.norm360(radiale + 180));
       e.nm.disabled = e.km.disabled = oblique === null;
       majChamp(e.nm, oblique === null ? "" : arrondi(Nav.kmVersNm(oblique), 1));
       majChamp(e.km, oblique === null ? "" : arrondi(oblique, 1));
@@ -359,14 +438,16 @@
       e.sol.textContent = sol === null ? "" : `Distance au sol : ${arrondi(Nav.kmVersNm(sol), 1)} NM = ${arrondi(sol, 1)} km`;
       e.statut.textContent = !bal
         ? "Aucune balise sur cette fréquence : flag."
-        : oblique === null
+        : !enPortee
           ? "Balise hors de portée : flag."
+          : !aVor
+            ? "DME seul : aucune indication VOR."
           : ind.flag
             ? "Flag : cône de silence ou perpendiculaire."
             : `Radiale actuelle : ${Math.round(radiale)}° — ${ind.versus === "TO" ? "vers (TO)" : "depuis (FROM)"} la balise.`;
 
       // tracés sur la carte
-      const afficher = bal && oblique !== null && e.trait.checked;
+      const afficher = aVor && enPortee && !ind.flag && e.trait.checked;
       [r.radialeSvg, r.routeSvg].forEach((l) => l.setAttribute("visibility", afficher ? "visible" : "hidden"));
       if (bal) {
         r.radialeSvg.setAttribute("x1", bal.x); r.radialeSvg.setAttribute("y1", bal.y);
@@ -377,13 +458,31 @@
       }
 
       // morse
-      const veut = bal && oblique !== null && e.morse.checked ? bal.indicatif : null;
+      const veut = bal && enPortee && e.morse.checked ? bal.indicatif : null;
       if (veut !== r.morseIndicatif) {
         if (r.arretMorse) r.arretMorse();
         r.arretMorse = veut ? Morse.jouerEnBoucle(veut) : null;
         r.morseIndicatif = veut;
       }
     });
+
+    const a = etat.adf;
+    if (a) {
+      const bal = scenario.balises.find((b) => b.type === "NDB" && b.frequence === a.frequence);
+      const gisement = bal && (bal.x !== etat.x || bal.y !== etat.y) ? Nav.gisement(bal, etat) : null;
+      a.instrument.maj({ mode: a.mode, roseDeg: a.roseDeg, capDeg: etat.capDeg, gisementDeg: gisement });
+      a.el.indic.textContent = bal ? bal.indicatif : "";
+      a.el.statut.textContent = !bal ? "Aucune balise sur cette fréquence." :
+        gisement === null ? "Gisement indéterminé à la verticale de la balise." : `Gisement : ${Math.round(gisement) % 360}°.`;
+      a.el.reglage.hidden = a.mode !== "mobile";
+      majChamp(a.el.rose, Math.round(a.roseDeg));
+      const veut = bal && a.el.morse.checked ? bal.indicatif : null;
+      if (veut !== a.morseIndicatif) {
+        if (a.arretMorse) a.arretMorse();
+        a.arretMorse = veut ? Morse.jouerEnBoucle(veut) : null;
+        a.morseIndicatif = veut;
+      }
+    }
   }
 
   // ---------- initialisation ----------

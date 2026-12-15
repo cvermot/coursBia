@@ -25,6 +25,9 @@
     radiale(balise, avion) {
       return norm360((Math.atan2(avion.x - balise.x, balise.y - avion.y) * 180) / Math.PI);
     },
+    gisement(balise, avion) {
+      return norm360(Nav.radiale(balise, avion) + 180 - avion.capDeg);
+    },
     distanceSolKm(balise, avion, kmParPx) {
       return Math.hypot(avion.x - balise.x, avion.y - balise.y) * kmParPx;
     },

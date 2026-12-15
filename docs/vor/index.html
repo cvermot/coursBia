@@ -16,11 +16,14 @@
       <strong>Utilisation</strong>
       <p>Glissez l'avion sur la carte ; utilisez sa poignée bleue, la molette ou le champ de cap pour l'orienter. Réglez la vitesse puis lancez le vol automatique. Les boutons sur la carte règlent le zoom ; les barres de défilement déplacent la vue.</p>
       <p>Réglez la fréquence de la balise ; glissez verticalement le bouton OBS en bas à gauche du VOR, utilisez la molette sur l'instrument ou saisissez la route. Le DME indique la distance oblique. QDR est la radiale depuis la balise ; QDM est la direction opposée vers la balise.</p>
+      <p>ADF : l'aiguille indique le gisement de la balise NDB par rapport au nez de l'avion. La rose est fixe, réglable manuellement, ou synchronisée avec le cap en mode RMI. Choisissez une fréquence dans la liste ou « Autre fréquence » pour la saisir.</p>
+      <p>Modèle simplifié : le nord de la carte est pris pour le nord magnétique. Les distances DME tiennent compte de l'altitude des balises. La portée VOR/DME est approximée à partir de la hauteur de l'avion au-dessus de la balise, sans masque de relief. L'échelle Tarbes–Toulouse est approximative. Les NDB sont reçus sur toute la carte, sans effets météorologiques. Ces indications ne sont pas utilisables pour la navigation réelle.</p>
       <p>Pour réordonner les instruments, glissez leur poignée ⋮⋮ sur l'autre ensemble, ou cliquez dessus.</p>
       <strong>Cours</strong>
       <p><a href="../index.html">Supports du cours BIA</a> · <a href="https://github.com/cvermot/coursBia/releases/latest/download/seance8_CartographieNavigation_handout.pdf">Cartographie et navigation</a></p>
       <strong>Sources graphiques</strong>
       <p>Carte : extrait IGN OACI 1/500 000, <a href="https://www.geoportail.gouv.fr/carte?l0=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN-OACI::GEOPORTAIL:OGC:WMTS(1)&amp;permalink=yes">SIA / Géoportail</a>, tous droits réservés. Silhouette : extrait du <a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak">Pilot's Handbook of Aeronautical Knowledge</a> (FAA, chapitre 16). Instruments : SVG adaptés de <a href="https://github.com/marek-cel/QFlightinstruments">QFlightinstruments</a> de Marek Cel, licence MIT.</p>
+      <p>Altitude de LMB : <a href="https://en.pilothub.pl/navaids/fr/lmb/vor">PilotHub</a>. Altitudes DME fournies pour le scénario : BMC 161 ft, TBO 1 020 ft, TOU 555 ft, AGN 868 ft.</p>
     </div>
   </details>
 </header>
@@ -55,6 +58,10 @@
       <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer l'ensemble VOR-DME" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
       <div id="recepteurs"></div>
     </div>
+    <div class="ensemble" id="ensemble-adf" data-nom="ADF" hidden>
+      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer l'ensemble ADF" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
+      <div id="recepteur-adf"></div>
+    </div>
     <div class="ensemble" data-nom="conservateur de cap et altimètre">
       <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer le conservateur de cap et l'altimètre" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
       <section class="boite instruments-avion">
@@ -69,6 +76,7 @@
 <script src="js/morse.js"></script>
 <script src="js/instruments.js"></script>
 <script src="scenarios/bordeaux.js"></script>
+<script src="scenarios/tarbes-toulouse.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

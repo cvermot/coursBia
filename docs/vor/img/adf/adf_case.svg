@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><radialGradient fx="0" fy="0" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(77.035034,-1.1951105,1.1909308,77.034969,119.81976,882.30486)" spreadMethod="pad" id="radialGradient772">
+      <stop style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);" offset="0" id="stop771" />
+      <stop style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);" offset="1" id="stop772" />
+    </radialGradient>
+    <radialGradient fx="0" fy="0" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(227.47978,-3.5395964,3.5435565,229.03364,122.21305,805.31347)" spreadMethod="pad" id="radialGradient776">
+      <stop style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);" offset="0" id="stop775" />
+      <stop style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);" offset="1" id="stop776" />
+    </radialGradient>
+    </defs><g transform="translate(0,-812.36218)"><path id="path767" d="m 118.39733,849.97146 0.19147,12.13851 1.88909,-0.0291 -0.18762,-12.01452 2.14313,-8.35459 -6.37636,0.099 z" style="fill:#f7941e;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:2.74005" />
+    <path id="path772" d="m 119.07837,834.17398 c -53.481083,0.83654 -96.266335,44.47039 -96.244547,97.77901 v 0 l 7.238523,-0.11255 c 0.03624,-49.32125 39.628391,-89.66128 89.110464,-90.42016 v 0 c 49.49758,-0.77441 90.3237,38.32341 91.88012,87.61361 v 0 l 7.23468,-0.11256 c -0.78595,-25.85412 -11.57529,-49.12139 -28.57841,-66.12451 v 0 c -18.05129,-18.05129 -43.10106,-29.04984 -70.64083,-28.62284" style="fill:url(#radialGradient772);stroke:none;stroke-width:2.74005" />
+    <path id="path776" d="M 118.2958,827.90811 C 61.606186,828.79119 16.362113,875.77897 17.2441,932.84248 v 0 c 0.881925,57.07125 47.543682,102.62082 104.24103,101.74552 v 0 c 56.70319,-0.8773 101.92982,-47.85929 101.04787,-104.92667 v 0 c -0.43327,-28.08613 -11.95495,-53.38387 -30.30072,-71.72964 v 0 C 173.2975,838.99691 147.09301,827.46364 118.2958,827.90811 M 21.762369,932.38899 C 20.913277,877.45867 64.458121,832.24764 119.02035,831.40335 v 0 c 54.56219,-0.83655 99.50155,42.99452 100.35836,97.92094 v 0 c 0.82972,54.93416 -42.72674,100.14131 -97.28312,100.98371 v 0 c -27.712223,0.4328 -52.940217,-10.6704 -71.167827,-28.8941 v 0 C 33.271719,983.75784 22.184028,959.41722 21.762369,932.38899" style="fill:url(#radialGradient776);stroke:none;stroke-width:2.74005" />
+    </g></svg>

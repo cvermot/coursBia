@@ -9,11 +9,12 @@
   balises: [
     {
       id: "BMC",
+      type: "VOR-DME",
       nom: "Bordeaux-Mérignac",
       x: 961, y: 756, // pixels sur l'image
       frequence: 113.75, // MHz
       indicatif: "BMC",
-      altitudeM: 50 // altitude de la balise (pour le DME oblique)
+      altitudeM: 161 * 0.3048 // altitude du DME en ft AMSL, convertie en mètres
     }
   ],
   depart: { x: 1250, y: 520, capDeg: 270, altitudeFt: 3000 },

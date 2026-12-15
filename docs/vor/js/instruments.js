@@ -106,5 +106,51 @@
     }
   }
 
-  root.Instruments = { InstrumentVor, InstrumentHi, InstrumentAlt };
+  class InstrumentAdf {
+    constructor(conteneur, { onRose }) {
+      this.el = conteneur;
+      this.el.classList.add("instrument", "instrument-adf");
+      couche(this.el, "img/adf/adf_back.svg");
+      this.rose = couche(this.el, "img/adf/adf_rose.svg");
+      this.aiguille = couche(this.el, "img/adf/adf_arrow.svg", "adf-aiguille");
+      couche(this.el, "img/adf/adf_case.svg");
+      couche(this.el, "img/adf/adf_face.svg");
+      this.bouton = couche(this.el, "img/adf/adf_button.svg", "bouton");
+      this.cible = document.createElement("div");
+      this.cible.className = "cible-adf";
+      this.cible.title = "Glisser verticalement pour régler la rose";
+      this.el.appendChild(this.cible);
+      this.onRose = onRose;
+      this.valeurRose = 0;
+      let debut = null;
+      this.cible.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        this.cible.setPointerCapture(e.pointerId);
+        debut = { y: e.clientY, rose: this.valeurRose, echelle: this.el.getBoundingClientRect().width / TAILLE };
+      });
+      this.cible.addEventListener("pointermove", (e) => {
+        if (debut) this.onRose(debut.rose + (debut.y - e.clientY) / debut.echelle);
+      });
+      const fin = () => { debut = null; };
+      this.cible.addEventListener("pointerup", fin);
+      this.cible.addEventListener("pointercancel", fin);
+      this.cible.addEventListener("lostpointercapture", fin);
+      this.el.addEventListener("wheel", (e) => {
+        if (this.mode !== "mobile") return;
+        e.preventDefault();
+        this.onRose(Math.round(this.valeurRose) + (e.deltaY < 0 ? 1 : -1));
+      }, { passive: false });
+    }
+    maj({ mode, roseDeg, capDeg, gisementDeg }) {
+      this.mode = mode;
+      this.valeurRose = roseDeg;
+      tourne(this.rose, -(mode === "rmi" ? capDeg : mode === "mobile" ? roseDeg : 0));
+      tourne(this.aiguille, gisementDeg ?? 0);
+      this.aiguille.style.visibility = gisementDeg === null ? "hidden" : "visible";
+      this.bouton.style.visibility = this.cible.style.visibility = mode === "mobile" ? "visible" : "hidden";
+    }
+  }
+
+  root.Instruments = { InstrumentVor, InstrumentHi, InstrumentAlt, InstrumentAdf };
 })(window);
