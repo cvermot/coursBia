@@ -18,5 +18,6 @@
     }
   ],
   depart: { x: 1250, y: 520, capDeg: 270, altitudeFt: 3000 },
+  altitudeMaxFt: 30000,
   frequenceParDefaut: 113.75 // sinon la fréquence de la première balise
 });

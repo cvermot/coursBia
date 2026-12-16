@@ -19,6 +19,9 @@
     scenario = sc;
     kmParPx = sc.carte.largeurKm / sc.carte.largeurPx;
     etat = { x: sc.depart.x, y: sc.depart.y, capDeg: sc.depart.capDeg, altitudeFt: sc.depart.altitudeFt, recepteurs: [], adf: null };
+    $("in-alt-ft").max = sc.altitudeMaxFt;
+    $("in-alt-m").max = Nav.ftVersM(sc.altitudeMaxFt);
+    $("in-alt-range").max = sc.altitudeMaxFt;
     construireCarte();
     construireRecepteurs();
     construireAdf();
@@ -126,7 +129,7 @@
     rendre();
   }
   function definirAltitudeFt(ft) {
-    etat.altitudeFt = Math.max(0, ft);
+    etat.altitudeFt = Math.max(0, Math.min(scenario.altitudeMaxFt, ft));
     rendre();
   }
 
@@ -169,13 +172,18 @@
     const ancienK = echelleBase * zoom;
     const centreX = (zone.scrollLeft + zone.clientWidth / 2) / ancienK;
     const centreY = (zone.scrollTop + zone.clientHeight / 2) / ancienK;
-    const hauteurDisponible = Math.max(180, window.innerHeight - zone.getBoundingClientRect().top
-      - $("avion-controles").offsetHeight - 38);
     const bord = 2 * zone.clientTop;
     const largeurDisponible = $("cadre-carte").clientWidth - bord;
-    echelleBase = Math.min(largeurDisponible / scenario.carte.largeurPx, hauteurDisponible / scenario.carte.hauteurPx);
-    zone.style.width = `${scenario.carte.largeurPx * echelleBase + bord}px`;
-    zone.style.height = `${scenario.carte.hauteurPx * echelleBase + bord}px`;
+    const controles = $("avion-controles");
+    controles.style.width = "100%";
+    for (let i = 0; i < 3; i++) {
+      const hauteurDisponible = Math.max(180, window.innerHeight - zone.getBoundingClientRect().top
+        - controles.offsetHeight - 38);
+      echelleBase = Math.min(largeurDisponible / scenario.carte.largeurPx, hauteurDisponible / scenario.carte.hauteurPx);
+      zone.style.width = `${scenario.carte.largeurPx * echelleBase + bord}px`;
+      zone.style.height = `${scenario.carte.hauteurPx * echelleBase + bord}px`;
+      controles.style.width = zone.style.width;
+    }
     appliquerZoom(centreX, centreY);
   }
 
@@ -201,7 +209,7 @@
     appliquerZoom(centreX, centreY);
   }
 
-  function brancherFrequence(conteneur, balises, initiale, unite, onChange) {
+  function brancherFrequence(conteneur, zoneSaisie, balises, initiale, unite, onChange) {
     const label = document.createElement("label");
     label.textContent = "Fréquence ";
     const liste = document.createElement("select");
@@ -214,13 +222,16 @@
     saisie.min = unite === "MHz" ? "108" : "190";
     saisie.max = unite === "MHz" ? "117.95" : "1750";
     saisie.setAttribute("aria-label", `Autre fréquence en ${unite}`);
-    saisie.hidden = true;
+    const champ = document.createElement("label");
+    champ.hidden = true;
+    champ.append(saisie, document.createTextNode(` ${unite}`));
     label.appendChild(liste);
-    conteneur.append(label, saisie);
+    conteneur.appendChild(label);
+    zoneSaisie.appendChild(champ);
     liste.value = balises.some((b) => b.frequence === initiale) ? String(initiale) : "autre";
-    if (liste.value === "autre") { saisie.hidden = false; saisie.value = initiale; }
+    if (liste.value === "autre") { champ.hidden = false; saisie.value = initiale; }
     const actualiser = () => {
-      saisie.hidden = liste.value !== "autre";
+      champ.hidden = liste.value !== "autre";
       const valeur = liste.value === "autre" ? saisie.valueAsNumber : Number(liste.value);
       onChange(Number.isFinite(valeur) ? valeur : null);
     };
@@ -249,7 +260,7 @@
         <div class="ligne reglage"><label>Rose <input class="rose" type="number" min="0" max="360" step="1"> °</label></div>
         <div class="ligne petit statut"></div>
         <div class="ligne"><label><input class="morse" type="checkbox"> Écouter l'indicatif (morse)</label></div>
-        <div class="ligne"><label><input class="trait" type="checkbox" checked> Relier l'avion à la balise</label></div>
+        <div class="ligne"><label><input class="trait" type="checkbox" checked> Afficher la direction de la balise</label></div>
         <div class="ligne"><label><input class="gisement" type="checkbox"> Afficher l'angle de gisement</label></div>
       </div>`;
     conteneur.appendChild(boite);
@@ -277,7 +288,7 @@
     a.el.trait.addEventListener("change", rendre);
     a.el.gisement.addEventListener("change", rendre);
     etat.adf = a;
-    brancherFrequence(boite.querySelector(".frequence"), balises, a.frequence, "kHz", (v) => {
+    brancherFrequence(boite.querySelector(".frequence"), boite.querySelector(".frequence"), balises, a.frequence, "kHz", (v) => {
       a.frequence = v; rendre();
     });
   }
@@ -306,7 +317,7 @@
         <div class="infos">
           <h2>VOR/DME <span class="indic"></span></h2>
           <div class="ligne frequence"></div>
-          <div class="ligne"><label>OBS <input class="obs" type="number" min="0" max="360" step="1"> °</label></div>
+          <div class="ligne reglages"><label>OBS <input class="obs" type="number" min="0" max="360" step="1"> °</label></div>
           <div class="ligne petit statut"></div>
           <div class="ligne qd" title="QDR : route magnétique de la balise vers l'avion (radiale). QDM : route magnétique de l'avion vers la balise (QDR ± 180°)."><span>QDR <b class="qdr">---</b>°</span><span>QDM <b class="qdm">---</b>°</span></div>
           <div class="dme">
@@ -315,7 +326,7 @@
             <div class="petit sol" style="color:#8c8"></div>
           </div>
           <div class="ligne"><label><input class="morse" type="checkbox"> Écouter l'indicatif (morse)</label></div>
-          <div class="ligne"><label><input class="trait" type="checkbox" checked> Afficher la liaison sur la carte</label></div>
+          <div class="ligne"><label><input class="trait" type="checkbox" checked> Afficher la radiale ou la distance au sol</label></div>
         </div>`;
       conteneur.appendChild(boite);
       r.el = {
@@ -342,7 +353,7 @@
       surcouche.insertBefore(r.routeSvg, surcouche.firstChild);
       surcouche.insertBefore(r.radialeSvg, surcouche.firstChild);
 
-      brancherFrequence(boite.querySelector(".frequence"), disponibles, r.frequence, "MHz", (v) => {
+      brancherFrequence(boite.querySelector(".frequence"), boite.querySelector(".reglages"), disponibles, r.frequence, "MHz", (v) => {
         r.frequence = v; rendre();
       });
       r.el.obs.addEventListener("input", () => {
@@ -430,7 +441,7 @@
     majChamp($("in-cap"), Math.round(etat.capDeg));
     majChamp($("in-alt-ft"), Math.round(etat.altitudeFt));
     majChamp($("in-alt-m"), Math.round(altM));
-    $("in-alt-range").value = Math.min(etat.altitudeFt, 12000);
+    $("in-alt-range").value = etat.altitudeFt;
     instHi.maj({ capDeg: etat.capDeg });
     instAlt.maj({ altitudeFt: etat.altitudeFt });
 
@@ -573,6 +584,8 @@
     });
     $("in-alt-ft").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(v); });
     $("in-alt-m").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(Nav.mVersFt(v)); });
+    $("in-alt-ft").addEventListener("change", (e) => { e.target.value = Math.round(etat.altitudeFt); });
+    $("in-alt-m").addEventListener("change", (e) => { e.target.value = Math.round(Nav.ftVersM(etat.altitudeFt)); });
     $("in-alt-range").addEventListener("input", (e) => definirAltitudeFt(parseFloat(e.target.value)));
     $("zoom-moins").addEventListener("click", () => changerZoom(zoom - 0.1));
     $("zoom-plus").addEventListener("click", () => changerZoom(zoom + 0.1));

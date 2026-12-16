@@ -69,11 +69,10 @@
       this.obs = obsDeg;
       tourne(this.face, -obsDeg);
       tourne(this.bouton, obsDeg * 2, BOUTON.x, BOUTON.y);
-      this.aiguille.style.transform = `translateX(${indication.deviationDeg * PX_PAR_DEG}px)`;
+      if (!indication.flag) this.aiguille.style.transform = `translateX(${indication.deviationDeg * PX_PAR_DEG}px)`;
       this.flag.style.visibility = indication.flag ? "visible" : "hidden";
       this.from.style.visibility = indication.versus === "FROM" ? "visible" : "hidden";
       this.to.style.visibility = indication.versus === "TO" ? "visible" : "hidden";
-      this.aiguille.style.visibility = indication.flag ? "hidden" : "visible";
     }
   }
 
@@ -95,6 +94,7 @@
     constructor(conteneur, { dossier = "img/alt/" } = {}) {
       this.el = conteneur;
       this.el.classList.add("instrument");
+      tourne(couche(this.el, dossier + "alt_face_hpa_1.svg"), -176);
       couche(this.el, dossier + "alt_face_2.svg");
       this.courte = couche(this.el, dossier + "alt_hand_1.svg");
       this.longue = couche(this.el, dossier + "alt_hand_2.svg");
@@ -111,6 +111,7 @@
       this.el = conteneur;
       this.el.classList.add("instrument", "instrument-adf");
       this.rose = couche(this.el, "img/adf/adf_face.svg");
+      couche(this.el, "img/adf/adf_fond.svg");
       this.aiguille = couche(this.el, "img/adf/adf_arrow.svg");
       couche(this.el, "img/adf/adf_case.svg");
       this.bouton = couche(this.el, "img/adf/adf_button.svg", "bouton");

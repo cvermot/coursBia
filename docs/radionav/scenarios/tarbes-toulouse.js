@@ -16,6 +16,7 @@
     { type: "NDB", id: "LMT", x: 936, y: 265, frequence: 420, indicatif: "LMT" },
   ],
   depart: { x: 1400, y: 400, capDeg: 270, altitudeFt: 3000 },
+  altitudeMaxFt: 30000,
   frequenceParDefaut: 117.7,
   // mode : "standard", "mobile" ou "rmi" ; verrouille interdit le changement dans l'interface.
   adf: { mode: "standard", verrouille: false, frequenceParDefaut: 397 },
