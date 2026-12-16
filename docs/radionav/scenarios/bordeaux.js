@@ -4,6 +4,7 @@
 (window.VOR_SCENARIOS = window.VOR_SCENARIOS || []).push({
   id: "bordeaux",
   nom: "Zone de Bordeaux (VOR)",
+  nomEn: "Bordeaux area (VOR)",
   carte: { image: "img/carteNavigationZoneBordeaux.png", largeurPx: 2044, hauteurPx: 1227, largeurKm: 168 },
   // Pas de déclinaison magnétique : le haut de la carte est pris comme le nord magnétique.
   balises: [
@@ -18,5 +19,6 @@
     }
   ],
   depart: { x: 1250, y: 520, capDeg: 270, altitudeFt: 3000 },
+  altitudeMaxFt: 30000,
   frequenceParDefaut: 113.75 // sinon la fréquence de la première balise
 });

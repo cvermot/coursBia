@@ -37,6 +37,23 @@ test("le glissement de l'OBS reste stable même près du centre et après plusie
   assert.deepEqual(values, [10, 10, 0]);
 });
 
+test("l'aiguille VOR conserve sa dernière position lorsque le flag apparaît", () => {
+  const element = () => ({
+    style: {}, classList: { add() {} }, children: [],
+    appendChild(child) { this.children.push(child); },
+    addEventListener() {},
+  });
+  const window = {}, document = { createElement: element };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  const instrument = new window.Instruments.InstrumentVor(element(), { onObs() {} });
+  instrument.maj({ obsDeg: 0, indication: { deviationDeg: 5, flag: false, versus: "FROM" } });
+  const position = instrument.aiguille.style.transform;
+  instrument.maj({ obsDeg: 0, indication: { deviationDeg: 0, flag: true, versus: null } });
+  assert.equal(instrument.aiguille.style.transform, position);
+  assert.notEqual(instrument.aiguille.style.visibility, "hidden");
+  assert.equal(instrument.flag.style.visibility, "visible");
+});
+
 test("l'ADF affiche le gisement et la rose selon le mode sélectionné", () => {
   const element = () => ({
     style: {}, classList: { add() {} }, listeners: {}, children: [],
@@ -48,7 +65,8 @@ test("l'ADF affiche le gisement et la rose selon le mode sélectionné", () => {
   const window = {}, document = { createElement: element };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
   const valeurs = [];
-  const instrument = new window.Instruments.InstrumentAdf(element(), { onRose(value) { valeurs.push(value); } });
+  const conteneur = element();
+  const instrument = new window.Instruments.InstrumentAdf(conteneur, { onRose(value) { valeurs.push(value); } });
   instrument.maj({ mode: "standard", roseDeg: 70, capDeg: 120, gisementDeg: 35 });
   assert.equal(instrument.rose.style.transform, "rotate(0deg)");
   assert.equal(instrument.aiguille.style.transform, "rotate(35deg)");
@@ -64,4 +82,5 @@ test("l'ADF affiche le gisement et la rose selon le mode sélectionné", () => {
   instrument.maj({ mode: "rmi", roseDeg: 70, capDeg: 120, gisementDeg: null });
   assert.equal(instrument.rose.style.transform, "rotate(-120deg)");
   assert.equal(instrument.aiguille.style.visibility, "hidden");
+  assert.ok(conteneur.children.some((child) => child.src === "img/adf/adf_fond.svg"));
 });

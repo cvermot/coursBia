@@ -1,0 +1,27 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+test("les textes de l'interface existent en français et en anglais", () => {
+  const dir = path.join(__dirname, "../docs/radionav");
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(path.join(dir, "js/translations.js"), "utf8"), { window });
+  const sources = ["index.html", "js/main.js"].map((file) => fs.readFileSync(path.join(dir, file), "utf8")).join("\n");
+  const keys = new Set([
+    ...Array.from(sources.matchAll(/data-i18n(?:-html|-title|-aria-label)?="([^"]+)"/g), (match) => match[1]),
+    ...Array.from(sources.matchAll(/\bt\("(\w+)"/g), (match) => match[1]),
+    "showMap", "hideMap", "fly", "pause", "paused", "flying", "boundary", "invalidSpeed", "tabHidden",
+    "to", "from", "groupVor", "groupAdf", "groupFlight", "frequency",
+  ]);
+  const params = { unit: "{unit}", nm: "{nm}", km: "{km}", deg: "{deg}", direction: "{direction}", items: "{items}" };
+  for (const key of keys) {
+    window.I18n.definir("fr");
+    const french = window.I18n.t(key, params);
+    window.I18n.definir("en");
+    const english = window.I18n.t(key, params);
+    assert.ok(french && english, key);
+    assert.deepEqual([...french.matchAll(/\{(\w+)\}/g)].map((m) => m[1]), [...english.matchAll(/\{(\w+)\}/g)].map((m) => m[1]), key);
+  }
+});

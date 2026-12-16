@@ -1,5 +1,6 @@
 (function () {
-  const { Nav, Instruments, Morse } = window;
+  const { Nav, Instruments, Morse, I18n } = window;
+  const t = I18n.t;
   const COULEUR_VOR = "#d6249f";
   const COULEUR_ADF = "#3676b9";
   const NS = "http://www.w3.org/2000/svg";
@@ -11,6 +12,7 @@
   let elCarte, surcouche, elAvion, instHi, instAlt;
   let animation = null, dernierInstant = null;
   let zoom = 1, echelleBase = 1, carteMasquee = false;
+  let statutVol = "paused";
 
   // ---------- mise en place d'un scénario ----------
   function charger(sc) {
@@ -19,6 +21,9 @@
     scenario = sc;
     kmParPx = sc.carte.largeurKm / sc.carte.largeurPx;
     etat = { x: sc.depart.x, y: sc.depart.y, capDeg: sc.depart.capDeg, altitudeFt: sc.depart.altitudeFt, recepteurs: [], adf: null };
+    $("in-alt-ft").max = sc.altitudeMaxFt;
+    $("in-alt-m").max = Nav.ftVersM(sc.altitudeMaxFt);
+    $("in-alt-range").max = sc.altitudeMaxFt;
     construireCarte();
     construireRecepteurs();
     construireAdf();
@@ -126,17 +131,18 @@
     rendre();
   }
   function definirAltitudeFt(ft) {
-    etat.altitudeFt = Math.max(0, ft);
+    etat.altitudeFt = Math.max(0, Math.min(scenario.altitudeMaxFt, ft));
     rendre();
   }
 
-  function pauseVol(message = "En pause. Vol sans vent, en temps réel.") {
+  function pauseVol(message = "paused") {
     if (animation !== null) cancelAnimationFrame(animation);
     animation = null;
     dernierInstant = null;
-    $("vol").textContent = "▶ Avancer";
+    $("vol").textContent = t("fly");
     $("vol").setAttribute("aria-pressed", "false");
-    $("vol-statut").textContent = message;
+    statutVol = message;
+    $("vol-statut").textContent = t(statutVol);
   }
 
   function avancer(instant) {
@@ -144,7 +150,7 @@
       const position = Nav.avancer(etat, Number($("in-vitesse").value), (instant - dernierInstant) / 1000, kmParPx, scenario.carte);
       placer(position.x, position.y);
       if (position.limite) {
-        pauseVol("Limite de la carte atteinte : vol en pause.");
+        pauseVol("boundary");
         return;
       }
     }
@@ -160,7 +166,7 @@
   function majVitesse() {
     const valide = vitesseValide();
     $("vitesse-kmh").textContent = valide ? `${Math.round(Nav.nmVersKm($("in-vitesse").valueAsNumber))} km/h` : "— km/h";
-    if (!valide && animation !== null) pauseVol("Saisir une vitesse sol valide supérieure ou égale à 1 kt.");
+    if (!valide && animation !== null) pauseVol("invalidSpeed");
   }
 
   // La vue entière tient dans la largeur et, si possible, dans la hauteur de l'écran.
@@ -169,13 +175,18 @@
     const ancienK = echelleBase * zoom;
     const centreX = (zone.scrollLeft + zone.clientWidth / 2) / ancienK;
     const centreY = (zone.scrollTop + zone.clientHeight / 2) / ancienK;
-    const hauteurDisponible = Math.max(180, window.innerHeight - zone.getBoundingClientRect().top
-      - $("avion-controles").offsetHeight - 38);
     const bord = 2 * zone.clientTop;
     const largeurDisponible = $("cadre-carte").clientWidth - bord;
-    echelleBase = Math.min(largeurDisponible / scenario.carte.largeurPx, hauteurDisponible / scenario.carte.hauteurPx);
-    zone.style.width = `${scenario.carte.largeurPx * echelleBase + bord}px`;
-    zone.style.height = `${scenario.carte.hauteurPx * echelleBase + bord}px`;
+    const controles = $("avion-controles");
+    controles.style.width = "100%";
+    for (let i = 0; i < 3; i++) {
+      const hauteurDisponible = Math.max(180, window.innerHeight - zone.getBoundingClientRect().top
+        - controles.offsetHeight - 38);
+      echelleBase = Math.min(largeurDisponible / scenario.carte.largeurPx, hauteurDisponible / scenario.carte.hauteurPx);
+      zone.style.width = `${scenario.carte.largeurPx * echelleBase + bord}px`;
+      zone.style.height = `${scenario.carte.hauteurPx * echelleBase + bord}px`;
+      controles.style.width = zone.style.width;
+    }
     appliquerZoom(centreX, centreY);
   }
 
@@ -201,26 +212,35 @@
     appliquerZoom(centreX, centreY);
   }
 
-  function brancherFrequence(conteneur, balises, initiale, unite, onChange) {
+  function brancherFrequence(conteneur, zoneSaisie, balises, initiale, unite, onChange) {
     const label = document.createElement("label");
-    label.textContent = "Fréquence ";
+    const nom = document.createElement("span");
+    nom.dataset.i18n = "frequency";
+    nom.textContent = t("frequency");
     const liste = document.createElement("select");
-    liste.setAttribute("aria-label", `Fréquence ${unite}`);
+    liste.setAttribute("aria-label", t("frequencyAria", { unit: unite }));
+    liste.dataset.unite = unite;
     balises.forEach((b) => liste.add(new Option(`${b.frequence} ${unite} – ${b.indicatif}`, String(b.frequence))));
-    liste.add(new Option("Autre fréquence…", "autre"));
+    const autre = new Option(t("otherFrequency"), "autre");
+    autre.dataset.i18n = "otherFrequency";
+    liste.add(autre);
     const saisie = document.createElement("input");
     saisie.type = "number";
     saisie.step = unite === "MHz" ? "0.05" : "1";
     saisie.min = unite === "MHz" ? "108" : "190";
     saisie.max = unite === "MHz" ? "117.95" : "1750";
-    saisie.setAttribute("aria-label", `Autre fréquence en ${unite}`);
-    saisie.hidden = true;
-    label.appendChild(liste);
-    conteneur.append(label, saisie);
+    saisie.setAttribute("aria-label", t("otherFrequencyAria", { unit: unite }));
+    saisie.dataset.unite = unite;
+    const champ = document.createElement("label");
+    champ.hidden = true;
+    champ.append(saisie, document.createTextNode(` ${unite}`));
+    label.append(nom, document.createTextNode(" "), liste);
+    conteneur.appendChild(label);
+    zoneSaisie.appendChild(champ);
     liste.value = balises.some((b) => b.frequence === initiale) ? String(initiale) : "autre";
-    if (liste.value === "autre") { saisie.hidden = false; saisie.value = initiale; }
+    if (liste.value === "autre") { champ.hidden = false; saisie.value = initiale; }
     const actualiser = () => {
-      saisie.hidden = liste.value !== "autre";
+      champ.hidden = liste.value !== "autre";
       const valeur = liste.value === "autre" ? saisie.valueAsNumber : Number(liste.value);
       onChange(Number.isFinite(valeur) ? valeur : null);
     };
@@ -245,14 +265,15 @@
       <div class="infos">
         <h2>ADF <span class="indic"></span></h2>
         <div class="ligne frequence"></div>
-        <div class="ligne"><label>Mode <select class="mode" title="Standard : rose fixe, lecture du gisement. Rose mobile : rose réglable manuellement. RMI : rose synchronisée avec le conservateur de cap."><option value="standard">Standard</option><option value="mobile">Rose mobile</option><option value="rmi">RMI</option></select></label></div>
-        <div class="ligne reglage"><label>Rose <input class="rose" type="number" min="0" max="360" step="1"> °</label></div>
+        <div class="ligne"><label><span data-i18n="mode">Mode</span> <select class="mode" data-i18n-title="modeHint"><option value="standard" data-i18n="standard">Standard</option><option value="mobile" data-i18n="mobile">Rose mobile</option><option value="rmi">RMI</option></select></label></div>
+        <div class="ligne reglage"><label><span data-i18n="rose">Rose</span> <input class="rose" type="number" min="0" max="360" step="1"> °</label></div>
         <div class="ligne petit statut"></div>
-        <div class="ligne"><label><input class="morse" type="checkbox"> Écouter l'indicatif (morse)</label></div>
-        <div class="ligne"><label><input class="trait" type="checkbox" checked> Relier l'avion à la balise</label></div>
-        <div class="ligne"><label><input class="gisement" type="checkbox"> Afficher l'angle de gisement</label></div>
+        <div class="ligne"><label><input class="morse" type="checkbox"> <span data-i18n="morse">Écouter l'indicatif (morse)</span></label></div>
+        <div class="ligne"><label><input class="trait" type="checkbox" checked> <span data-i18n="adfTrace">Afficher la direction de la balise</span></label></div>
+        <div class="ligne"><label><input class="gisement" type="checkbox"> <span data-i18n="angleTrace">Afficher l'angle de gisement</span></label></div>
       </div>`;
     conteneur.appendChild(boite);
+    I18n.appliquer(boite);
     a.el = { indic: boite.querySelector(".indic"), mode: boite.querySelector(".mode"),
       rose: boite.querySelector(".rose"), reglage: boite.querySelector(".reglage"),
       statut: boite.querySelector(".statut"), morse: boite.querySelector(".morse"),
@@ -277,7 +298,7 @@
     a.el.trait.addEventListener("change", rendre);
     a.el.gisement.addEventListener("change", rendre);
     etat.adf = a;
-    brancherFrequence(boite.querySelector(".frequence"), balises, a.frequence, "kHz", (v) => {
+    brancherFrequence(boite.querySelector(".frequence"), boite.querySelector(".frequence"), balises, a.frequence, "kHz", (v) => {
       a.frequence = v; rendre();
     });
   }
@@ -306,18 +327,19 @@
         <div class="infos">
           <h2>VOR/DME <span class="indic"></span></h2>
           <div class="ligne frequence"></div>
-          <div class="ligne"><label>OBS <input class="obs" type="number" min="0" max="360" step="1"> °</label></div>
+          <div class="ligne reglages"><label>OBS <input class="obs" type="number" min="0" max="360" step="1"> °</label></div>
           <div class="ligne petit statut"></div>
-          <div class="ligne qd" title="QDR : route magnétique de la balise vers l'avion (radiale). QDM : route magnétique de l'avion vers la balise (QDR ± 180°)."><span>QDR <b class="qdr">---</b>°</span><span>QDM <b class="qdm">---</b>°</span></div>
+          <div class="ligne qd" data-i18n-title="qdHint"><span>QDR <b class="qdr">---</b>°</span><span>QDM <b class="qdm">---</b>°</span></div>
           <div class="dme">
-            <div class="petit" style="color:#8c8">DME (distance oblique)</div>
+            <div class="petit" style="color:#8c8" data-i18n="dme">DME (distance oblique)</div>
             <div class="ligne"><input class="d-nm" type="number" min="0" step="0.5"> NM <input class="d-km" type="number" min="0" step="1"> km</div>
             <div class="petit sol" style="color:#8c8"></div>
           </div>
-          <div class="ligne"><label><input class="morse" type="checkbox"> Écouter l'indicatif (morse)</label></div>
-          <div class="ligne"><label><input class="trait" type="checkbox" checked> Afficher la liaison sur la carte</label></div>
+          <div class="ligne"><label><input class="morse" type="checkbox"> <span data-i18n="morse">Écouter l'indicatif (morse)</span></label></div>
+          <div class="ligne"><label><input class="trait" type="checkbox" checked> <span data-i18n="vorTrace">Afficher la radiale ou la distance au sol</span></label></div>
         </div>`;
       conteneur.appendChild(boite);
+      I18n.appliquer(boite);
       r.el = {
         boite,
         indic: boite.querySelector(".indic"),
@@ -342,7 +364,7 @@
       surcouche.insertBefore(r.routeSvg, surcouche.firstChild);
       surcouche.insertBefore(r.radialeSvg, surcouche.firstChild);
 
-      brancherFrequence(boite.querySelector(".frequence"), disponibles, r.frequence, "MHz", (v) => {
+      brancherFrequence(boite.querySelector(".frequence"), boite.querySelector(".reglages"), disponibles, r.frequence, "MHz", (v) => {
         r.frequence = v; rendre();
       });
       r.el.obs.addEventListener("input", () => {
@@ -386,7 +408,7 @@
       if (element === cible) return;
       const enfants = [...conteneur.children];
       conteneur.insertBefore(element, enfants.indexOf(element) < enfants.indexOf(cible) ? cible.nextElementSibling : cible);
-      $("ordre-statut").textContent = `Ordre : ${[...conteneur.children].filter((e) => !e.hidden).map((e) => e.dataset.nom).join(", puis ")}.`;
+      $("ordre-statut").textContent = t("order", { items: [...conteneur.children].filter((e) => !e.hidden).map((e) => t(e.dataset.groupe)).join(t("then")) });
     };
     ensembles.forEach((element) => {
       const poignee = element.querySelector(".poignee-ensemble");
@@ -430,7 +452,7 @@
     majChamp($("in-cap"), Math.round(etat.capDeg));
     majChamp($("in-alt-ft"), Math.round(etat.altitudeFt));
     majChamp($("in-alt-m"), Math.round(altM));
-    $("in-alt-range").value = Math.min(etat.altitudeFt, 12000);
+    $("in-alt-range").value = etat.altitudeFt;
     instHi.maj({ capDeg: etat.capDeg });
     instAlt.maj({ altitudeFt: etat.altitudeFt });
 
@@ -463,16 +485,16 @@
       majChamp(e.nm, oblique === null ? "" : arrondi(Nav.kmVersNm(oblique), 1));
       majChamp(e.km, oblique === null ? "" : arrondi(oblique, 1));
       e.nm.placeholder = e.km.placeholder = "---";
-      e.sol.textContent = sol === null ? "" : `Distance au sol : ${arrondi(Nav.kmVersNm(sol), 1)} NM = ${arrondi(sol, 1)} km`;
+      e.sol.textContent = sol === null ? "" : t("groundDistance", { nm: arrondi(Nav.kmVersNm(sol), 1), km: arrondi(sol, 1) });
       e.statut.textContent = !bal
-        ? "Aucune balise sur cette fréquence : flag."
+        ? t("noVor")
         : !enPortee
-          ? "Balise hors de portée : flag."
+          ? t("outOfRange")
           : !aVor
-            ? "DME seul : aucune indication VOR."
+            ? t("dmeOnly")
           : ind.flag
-            ? "Flag : cône de silence ou perpendiculaire."
-            : `Radiale actuelle : ${Math.round(radiale)}° — ${ind.versus === "TO" ? "vers (TO)" : "depuis (FROM)"} la balise.`;
+            ? t("cone")
+            : t("radial", { deg: Math.round(radiale), direction: t(ind.versus === "TO" ? "to" : "from") });
 
       // tracés sur la carte
       const afficherVor = aVor && enPortee && !ind.flag && e.trait.checked;
@@ -503,8 +525,8 @@
       const gisement = bal && (bal.x !== etat.x || bal.y !== etat.y) ? Nav.gisement(bal, etat) : null;
       a.instrument.maj({ mode: a.mode, roseDeg: a.roseDeg, capDeg: etat.capDeg, gisementDeg: gisement });
       a.el.indic.textContent = bal ? bal.indicatif : "";
-      a.el.statut.textContent = !bal ? "Aucune balise sur cette fréquence." :
-        gisement === null ? "Gisement indéterminé à la verticale de la balise." : `Gisement : ${Math.round(gisement) % 360}°.`;
+      a.el.statut.textContent = !bal ? t("noAdf") :
+        gisement === null ? t("overhead") : t("bearing", { deg: Math.round(gisement) % 360 });
       a.el.reglage.hidden = a.mode !== "mobile";
       majChamp(a.el.rose, Math.round(a.roseDeg));
       const liaison = a.trace.querySelector(".liaison");
@@ -540,15 +562,45 @@
     }
   }
 
+  function traduire() {
+    document.documentElement.lang = I18n.langue();
+    document.title = `${t("title")} — Cours BIA`;
+    I18n.appliquer();
+    [...$("scenario").options].forEach((option, i) => {
+      const sc = window.VOR_SCENARIOS[i];
+      option.textContent = I18n.langue() === "en" ? (sc.nomEn || sc.nom) : sc.nom;
+    });
+    document.querySelectorAll(".frequence select[data-unite]").forEach((el) => {
+      el.setAttribute("aria-label", t("frequencyAria", { unit: el.dataset.unite }));
+    });
+    document.querySelectorAll("input[data-unite]").forEach((el) => {
+      el.setAttribute("aria-label", t("otherFrequencyAria", { unit: el.dataset.unite }));
+    });
+    document.querySelectorAll(".cible-obs").forEach((el) => { el.title = t("obsHint"); });
+    document.querySelectorAll(".cible-adf").forEach((el) => { el.title = t("roseHint"); });
+    elAvion.querySelector("img").alt = t("plane");
+    elAvion.querySelector(".poignee").title = t("turnPlane");
+    $("masquer-carte").textContent = t(carteMasquee ? "showMap" : "hideMap");
+    $("vol").textContent = t(animation === null ? "fly" : "pause");
+    $("vol-statut").textContent = t(statutVol);
+    if ($("ordre-statut").textContent) {
+      const groupes = [...$("ensembles-instruments").children].filter((el) => !el.hidden).map((el) => t(el.dataset.groupe));
+      $("ordre-statut").textContent = t("order", { items: groupes.join(t("then")) });
+    }
+    rendre();
+    ajuster();
+  }
+
   // ---------- initialisation ----------
   function init() {
+    $("langue").value = I18n.langue();
     instHi = new Instruments.InstrumentHi($("inst-hi"));
     instAlt = new Instruments.InstrumentAlt($("inst-alt"));
     brancherOrdreInstruments();
 
     const select = $("scenario");
     window.VOR_SCENARIOS.forEach((s, i) => select.add(new Option(s.nom, i)));
-    select.addEventListener("change", () => charger(window.VOR_SCENARIOS[select.value]));
+    select.addEventListener("change", () => { charger(window.VOR_SCENARIOS[select.value]); traduire(); });
 
     $("in-cap").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirCap(v); });
     $("cap-moins").addEventListener("click", () => definirCap(etat.capDeg - 10));
@@ -558,21 +610,24 @@
       if (animation !== null) {
         pauseVol();
       } else if (!vitesseValide()) {
-        pauseVol("Saisir une vitesse sol valide supérieure ou égale à 1 kt.");
+        pauseVol("invalidSpeed");
         $("in-vitesse").reportValidity();
       } else {
-        $("vol").textContent = "⏸ Pause";
+        $("vol").textContent = t("pause");
         $("vol").setAttribute("aria-pressed", "true");
-        $("vol-statut").textContent = "Vol sans vent, en temps réel. Le déplacement manuel met le vol en pause.";
+        statutVol = "flying";
+        $("vol-statut").textContent = t(statutVol);
         dernierInstant = null;
         animation = requestAnimationFrame(avancer);
       }
     });
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && animation !== null) pauseVol("Onglet masqué : vol en pause.");
+      if (document.hidden && animation !== null) pauseVol("tabHidden");
     });
     $("in-alt-ft").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(v); });
     $("in-alt-m").addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) definirAltitudeFt(Nav.mVersFt(v)); });
+    $("in-alt-ft").addEventListener("change", (e) => { e.target.value = Math.round(etat.altitudeFt); });
+    $("in-alt-m").addEventListener("change", (e) => { e.target.value = Math.round(Nav.ftVersM(etat.altitudeFt)); });
     $("in-alt-range").addEventListener("input", (e) => definirAltitudeFt(parseFloat(e.target.value)));
     $("zoom-moins").addEventListener("click", () => changerZoom(zoom - 0.1));
     $("zoom-plus").addEventListener("click", () => changerZoom(zoom + 0.1));
@@ -581,12 +636,17 @@
       const fond = elCarte.querySelector(".fond");
       carteMasquee = !carteMasquee;
       fond.style.visibility = carteMasquee ? "hidden" : "visible";
-      e.currentTarget.textContent = carteMasquee ? "Afficher la carte" : "Masquer la carte";
+      e.currentTarget.textContent = t(carteMasquee ? "showMap" : "hideMap");
       e.currentTarget.setAttribute("aria-pressed", String(carteMasquee));
     });
     window.addEventListener("resize", () => scenario && ajuster());
 
     charger(window.VOR_SCENARIOS[0]);
+    traduire();
+    $("langue").addEventListener("change", (e) => {
+      I18n.definir(e.target.value);
+      traduire();
+    });
   }
   init();
 })();

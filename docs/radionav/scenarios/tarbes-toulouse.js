@@ -1,6 +1,7 @@
 (window.VOR_SCENARIOS = window.VOR_SCENARIOS || []).push({
   id: "tarbes-toulouse",
   nom: "Zone de Tarbes-Toulouse (VOR & NDB)",
+  nomEn: "Tarbes-Toulouse area (VOR & NDB)",
   // Largeur approximative déduite des méridiens 0° et 1°E de la carte.
   carte: { image: "img/carteNavigationZoneTarbesToulouse.png", largeurPx: 1975, hauteurPx: 1132, largeurKm: 149 },
   balises: [
@@ -16,6 +17,7 @@
     { type: "NDB", id: "LMT", x: 936, y: 265, frequence: 420, indicatif: "LMT" },
   ],
   depart: { x: 1400, y: 400, capDeg: 270, altitudeFt: 3000 },
+  altitudeMaxFt: 30000,
   frequenceParDefaut: 117.7,
   // mode : "standard", "mobile" ou "rmi" ; verrouille interdit le changement dans l'interface.
   adf: { mode: "standard", verrouille: false, frequenceParDefaut: 397 },
