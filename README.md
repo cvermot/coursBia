@@ -38,6 +38,8 @@ ses sous-parties. Le bouton « Police OpenDyslexic » active la police locale.
 Cliquer sur une image permet de l'agrandir, puis de la refermer.
 JavaScript doit être activé pour ces fonctions et pour les animations interactives.
 Les encadrés utilisent la police Font Awesome locale, comme le PDF.
+Un script GoatCounter chargé à distance mesure les visites en ligne ; le cours
+reste consultable sans connexion si ce script n'est pas disponible.
 
 La compilation HTML définit `\versionHtml` et `\activerrelease` : comme le PDF
 de publication, elle exclut les parties réservées aux versions de travail,

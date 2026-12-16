@@ -20,6 +20,8 @@ import animation_cache
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML_DIR = Path("scripts/html")
+GOATCOUNTER = ('<script data-goatcounter="https://bia.goatcounter.com/count" '
+               'async src="//gc.zgo.at/count.js"></script>')
 FONT_FILES = (
     "OpenDyslexic-Regular.otf",
     "OpenDyslexic-Bold.otf",
@@ -714,7 +716,18 @@ def assemble(work, output, animations, env):
         shutil.copy2(work / "fonts" / filename, output / "fonts" / filename)
     shutil.copy2(work / "LICENSE-CC-BY-NC-SA", output / "LICENSE-CC-BY-NC-SA")
     write_permalinks(work, pages, output)
+    add_tracking(output)
     validate_links(output)
+
+
+def add_tracking(output):
+    for path in output.rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        text, count = re.subn(r"</head\s*>", lambda match: GOATCOUNTER + match.group(), text,
+                              flags=re.IGNORECASE)
+        if count != 1:
+            raise RuntimeError(f"En-tête HTML absent ou ambigu dans {path.relative_to(output)}.")
+        path.write_text(text, encoding="utf-8")
 
 
 def permalink_name(label):

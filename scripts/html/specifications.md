@@ -8,7 +8,7 @@ limites connues. Le guide d'utilisation reste dans le `README.md` du dépôt.
 
 | Réf. | Exigence |
 |------|----------|
-| E1 | Produire, à partir des sources LaTeX du cours, une version HTML lisible sans connexion : aucun CDN, aucune ressource distante. |
+| E1 | Produire une version HTML lisible sans connexion, avec des ressources de contenu locales. Seul le script facultatif de suivi GoatCounter est distant. |
 | E2 | Conserver les animations TikZ/`animate` sous forme de SVG interactifs. |
 | E3 | Conserver la bibliographie, le glossaire, les renvois internes et les numérotations. |
 | E4 | Conserver le chapitrage et offrir une navigation pratique (menu, chapitre précédent/suivant). |
@@ -129,8 +129,12 @@ Pour chaque page produite par TeX4ht :
 5. restructuration de la frise chronologique de l'annexe B en cartes (`restructure_timeline`) ;
 6. injection de `cours.css`, `cours.js`, de l'en-tête de navigation, de `<main id="contenu">` et du pied de page ;
 7. recopie des ressources référencées (images, SVG et leurs dépendances), des polices (`fonts/`) et de la licence.
+8. ajout du script de suivi GoatCounter dans l'en-tête de chaque page, y compris les permaliens.
 
 Chaque ressource référencée doit exister ; une ressource externe dans un SVG est refusée.
+Le script de suivi est chargé de manière asynchrone depuis `gc.zgo.at` et transmet les
+visites à `bia.goatcounter.com` ; son indisponibilité n'empêche pas la lecture hors ligne.
+Les redirections immédiates peuvent empêcher l'enregistrement de leur propre visite.
 
 ### 4.7 Menu de navigation
 

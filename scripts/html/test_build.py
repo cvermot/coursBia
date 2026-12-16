@@ -234,14 +234,40 @@ class HtmlBuildTests(unittest.TestCase):
             self.assertFalse((output / "permalink/sans-lien.html").exists())
             index = (output / "permalink/index.html").read_text(encoding="utf-8")
             self.assertIn("annexe::tableau", index)
-            (output / "index.html").write_text("<a id='x9-1'></a>", encoding="utf-8")
-            (output / "indexch1.html").write_text("<a id='x6-60'></a>", encoding="utf-8")
+            (output / "index.html").write_text("<html><head></head><body><a id='x9-1'></a></body></html>", encoding="utf-8")
+            (output / "indexch1.html").write_text("<html><head></head><body><a id='x6-60'></a></body></html>", encoding="utf-8")
+            build.add_tracking(output)
+            for path in output.rglob("*.html"):
+                page = path.read_text(encoding="utf-8")
+                self.assertEqual(page.count(build.GOATCOUNTER), 1, str(path))
+                self.assertLess(page.index(build.GOATCOUNTER), page.index("</head>"), str(path))
             build.validate_links(output)
             (work / "index.aux").write_text(
                 "\\newlabel{a:b}{{\\rEfLiNK{x9-1}{A}}{4}}\\newlabel{a-b}{{\\rEfLiNK{x9-1}{A}}{4}}",
                 encoding="utf-8")
             with self.assertRaisesRegex(RuntimeError, "en double"):
                 build.write_permalinks(work, pages, root)
+
+    def test_tracking_rejects_missing_or_ambiguous_html_head(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "index.html"
+            for text in ("<html></html>", "<head></head><head></head>"):
+                path.write_text(text, encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "En-tête HTML absent ou ambigu"):
+                    build.add_tracking(path.parent)
+
+    def test_all_standalone_site_pages_include_tracking_in_head(self):
+        docs = build.ROOT / "docs"
+        for path in docs.rglob("*.html"):
+            if any(part.startswith("_") for part in path.relative_to(docs).parts):
+                continue
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(text.count(build.GOATCOUNTER), 1, str(path))
+            self.assertLess(text.index(build.GOATCOUNTER), text.lower().index("</head>"), str(path))
+        layout = (docs / "_layouts/default.html").read_text(encoding="utf-8")
+        include = (docs / "_includes/head-custom.html").read_text(encoding="utf-8")
+        self.assertIn("{% include head-custom.html %}", layout.split("</head>")[0])
+        self.assertEqual(include.count(build.GOATCOUNTER), 1)
 
     def test_glossary_entries_use_the_correct_page(self):
         text = '<span class="chapterToc"><a href="figures.html#glossaire">Glossaire</a></span>'
