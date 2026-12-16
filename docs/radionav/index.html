@@ -9,72 +9,74 @@
 </head>
 <body>
 <header>
-  <h1>Simulateur radionavigation</h1>
-  <label>Scénario <select id="scenario"></select></label>
+  <h1 data-i18n="title">Simulateur radionavigation</h1>
+  <label><span data-i18n="scenario">Scénario</span> <select id="scenario"></select></label>
+  <label>🌐 <select id="langue" aria-label="Language / Langue"><option value="fr">Français</option><option value="en">English</option></select></label>
   <details class="aide">
-    <summary>Aide et sources</summary>
+    <summary data-i18n="help">Aide et sources</summary>
     <div class="aide-contenu">
-      <strong>Utilisation</strong>
-      <p>Glissez l'avion sur la carte ; utilisez sa poignée bleue, la molette ou le champ de cap pour l'orienter. Réglez la vitesse puis lancez le vol automatique. Les boutons sur la carte règlent le zoom ; les barres de défilement déplacent la vue.</p>
-      <p>Réglez la fréquence de la balise ; glissez verticalement le bouton OBS en bas à gauche du VOR, utilisez la molette sur l'instrument ou saisissez la route. Le DME indique la distance oblique. QDR est la radiale depuis la balise ; QDM est la direction opposée vers la balise.</p>
-      <p>ADF : l'aiguille indique le gisement de la balise NDB par rapport au nez de l'avion. La rose est fixe, réglable manuellement, ou synchronisée avec le cap en mode RMI. L'angle de gisement peut être tracé sur la carte dans le sens horaire depuis le nez. Choisissez une fréquence dans la liste ou « Autre fréquence » pour la saisir.</p>
-      <p>Le fond de carte peut être masqué sans cacher les balises, l'avion ni les tracés. Les récepteurs permettent d'afficher la radiale ou la distance au sol et la direction de la NDB ; le tracé d'un DME seul est en pointillés.</p>
-      <p>Modèle simplifié : le nord de la carte est pris pour le nord magnétique. Les distances DME tiennent compte de l'altitude des balises. La portée VOR/DME est approximée à partir de la hauteur de l'avion au-dessus de la balise, sans masque de relief. L'échelle Tarbes–Toulouse est approximative. Les NDB sont reçus sur toute la carte, sans effets météorologiques. Ces indications ne sont pas utilisables pour la navigation réelle.</p>
-      <p>Pour réordonner les instruments, glissez leur poignée ⋮⋮ sur l'autre ensemble, ou cliquez dessus.</p>
-      <strong>Cours</strong>
-      <p><a href="../index.html">Supports du cours BIA</a> · <a href="https://github.com/cvermot/coursBia/releases/latest/download/seance8_CartographieNavigation_handout.pdf">Cartographie et navigation</a></p>
-      <strong>Sources graphiques</strong>
-      <p>Carte : extrait IGN OACI 1/500 000, <a href="https://www.geoportail.gouv.fr/carte?l0=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN-OACI::GEOPORTAIL:OGC:WMTS(1)&amp;permalink=yes">SIA / Géoportail</a>, tous droits réservés. Silhouette : extrait du <a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak">Pilot's Handbook of Aeronautical Knowledge</a> (FAA, chapitre 16). Instruments : SVG adaptés de <a href="https://github.com/marek-cel/QFlightinstruments">QFlightinstruments</a> de Marek Cel, licence MIT.</p>
-      <p>Altitude de LMB : <a href="https://en.pilothub.pl/navaids/fr/lmb/vor">PilotHub</a>. Altitudes DME fournies pour le scénario : BMC 161 ft, TBO 1 020 ft, TOU 555 ft, AGN 868 ft.</p>
+      <strong data-i18n="usage">Utilisation</strong>
+      <p data-i18n="helpPlane">Glissez l'avion sur la carte ; utilisez sa poignée bleue, la molette ou le champ de cap pour l'orienter. Réglez la vitesse puis lancez le vol automatique. Les boutons sur la carte règlent le zoom ; les barres de défilement déplacent la vue.</p>
+      <p data-i18n="helpVor">Réglez la fréquence de la balise ; glissez verticalement le bouton OBS en bas à gauche du VOR, utilisez la molette sur l'instrument ou saisissez la route. Le DME indique la distance oblique. QDR est la radiale depuis la balise ; QDM est la direction opposée vers la balise.</p>
+      <p data-i18n="helpAdf">ADF : l'aiguille indique le gisement de la balise NDB par rapport au nez de l'avion. La rose est fixe, réglable manuellement, ou synchronisée avec le cap en mode RMI. L'angle de gisement peut être tracé sur la carte dans le sens horaire depuis le nez. Choisissez une fréquence dans la liste ou « Autre fréquence » pour la saisir.</p>
+      <p data-i18n="helpMap">Le fond de carte peut être masqué sans cacher les balises, l'avion ni les tracés. Les récepteurs permettent d'afficher la radiale ou la distance au sol et la direction de la NDB ; le tracé d'un DME seul est en pointillés.</p>
+      <p data-i18n="helpModel">Modèle simplifié : le nord de la carte est pris pour le nord magnétique. Les distances DME tiennent compte de l'altitude des balises. La portée VOR/DME est approximée à partir de la hauteur de l'avion au-dessus de la balise, sans masque de relief. L'échelle Tarbes–Toulouse est approximative. Les NDB sont reçus sur toute la carte, sans effets météorologiques. Ces indications ne sont pas utilisables pour la navigation réelle.</p>
+      <p data-i18n="helpOrder">Pour réordonner les instruments, glissez leur poignée ⋮⋮ sur l'autre ensemble, ou cliquez dessus.</p>
+      <strong data-i18n="courses">Cours</strong>
+      <p data-i18n-html="courseLinks"><a href="../index.html">Supports du cours BIA</a> · <a href="https://github.com/cvermot/coursBia/releases/latest/download/seance8_CartographieNavigation_handout.pdf">Cartographie et navigation</a></p>
+      <strong data-i18n="sources">Sources graphiques</strong>
+      <p data-i18n-html="sourceLinks">Carte : extrait IGN OACI 1/500 000, <a href="https://www.geoportail.gouv.fr/carte?l0=GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN-OACI::GEOPORTAIL:OGC:WMTS(1)&amp;permalink=yes">SIA / Géoportail</a>, tous droits réservés. Silhouette : extrait du <a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak">Pilot's Handbook of Aeronautical Knowledge</a> (FAA, chapitre 16). Instruments : SVG adaptés de <a href="https://github.com/marek-cel/QFlightinstruments">QFlightinstruments</a> de Marek Cel, licence MIT.</p>
+      <p data-i18n-html="altitudeSource">Altitude de LMB : <a href="https://en.pilothub.pl/navaids/fr/lmb/vor">PilotHub</a>. Altitudes DME fournies pour le scénario : BMC 161 ft, TBO 1 020 ft, TOU 555 ft, AGN 868 ft.</p>
     </div>
   </details>
 </header>
 <main>
   <div class="espace-carte">
     <div class="cadre-carte" id="cadre-carte">
-      <div class="ligne zoom-controles" role="group" aria-label="Zoom de la carte">
-        <button id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
+      <div class="ligne zoom-controles" role="group" aria-label="Zoom de la carte" data-i18n-aria-label="mapZoom">
+        <button id="zoom-moins" type="button" aria-label="Dézoomer" data-i18n-aria-label="zoomOut">−</button>
         <output id="zoom-valeur" aria-live="polite">100 %</output>
-        <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
-        <button id="zoom-reset" type="button">Vue entière</button>
+        <button id="zoom-plus" type="button" aria-label="Zoomer" data-i18n-aria-label="zoomIn">+</button>
+        <button id="zoom-reset" type="button" data-i18n="fullView">Vue entière</button>
         <button id="masquer-carte" type="button" aria-pressed="false">Masquer la carte</button>
       </div>
-      <section id="zone-carte" tabindex="0" aria-label="Carte de navigation">
+      <section id="zone-carte" tabindex="0" aria-label="Carte de navigation" data-i18n-aria-label="map">
         <div id="carte-etendue"><div id="carte"></div></div>
       </section>
     </div>
     <section class="boite" id="avion-controles">
-      <h2>Avion</h2>
-      <div class="ligne"><label>Cap <input id="in-cap" type="number" min="0" max="360" step="1"> °</label>
-        <button id="cap-moins" title="Tourner à gauche">↺ 10°</button><button id="cap-plus" title="Tourner à droite">↻ 10°</button></div>
-      <div class="ligne"><label>Vitesse sol <input id="in-vitesse" type="number" min="1" step="any" value="120"> kt</label>
+      <h2 data-i18n="plane">Avion</h2>
+      <div class="ligne"><label><span data-i18n="heading">Cap</span> <input id="in-cap" type="number" min="0" max="360" step="1"> °</label>
+        <button id="cap-moins" title="Tourner à gauche" data-i18n-title="turnLeft">↺ 10°</button><button id="cap-plus" title="Tourner à droite" data-i18n-title="turnRight">↻ 10°</button></div>
+      <div class="ligne"><label><span data-i18n="speed">Vitesse sol</span> <input id="in-vitesse" type="number" min="1" step="any" value="120"> kt</label>
         <span id="vitesse-kmh">222 km/h</span>
         <button id="vol" type="button" aria-pressed="false">▶ Avancer</button></div>
       <div id="vol-statut" class="petit" aria-live="polite">En pause. Vol sans vent, en temps réel.</div>
-      <div class="ligne"><label>Altitude <input id="in-alt-ft" type="number" min="0" step="100"> ft</label>
+      <div class="ligne"><label><span data-i18n="altitude">Altitude</span> <input id="in-alt-ft" type="number" min="0" step="100"> ft</label>
         <label>= <input id="in-alt-m" type="number" min="0" step="50"> m</label></div>
       <input id="in-alt-range" type="range" min="0" step="100">
     </section>
   </div>
   <aside id="ensembles-instruments">
-    <div class="ensemble" data-nom="VOR-DME">
-      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer l'ensemble VOR-DME" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
+    <div class="ensemble" data-nom="VOR-DME" data-groupe="groupVor">
+      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer l'ensemble VOR-DME" data-i18n-aria-label="moveVor" title="Glisser ou cliquer pour changer l'ordre" data-i18n-title="moveHint">⋮⋮</button>
       <div id="recepteurs"></div>
     </div>
-    <div class="ensemble" id="ensemble-adf" data-nom="ADF" hidden>
-      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer l'ensemble ADF" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
+    <div class="ensemble" id="ensemble-adf" data-nom="ADF" data-groupe="groupAdf" hidden>
+      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer l'ensemble ADF" data-i18n-aria-label="moveAdf" title="Glisser ou cliquer pour changer l'ordre" data-i18n-title="moveHint">⋮⋮</button>
       <div id="recepteur-adf"></div>
     </div>
-    <div class="ensemble" data-nom="conservateur de cap et altimètre">
-      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer le conservateur de cap et l'altimètre" title="Glisser ou cliquer pour changer l'ordre">⋮⋮</button>
+    <div class="ensemble" data-nom="conservateur de cap et altimètre" data-groupe="groupFlight">
+      <button class="poignee-ensemble" type="button" draggable="true" aria-label="Déplacer le conservateur de cap et l'altimètre" data-i18n-aria-label="moveFlight" title="Glisser ou cliquer pour changer l'ordre" data-i18n-title="moveHint">⋮⋮</button>
       <section class="boite instruments-avion">
-        <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
-        <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
+        <div><div id="inst-hi"></div><div class="legende" data-i18n="hi">Conservateur de cap</div></div>
+        <div><div id="inst-alt"></div><div class="legende" data-i18n="altimeter">Altimètre</div></div>
       </section>
     </div>
   </aside>
   <span id="ordre-statut" class="texte-cache" aria-live="polite"></span>
 </main>
+<script src="js/translations.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/morse.js"></script>
 <script src="js/instruments.js"></script>

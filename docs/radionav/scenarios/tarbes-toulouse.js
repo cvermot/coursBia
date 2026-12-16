@@ -1,6 +1,7 @@
 (window.VOR_SCENARIOS = window.VOR_SCENARIOS || []).push({
   id: "tarbes-toulouse",
   nom: "Zone de Tarbes-Toulouse (VOR & NDB)",
+  nomEn: "Tarbes-Toulouse area (VOR & NDB)",
   // Largeur approximative déduite des méridiens 0° et 1°E de la carte.
   carte: { image: "img/carteNavigationZoneTarbesToulouse.png", largeurPx: 1975, hauteurPx: 1132, largeurKm: 149 },
   balises: [
