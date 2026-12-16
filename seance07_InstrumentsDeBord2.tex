@@ -71,9 +71,9 @@
 		\end{column}
  		\begin{column}{0.50\textwidth}
  		
- 		C'est un instrument gyroscopique qui indique le cap. Il reste pleinement exploitable durant les phases de turbulence, période durant laquelle le compas magnétique est difficilement utilisable.
+		C'est un instrument gyroscopique qui indique le cap. Moins sensible aux accélérations et aux turbulences que le compas magnétique, il reste lisible lorsque celui-ci oscille. Il dérive toutefois avec le temps et doit être recalé régulièrement sur le compas magnétique, lorsque les conditions le permettent.
+
  		
- 		On le recale sur le compas quand le compas est utilisable.
  			
  		\end{column}
  		\end{columns}
@@ -93,13 +93,15 @@
  		Permet de se situer par rapport à une balise radio au sol.
  		
  		\begin{itemize}
- 			\item Le pilote saisi la fréquence de la balise,
- 			\item Il sélectionne la radiale qu'il veut suivre (= cap vers la balise),
- 			\item La ligne indique si on se trouve à gauche ou à droite de la radiale sélectionnée.
+			\item Le pilote règle la fréquence de la balise.
+			\item Il sélectionne l'axe qu'il souhaite suivre.
+			\item L'indicateur de déviation montre l'écart par rapport à cet axe ; l'indicateur \textit{TO/FROM} précise si celui-ci mène vers la balise ou s'en éloigne.
  		\end{itemize}
  		
+		Une radiale est un axe magnétique partant de la balise ; elle ne correspond donc pas toujours à un cap vers celle-ci.
+
  		\pause
- 		On combine souvent le VOR avec le DME \anglais{Distance Measuring Equipment}, qui permet d'obtenir la distance à la balise.
+		On combine souvent le VOR avec le DME \anglais{Distance Measuring Equipment}, qui indique la distance oblique à la balise.
  			
  		\end{column}
  		\end{columns}
@@ -135,11 +137,11 @@
 		\end{figure}
 		
  		
- 		La radio permet de communiquer par la voix avec les contrôleurs au sol, et entre aéronefs.
+		La radio permet de communiquer par la voix avec les contrôleurs au sol et entre aéronefs.
  		
- 		Fonctionne dans la bande aéronautique de 118 à 137 MHz.
+		Elle fonctionne dans la bande aéronautique de 118 à 137 MHz.
  		
- 		Fréquence de \textbf{détresse internationale : 121.500 MHz}
+		La fréquence internationale de \textbf{détresse est 121.500 MHz}.
  			
  		
 	\end{frame}
@@ -152,13 +154,12 @@
 		\legende{Un transpondeur}{img:transpondeur.jpg}
 		\end{figure}
  		
-		Le transpondeur permet aux contrôleurs d'identifier les aéronefs : le radar émet des demandes d'identification auxquelles le transpondeur répond en fournissant :
- 		\begin{itemize}
- 			\item l'altitude de l'avion (référence 1013 hPa)
- 			\item un code
- 			\item l'immatriculation de l'avion
- 			\item parfois d'autres informations (position GPS...)
- 		\end{itemize}	
+		Le radar secondaire interroge le transpondeur, qui répond avec un code. Selon le mode et l'équipement, la réponse peut aussi fournir :
+		\begin{itemize}
+			\item l'altitude-pression de l'avion (en mode C, référencée à 1\,013,25 hPa) ;
+			\item l'identification de l'avion (en mode S).
+		\end{itemize}
+		Certains équipements diffusent également, par ADS-B, la position de l'avion déterminée par GNSS.
 	\end{frame}
 	
 	\begin{frame}{Le transpondeur}
@@ -171,16 +172,16 @@
  		Le code transpondeur est donné par le contrôleur mais il existe des codes standards :
  		
  		\begin{itemize}
- 			\item 7000 : code "par défaut"
+			\item 7000 : code VFR usuel en France et dans la plupart des pays européens ;
  			\item 7500 : détournement
  			\item 7600 : panne radio
  			\item 7700 : détresse
  		\end{itemize}	
 	\end{frame}
 	
-\section{Des dipositions... et d'autres instruments}
+\section{Des dispositions... et d'autres instruments}
 	\subsection{Disposition en T}
-\begin{frame}{La disposition des instruments en "T" }
+\begin{frame}{La disposition des instruments en T}
 	\begin{figure}[H]	
 	\centering
 	\resizebox{0.5\width}{0.5\height}{
@@ -199,7 +200,7 @@
 	\end{figure}
 \end{frame}
 
-\begin{frame}{La disposition des instruments en "T" }
+\begin{frame}{La disposition des instruments en T}
 	\begin{figure}[H]
 	\centering
 	\resizebox{0.8\width}{0.8\height}{\dessinerTdBAnime}
@@ -209,7 +210,7 @@
 
 \subsection{EFIS et glass cockpit}
 
-\begin{frame}{EFIS : on passe de ça, ....}
+\begin{frame}{EFIS : on passe de ça...}
 
 	\begin{columns}
  		\begin{column}{0.5\textwidth}
@@ -244,14 +245,14 @@
 		\end{column}
 	\end{columns}
 	
-	On retrouve sur un affichage synthétique et unifié l'ensemble des instruments classiques : altimètre, horizon, variomètre\ldots{} ainsi que des informations de navigation (cartes) et moteurs.
+	On retrouve sur un même affichage synthétique l'ensemble des instruments classiques (altimètre, horizon, variomètre\ldots{}) ainsi que des informations de navigation et de fonctionnement du moteur.
 \end{frame}	
 
 \begin{frame}{EFIS - Primary Flight Display}
 	\begin{figure}[H]
 	\centering
 	\includegraphics[width=0.7\linewidth, trim={0 0 0 2.75cm}, clip]{01-EtudeAeronefs/img/G1000-PFD.png}
-	\legende{Écran de navigation primaire Garmin G1000}{screenshot:G1000-PFD}
+	\legende{Écran de vol principal Garmin G1000}{screenshot:G1000-PFD}
 	\end{figure}
 \end{frame}
 \begin{frame}{EFIS - Multi Function Display}	
@@ -269,7 +270,7 @@
 		\legende{Compte-tours moteur ou tachymètre}{img:compteTour}
 		\end{figure}
 		
-		Affiche le régime de rotation du moteur. Permet d'afficher la puissance fournie.
+		Affiche le régime de rotation du moteur. Il permet de surveiller ce régime mais n'indique pas, à lui seul, la puissance fournie.
 		
 	\end{frame}
 	\begin{frame}{Contrôle du moteur}
@@ -279,7 +280,7 @@
 		\includegraphics[width=0.25\textwidth]{01-EtudeAeronefs/img/instruments/pressionDAdmission.pdf}
 		\legende{Pression d'admission}{img:pressionDAdmission}
 		\end{figure}
- 		Instrument de contrôle complémentaire du tachymètre, indispensable sur les avions équipés d'hélices à pas variable, puisqu'avec ce type de moteur, l'hélice tourne à vitesse constante.
+		Cet instrument complète le tachymètre sur les avions équipés d'une hélice à vitesse constante. Il indique la pression d'admission ; avec le régime moteur et les données du manuel de vol, cette valeur permet de déterminer la puissance réglée.
 
 	\end{frame}
 	
@@ -290,9 +291,9 @@
 		\legende{Jauges de carburant}{img:jaugeCarburant}
 		\end{figure}
 		
-		Permettent de connaître le niveau de carburant dans les réservoirs.
+		Elles permettent d'estimer la quantité de carburant présente dans les réservoirs.
 		
-		Les avions sont souvent équipés de plusieurs réservoirs, chacun dispose de sa propre jauge.
+		Les avions sont souvent équipés de plusieurs réservoirs, chacun disposant de sa propre jauge.
 	\end{frame}
 	
 	\begin{frame}{Contrôle du moteur}
@@ -301,7 +302,7 @@
 		\includegraphics[width=0.25\textwidth]{01-EtudeAeronefs/img/instruments/temperaturePressionHuile.pdf}
 		\legende{Température et pression d'huile}{img:temperaturePressionHuile}
 		\end{figure}
- 		Ils permettent de vérifier que la lubrification du moteur est assurée de façon convenable.
+		Ces deux instruments permettent de surveiller le bon fonctionnement du circuit de lubrification du moteur.
 	\end{frame}
  
 \appendix 
