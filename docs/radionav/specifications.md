@@ -4,7 +4,7 @@
 
 Outil pédagogique BIA autonome, utilisable dans un navigateur standard, sans serveur applicatif. Il ne convient pas à la navigation réelle.
 
-L'interface est disponible en français et en anglais ; la langue choisie est mémorisée dans le navigateur lorsque son stockage local est disponible. Les traductions sont regroupées dans `js/translations.js` et les scénarios peuvent définir leur nom anglais avec `nomEn`.
+L'interface est disponible en français et en anglais ; le choix de langue n'est pas mémorisé et le français est rétabli au chargement. Les traductions sont regroupées dans `js/translations.js` et les scénarios peuvent définir leur nom anglais avec `nomEn`.
 
 L'élève choisit un scénario, déplace l'avion sur la carte et règle son cap, son altitude et sa vitesse sol. L'altitude est limitée par `altitudeMaxFt` dans le scénario (30 000 ft dans les scénarios fournis). Le vol automatique progresse en temps réel, sans vent, jusqu'à la pause ou au bord de la carte. Le zoom, les déplacements de la vue et le masquage du fond n'affectent pas les positions. Un conservateur de cap et un altimètre avec QNH fixe à 1 013 hPa accompagnent les récepteurs ; leurs ensembles peuvent être réordonnés.
 

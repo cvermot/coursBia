@@ -593,11 +593,6 @@
 
   // ---------- initialisation ----------
   function init() {
-    try {
-      I18n.definir(localStorage.getItem("radionav-langue"));
-    } catch (error) {
-      console.warn("Language preference unavailable:", error);
-    }
     $("langue").value = I18n.langue();
     instHi = new Instruments.InstrumentHi($("inst-hi"));
     instAlt = new Instruments.InstrumentAlt($("inst-alt"));
@@ -650,11 +645,6 @@
     traduire();
     $("langue").addEventListener("change", (e) => {
       I18n.definir(e.target.value);
-      try {
-        localStorage.setItem("radionav-langue", I18n.langue());
-      } catch (error) {
-        console.warn("Language preference could not be saved:", error);
-      }
       traduire();
     });
   }
