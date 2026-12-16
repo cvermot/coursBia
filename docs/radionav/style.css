@@ -3,6 +3,7 @@ body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #eef1f5; col
 header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 8px 14px; background: #1f3a5f; color: #fff; }
 header h1 { margin: 0; font-size: 20px; }
 header select { font: inherit; }
+.choix-langue { margin-left: auto; }
 .aide { position: relative; font-size: 14px; }
 .aide summary { cursor: pointer; }
 .aide-contenu { position: absolute; z-index: 10; right: 0; width: min(440px, 90vw); max-height: 75vh; overflow: auto; padding: 12px; background: #fff; color: #223; border: 1px solid #8797aa; border-radius: 6px; box-shadow: 0 3px 12px #0005; }
