@@ -13,7 +13,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 ## Séance 2 : Structure aérodyne
 - Structure générale d'un avion et d'un hélicoptère
 - Structure d'une aile
-- Différentes dispositions d'ailes
+- [Différentes dispositions d'ailes](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-conceptionAiles.html)
   
 [Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance02_StructureAeronef_handout.pdf)
 
@@ -37,9 +37,9 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Vidéo : statoréacteur, pulsoréacteur](https://www.youtube.com/watch?v=6Q-0b2OnQZ8&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=5&pp=iAQB0gcJCYcKAYcqIYzv)
 
 ## Séance 4 : Bases d'aérodynamique
-- Portance
-- Traînée
-- Polaire d'une aile
+- [Portance](https://brevet.initiation.aero/cours/permalink/chap-aero-portance.html)
+- [Traînée](https://brevet.initiation.aero/cours/permalink/chap-aero-trainee.html)
+- [Polaire d'une aile](https://brevet.initiation.aero/cours/permalink/chap-aero-polaire.html)
   
 [Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance04_BaseAerodynamique_handout.pdf
 )
@@ -57,8 +57,8 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Vidéo : dispositifs hypersustentateurs](https://www.youtube.com/watch?v=xT2zrV2BQuA&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=45&pp=iAQB)
 
 ## Séance 5 : Commandes de vol
-- Les axes (roulis, tangage, lacet)
-- Les commandes vol (ailerons, profondeur, gouverne de direction)
+- [Les axes](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-axes.html) (roulis, tangage, lacet)
+- [Les commandes vol](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-commandesDeVol.html) (ailerons, profondeur, gouverne de direction)
 - Stabilité/centrage
 
 [Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance5_CommandesDeVol_handout.pdf)
@@ -68,9 +68,10 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Vidéo : stabilité autour de l'axe du roulis : rôle du dièdre](https://www.youtube.com/watch?v=ARK5lMWQR7I&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=24&pp=iAQB)
 
 ## Séance 6 : Instruments de bord - partie 1
-- Altimètre et variométre
-- Badin
-- Horizon artificiel et indicateur de virage
+- [Altimètre](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-altimetre.html) et [variométre](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-variometre.html)
+- [Badin](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-badin.html)
+- [Horizon artificiel](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-horizonArtificiel.html) et [indicateur de virage](https://brevet.initiation.aero/cours/permalink/chap-etudeAer-indicateurVirage.html)
+- [EFIS/glass cockpit](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-glassCockpit.html)
 
 [Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance06_InstrumentsDeBord1.pdf)
 
@@ -78,6 +79,18 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 
 - [Vidéo : Les instruments de pilotage](https://www.youtube.com/watch?v=x6lPBBJQao0&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=40)
 - [Vidéo : Calage altimétrique](https://www.youtube.com/watch?v=aNlKw_Gen8M&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=12)
+
+## Séance 7 : Instruments de bord - partie 2
+- [Compas magnétique](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-compasMagnetique.html) et [Conservateur de cap](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-conservateurDeCap.html)
+- [VOR](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-vorDme.html)
+- Communication : radio et transpondeur
+- [Instruments moteurs](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-instrumentsControleMachine.html)
+
+[Télécharger le diaporama présenté](https://github.com/cvermot/coursBia/releases/latest/download/seance07_InstrumentsDeBord2.pdf)
+
+[Cours BIA](https://github.com/cvermot/coursBia/releases/latest/download/CoursBIA_complet.pdf) chapitre 1.5 <small class="maj-cours"></small>
+
+- [Simulation : radionavigation VOR](https://brevet.initiation.aero/radionav/)
 
 <!--
 ## Séance 5 : Atmosphère

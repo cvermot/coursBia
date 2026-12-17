@@ -430,7 +430,7 @@
 	\info{L'utilisation pratique des instruments de navigation sera abordée dans le chapitre dédié à la navigation. Ces instruments ne seront donc que brièvement décrits ici.}
 	
 	\paragraph{Le VOR et le DME}\label{chap:etudeAeronef:vorDme}
-	Le \acrshort{vor} \anglais{\acrlong{vor}} est le nom donné au recepteur qui permet la réception des balises éponymes. Le VOR est une balise au sol. Chaque balise à sa propre fréquence, le pilote sélectionne la balise par rapport à laquelle il souhaite se positionner en saisissant sa fréquence.
+	Le \acrshort{vor} \anglais{\acrlong{vor}} est le nom donné au recepteur qui permet la réception des balises éponymes. Le VOR est une balise au sol. Chaque balise à sa propre fréquence, le pilote sélectionne la balise par rapport à laquelle il souhaite se positionner en saisissant sa fréquence. Le VOR travail sur la bande VHF, dans une bande de fréquence comprise entre 108 et 118 MHz.
 	
 	Le pilote sélectionne ensuite une "radiale", c'est à dire le cap qu'il veut suivre pour rejoindre la balise. Il suffit ensuite de au pilote de garder l'aiguille au centre de l'instrument pour rejoindre la balise (voir \ref{chap:nav:vor} \nameref{chap:nav:vor}).
 	
@@ -442,7 +442,9 @@
 	
 	On adjoint des \acrshort{dme} \anglais{\acrlong{dme}} à certains VOR. Cela permet au pilote de connaitre sa distance par rapport à la blase. Avec l'information de distance et la radiale, le pilote peut déterminer précisément sa position en 2 dimensions par rapport à la balise (voir \ref{chap:nav:dme} \nameref{chap:nav:dme}).
 	
-	\paragraph{L'ILS}
+	A noter qu'en plus de l'instrument présenté ci dessus, il y aura, sur le tableau de bord, un boitier permettant de sélectionner la fréquence de la balise à utiliser, et d'afficher la distance si l'avion est équipé d'un DME.
+	
+	\paragraph{L'ILS}\label{chap:etudeAeronef:ils}
 	Il faut voir l'\acrshort{ils} \anglais{\acrlong{ils}} comme un guide vers une piste. Il permet de guider un aéronef sur l'axe et le plan de descente d'une piste. Cet instrument permet de réaliser des approches et des atterrissages sans visibilité.
 	
 	\begin{figure}[H]	
@@ -453,8 +455,20 @@
 	\legende{Un ILS}{tikz:instrumentsDerive}
 	\end{figure}
 	
-	\paragraph{L'ADF}
-	L'\acrshort{adf} \anglais{\acrlong{adf}}
+	\paragraph{L'ADF}\label{chap:etudeAeronef:adf}
+	L'\acrshort{adf} \anglais{\acrlong{adf}} permet la réception des radiobalises \acrshort{ndb}. Les NDD travaillent dans la bande MF, sur une bande de fréquence comprise entre 190 et 1 750 kHz.
+	
+	\begin{figure}[H]
+  	\centering
+    \includegraphics[width=0.4\textwidth]{01-EtudeAeronefs/img/instruments/adf/adf.pdf}
+  	\legende{Un ADF}{tikz:instrumentsDerive}
+	\end{figure}	
+	
+	La flèche indique à l'équipage la direction dans laquelle devrait pointer le nez de l'avion pour rejoindre la balise (voir \ref{chap:nav:ndb} \nameref{chap:nav:ndb}).
+	
+	Tout comme le VOR, l'ADF nécessite également un second boitier pour sélectionner la fréquence de la balise à utiliser.
+	
+	
 	
 	\subsection{Les instruments de contrôle de la machine}\label{chap:etudeAeronef:instrumentsControleMachine}
 	
