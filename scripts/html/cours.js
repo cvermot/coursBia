@@ -3,6 +3,36 @@
   const button = document.getElementById("choix-police");
   const key = "cours-bia-police";
 
+  const navigation = document.querySelector(".navigation-cours");
+  function updateNavigationHeight() {
+    const height = getComputedStyle(navigation).position === "sticky"
+      ? navigation.getBoundingClientRect().height : 0;
+    root.style.setProperty("--hauteur-navigation", `${height}px`);
+  }
+  updateNavigationHeight();
+  new ResizeObserver(updateNavigationHeight).observe(navigation);
+  window.addEventListener("resize", updateNavigationHeight);
+
+  if (location.hash) {
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+    }
+    const target = document.getElementById(fragment);
+    if (target) {
+      requestAnimationFrame(() => {
+        const heading = target.closest("h1, h2, h3, h4, h5, h6, .paragraphHead, .subparagraphHead");
+        const top = (heading || target).getBoundingClientRect().top;
+        if (top < navigation.getBoundingClientRect().bottom &&
+            getComputedStyle(navigation).position === "sticky") {
+          target.scrollIntoView();
+        }
+      });
+    }
+  }
+
   function apply(enabled) {
     root.classList.toggle("opendys", enabled);
     button.setAttribute("aria-pressed", String(enabled));

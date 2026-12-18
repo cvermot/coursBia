@@ -155,6 +155,9 @@
 \renewcommand{\contour}[2]{#2}
 \renewcommand{\anglais}[1]{\HCode{<span class="anglais">(}#1\HCode{)</span>}}
 \renewcommand{\createbox}[3]{\HCode{<aside class="encadre #2"><div class="encadre-contenu">}#1\HCode{</div></aside>}}
+% TeX4ht ne restitue pas les dimensions des traits du paquet morse-simple.
+\renewcommand{\cwDit}{\HCode{&##x00B7;}}
+\renewcommand{\cwDah}{\HCode{&##x2212;}}
 \newcounter{animationhtml}
 \RenewDocumentEnvironment{animateinline}{O{} m +b}{%
 	\stepcounter{animationhtml}%
@@ -163,6 +166,12 @@
 \fi
 	
 	\begin{document}
+
+	\ifdefined\HCode
+	\makeatletter
+	\Tag{TITLE+}{\@title}
+	\makeatother
+	\fi
 
 	\ifdefined\versionHtml
 	\begin{center}

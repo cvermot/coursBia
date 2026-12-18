@@ -37,6 +37,7 @@
   line-height: 1.65;
   color: #172f42;
   background: #f1f6f7;
+  scroll-padding-top: calc(var(--hauteur-navigation, 5rem) + 2.5rem);
 }
 html.opendys, html.opendys body, html.opendys main * {
   font-family: OpenDyslexic, sans-serif !important;
@@ -389,6 +390,7 @@ main .encadre.magenta .encadre-contenu::before { content: "Définition"; }
   border-top: 1px solid #cbdde3;
 }
 @media (max-width: 40rem) {
+  :root { --hauteur-navigation: 0px; }
   body { padding: 0 0 2rem; }
   .navigation-cours { position: static; }
   .navigation-cours .police { margin-left: 0; }

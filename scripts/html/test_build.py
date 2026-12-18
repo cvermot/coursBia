@@ -1,3 +1,4 @@
+import html
 import os
 import re
 import shutil
@@ -13,6 +14,74 @@ import build
 
 
 class HtmlBuildTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("make4ht") and shutil.which("kpsewhich"),
+                         "TeX4ht et morse-simple sont nécessaires")
+    def test_morse_in_table_keeps_distinct_dits_and_dahs(self):
+        package = subprocess.run(["kpsewhich", "morse-simple.sty"], capture_output=True, text=True)
+        if package.returncode:
+            self.skipTest("morse-simple est nécessaire")
+        source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
+        definitions = "\n".join(next(line for line in source.splitlines()
+                                     if line.startswith(r"\renewcommand{\%s}" % name))
+                                for name in ("cwDit", "cwDah"))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copy2(build.ROOT / "Annexes/codeMorse.tex", root / "codeMorse.tex")
+            (root / "morse.tex").write_text(
+                "\\documentclass{article}\n\\usepackage{morse-simple,longtable,array}\n"
+                "\\newcolumntype{L}[1]{>{\\raggedright}m{#1}}\n"
+                "\\ifdefined\\HCode\n" + definitions + "\n\\fi\n"
+                "\\begin{document}\n\\input{codeMorse.tex}\n\\end{document}\n",
+                encoding="utf-8")
+            result = subprocess.run(["make4ht", "-l", "-j", "morse", "-f", "html5",
+                                     "morse.tex", "2,mathml,svg"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            pages = "".join(path.read_text(encoding="utf-8") for path in root.glob("morse*.html"))
+            text = html.unescape(re.sub(r"<[^>]*>", "", pages))
+            self.assertIn("·−", text)  # A
+            self.assertIn("−···", text)  # B
+            self.assertIn("·−−−−", text)  # 1
+
+    @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
+    def test_title_and_html_preface_compile_without_maketitle(self):
+        source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
+        title_config = source.split(r"\begin{document}", 1)[1].split(r"\ifdefined\versionHtml", 1)[0]
+        preface = next(line.strip() for line in source.splitlines()
+                       if "je suis ouvert à toutes les critiques" in line)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "cours.tex").write_text(
+                "\\documentclass{report}\n\\usepackage{hyperref}\n"
+                "\\title{Un autre titre}\n\\def\\versionHtml{}\n\\begin{document}\n"
+                + title_config + "\n" + preface
+                + "\n\\chapter{Chapitre de test}\nContenu.\n\\end{document}\n",
+                encoding="utf-8")
+            command = ["make4ht", "-l", "-j", "cours", "-f", "html5", "cours.tex", "2,mathml,svg"]
+            for _ in range(2):
+                result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            index = (root / "cours.html").read_text(encoding="utf-8")
+            chapter = (root / "coursch1.html").read_text(encoding="utf-8")
+            self.assertIn("<title>Un autre titre</title>", index)
+            self.assertIn("Alternativement", index)
+            self.assertIn("<title>1 Chapitre de test</title>", chapter)
+
+    @unittest.skipUnless(shutil.which("lualatex"), "LuaLaTeX est nécessaire")
+    def test_preface_compiles_in_pdf_without_html_flag(self):
+        source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
+        preface = next(line.strip() for line in source.splitlines()
+                       if "je suis ouvert à toutes les critiques" in line)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "cours.tex").write_text(
+                "\\documentclass{report}\n\\usepackage{hyperref}\n\\begin{document}\n"
+                + preface + "\n\\end{document}\n", encoding="utf-8")
+            result = subprocess.run(["lualatex", "-interaction=nonstopmode", "-halt-on-error", "cours.tex"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((root / "cours.pdf").is_file())
+
     @unittest.skipUnless(shutil.which("make4ht"), "TeX4ht est nécessaire")
     def test_align_mathml_has_separate_rows_and_preserves_surrounding_text(self):
         source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
