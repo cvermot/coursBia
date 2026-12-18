@@ -25,3 +25,23 @@ test("les textes de l'interface existent en français et en anglais", () => {
     assert.deepEqual([...french.matchAll(/\{(\w+)\}/g)].map((m) => m[1]), [...english.matchAll(/\{(\w+)\}/g)].map((m) => m[1]), key);
   }
 });
+
+test("l'HTML ne contient pas de texte de repli français pour les éléments traduits", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../docs/radionav/index.html"), "utf8");
+  const elements = [...html.matchAll(/<([a-z][\w-]*)\b[^>]*\bdata-i18n(?:-html)?="[^"]+"[^>]*>([\s\S]*?)<\/\1>/g)];
+  assert.ok(elements.length > 0);
+  for (const [, tag, content] of elements) {
+    assert.equal(content.trim(), "", `<${tag}> should be populated from translations`);
+  }
+});
+
+test("le scénario Bilbao expose HIG en NDB-DME et configure un OBS initial", () => {
+  const window = { VOR_SCENARIOS: [] };
+  const file = path.join(__dirname, "../docs/radionav/scenarios/bilbao-pampelune.js");
+  vm.runInNewContext(fs.readFileSync(file, "utf8"), { window });
+  const scenario = window.VOR_SCENARIOS[0];
+  const hig = scenario.balises.find((beacon) => beacon.id === "HIG");
+  assert.equal(hig.type, "NDB-DME");
+  assert.equal(hig.frequence, 328);
+  assert.equal(scenario.obsParDefaut, 225);
+});
