@@ -16,6 +16,49 @@ import build
 class HtmlBuildTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("make4ht") and shutil.which("kpsewhich"),
                          "TeX4ht et morse-simple sont nécessaires")
+    def test_fiche_permalinks_and_references_target_section_headings(self):
+        if subprocess.run(["kpsewhich", "morse-simple.sty"], capture_output=True).returncode:
+            self.skipTest("morse-simple est nécessaire")
+        files = ("tableauDesUnites", "tableauAlphabetRadio", "codeMorse")
+        labels = ("annexe:fiche:unites", "annexe:fiche:alphabetRadio", "annexe:fiche:morse")
+        source = (build.ROOT / "CoursBIA_complet.tex").read_text(encoding="utf-8")
+        inputs = [next(line.strip() for line in source.splitlines()
+                       if rf"\input{{Annexes/{name}.tex}}" in line) for name in files]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Annexes").mkdir()
+            for name in files:
+                shutil.copy2(build.ROOT / "Annexes" / f"{name}.tex", root / "Annexes")
+            (root / "cours.tex").write_text(
+                "\\documentclass{report}\n\\usepackage{hyperref,caption,morse-simple,longtable,array}\n"
+                "\\newcommand{\\anglais}[1]{(#1)}\n"
+                "\\newcolumntype{L}[1]{>{\\raggedright}m{#1}}\n"
+                "\\begin{document}\n"
+                "Voir \\ref{annexe:fiche:morse} \\nameref{annexe:fiche:morse}.\n"
+                "\\appendix\\chapter{Fiches pratiques}\n"
+                + "\n".join(inputs) + "\n\\end{document}\n", encoding="utf-8")
+            command = ["make4ht", "-l", "-j", "index", "-f", "html5",
+                       "cours.tex", "2,mathml,svg"]
+            for _ in range(2):
+                result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            pages = {path.name: path.read_text(encoding="utf-8") for path in root.glob("index*.html")}
+            output = root / "out"
+            output.mkdir()
+            build.write_permalinks(root, pages, output)
+            for label, title in zip(labels, ("Tableau des unités", "alphabet radio", "Le code morse")):
+                redirect = (output / "permalink" / f"{build.permalink_name(label)}.html").read_text()
+                target = re.search(r'url=\.\./([^#"]+)#([^"]+)', redirect)
+                self.assertIsNotNone(target, label)
+                page, anchor = target.groups()
+                headings = re.findall(r"<h\d\b[^>]*>.*?</h\d>", pages[page], re.DOTALL)
+                self.assertTrue(any(anchor in build.parse_page(h).ids and title in h
+                                    for h in headings), label)
+            self.assertRegex(pages["index.html"], r"href=['\"]indexap1\.html#le-code-morse['\"]>A\.3")
+            self.assertRegex(pages["index.html"], r"href=['\"]indexap1\.html#le-code-morse['\"]>Le code morse")
+
+    @unittest.skipUnless(shutil.which("make4ht") and shutil.which("kpsewhich"),
+                         "TeX4ht et morse-simple sont nécessaires")
     def test_morse_in_table_keeps_distinct_dits_and_dahs(self):
         package = subprocess.run(["kpsewhich", "morse-simple.sty"], capture_output=True, text=True)
         if package.returncode:
