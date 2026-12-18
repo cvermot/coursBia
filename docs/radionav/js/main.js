@@ -51,7 +51,7 @@
     elCarte.appendChild(surcouche);
     balises.forEach((b) => {
       const g = document.createElementNS(NS, "g");
-      const picto = { VOR: "vor", "VOR-DME": "vordme", DME: "dme", NDB: "ndb", "NDB-DME": "ndb" }[b.type];
+      const picto = { VOR: "vor", "VOR-DME": "vordme", DME: "dme", NDB: "ndb", "NDB-DME": "ndbdme" }[b.type];
       const image = document.createElementNS(NS, "image");
       image.setAttribute("href", `img/picto-${picto}.svg`);
       image.setAttribute("x", Math.max(0, Math.min(b.x - 20, carte.largeurPx - 40)));
