@@ -11,7 +11,7 @@
     { type: "VOR-DME", id: "BLV", nom: "Bilbao", x: 1937, y: 454, frequence: 117.65, indicatif: "BLV", altitudeM: 141 * 0.3048 },
     { type: "NDB", id: "B", x: 1802, y: 341, frequence: 395, indicatif: "B" },
     { type: "VOR-DME", id: "SSN", nom: "San Sebastian", x: 3268, y: 419, frequence: 117.90, indicatif: "SSN", altitudeM: 804 * 0.3048 },
-    { type: "NDB", id: "HIG", x: 3306, y: 293, frequence: 328, indicatif: "HIG" },
+    { type: "NDB-DME", id: "HIG", x: 3306, y: 293, frequence: 328, indicatif: "HIG" },
     { type: "VOR-DME", id: "PPN", nom: "Pamplona", x: 3449, y: 1375, frequence: 112.30, indicatif: "PPN", altitudeM: 1890 * 0.3048 },
     { type: "VOR-DME", id: "PAP", nom: "San Sebastian", x: 3501, y: 1449, frequence: 113.55, indicatif: "PAP", altitudeM: 1890 * 0.3048 },
     { type: "NDB", id: "PP", x: 3424, y: 1154, frequence: 354, indicatif: "PP" },
@@ -26,6 +26,7 @@
   depart: { x: 1400, y: 1000, capDeg: 335, altitudeFt: 3000 },
   altitudeMaxFt: 30000,
   frequenceParDefaut: 117.65,
+  obsParDefaut: 225,
   // mode : "standard", "mobile" ou "rmi" ; verrouille interdit le changement dans l'interface.
   adf: { mode: "standard", verrouille: false, frequenceParDefaut: 416 },
 });

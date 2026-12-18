@@ -6,6 +6,7 @@
   const NS = "http://www.w3.org/2000/svg";
   const $ = (id) => document.getElementById(id);
   const arrondi = (v, n = 1) => (Math.round(v * 10 ** n) / 10 ** n).toString();
+  const estNdb = (balise) => balise.type === "NDB" || balise.type === "NDB-DME";
 
   let scenario, kmParPx;
   let etat; // { x, y, capDeg, altitudeFt, recepteurs: [...] }
@@ -50,7 +51,7 @@
     elCarte.appendChild(surcouche);
     balises.forEach((b) => {
       const g = document.createElementNS(NS, "g");
-      const picto = { VOR: "vor", "VOR-DME": "vordme", DME: "dme", NDB: "ndb" }[b.type];
+      const picto = { VOR: "vor", "VOR-DME": "vordme", DME: "dme", NDB: "ndb", "NDB-DME": "ndb" }[b.type];
       const image = document.createElementNS(NS, "image");
       image.setAttribute("href", `img/picto-${picto}.svg`);
       image.setAttribute("x", Math.max(0, Math.min(b.x - 20, carte.largeurPx - 40)));
@@ -250,7 +251,7 @@
 
   function construireAdf() {
     const conteneur = $("recepteur-adf");
-    const balises = scenario.balises.filter((b) => b.type === "NDB");
+    const balises = scenario.balises.filter(estNdb);
     conteneur.innerHTML = "";
     $("ensemble-adf").hidden = !balises.length;
     if (!balises.length) return;
@@ -268,6 +269,11 @@
         <div class="ligne"><label><span data-i18n="mode">Mode</span> <select class="mode" data-i18n-title="modeHint"><option value="standard" data-i18n="standard">Standard</option><option value="mobile" data-i18n="mobile">Rose mobile</option><option value="rmi">RMI</option></select></label></div>
         <div class="ligne reglage"><label><span data-i18n="rose">Rose</span> <input class="rose" type="number" min="0" max="360" step="1"> °</label></div>
         <div class="ligne petit statut"></div>
+        <div class="dme adf-dme" hidden>
+          <div class="petit" style="color:#8c8" data-i18n="dme">DME (distance oblique)</div>
+          <div class="ligne"><input class="adf-d-nm" type="number" disabled> NM <input class="adf-d-km" type="number" disabled> km</div>
+          <div class="petit sol" style="color:#8c8"></div>
+        </div>
         <div class="ligne"><label><input class="morse" type="checkbox"> <span data-i18n="morse">Écouter l'indicatif (morse)</span></label></div>
         <div class="ligne"><label><input class="trait" type="checkbox" checked> <span data-i18n="adfTrace">Afficher la direction de la balise</span></label></div>
         <div class="ligne"><label><input class="gisement" type="checkbox"> <span data-i18n="angleTrace">Afficher l'angle de gisement</span></label></div>
@@ -276,7 +282,9 @@
     I18n.appliquer(boite);
     a.el = { indic: boite.querySelector(".indic"), mode: boite.querySelector(".mode"),
       rose: boite.querySelector(".rose"), reglage: boite.querySelector(".reglage"),
-      statut: boite.querySelector(".statut"), morse: boite.querySelector(".morse"),
+      statut: boite.querySelector(".statut"), dme: boite.querySelector(".adf-dme"),
+      dmeNm: boite.querySelector(".adf-d-nm"), dmeKm: boite.querySelector(".adf-d-km"),
+      dmeSol: boite.querySelector(".adf-dme .sol"), morse: boite.querySelector(".morse"),
       trait: boite.querySelector(".trait"), gisement: boite.querySelector(".gisement") };
     a.trace = document.createElementNS(NS, "g");
     a.trace.innerHTML = `<line class="liaison" stroke="${COULEUR_ADF}" stroke-width="6"/>
@@ -315,7 +323,7 @@
       const r = {
         couleur: COULEUR_VOR,
         frequence: scenario.frequenceParDefaut ?? b.frequence,
-        obsDeg: 0,
+        obsDeg: Nav.norm360(scenario.obsParDefaut ?? 0),
         arretMorse: null,
         morseIndicatif: null,
       };
@@ -388,6 +396,17 @@
 
   function balise(r) {
     return scenario.balises.find((b) => ["VOR", "VOR-DME", "DME"].includes(b.type) && Math.abs(b.frequence - r.frequence) < 0.005) || null;
+  }
+
+  function mesurerDme(bal, altitudeAvionM) {
+    const altitudeBaliseM = bal.altitudeM ?? 0;
+    const solKm = Nav.distanceSolKm(bal, etat, kmParPx);
+    const enPortee = Nav.porteeNm(Nav.mVersFt(altitudeAvionM - altitudeBaliseM)) >= Nav.kmVersNm(solKm);
+    return {
+      enPortee,
+      solKm,
+      obliqueKm: Nav.distanceObliqueKm(solKm, altitudeAvionM, altitudeBaliseM),
+    };
   }
 
   function arreterMorse() {
@@ -521,10 +540,20 @@
 
     const a = etat.adf;
     if (a) {
-      const bal = scenario.balises.find((b) => b.type === "NDB" && b.frequence === a.frequence);
+      const bal = scenario.balises.find((b) => estNdb(b) && b.frequence === a.frequence);
+      const aDme = bal?.type === "NDB-DME";
+      const dme = aDme ? mesurerDme(bal, altM) : null;
       const gisement = bal && (bal.x !== etat.x || bal.y !== etat.y) ? Nav.gisement(bal, etat) : null;
       a.instrument.maj({ mode: a.mode, roseDeg: a.roseDeg, capDeg: etat.capDeg, gisementDeg: gisement });
       a.el.indic.textContent = bal ? bal.indicatif : "";
+      a.el.dme.hidden = !aDme;
+      a.el.dmeNm.disabled = a.el.dmeKm.disabled = !dme?.enPortee;
+      majChamp(a.el.dmeNm, dme?.enPortee ? arrondi(Nav.kmVersNm(dme.obliqueKm), 1) : "");
+      majChamp(a.el.dmeKm, dme?.enPortee ? arrondi(dme.obliqueKm, 1) : "");
+      a.el.dmeNm.placeholder = a.el.dmeKm.placeholder = "---";
+      a.el.dmeSol.textContent = dme?.enPortee
+        ? t("groundDistance", { nm: arrondi(Nav.kmVersNm(dme.solKm), 1), km: arrondi(dme.solKm, 1) })
+        : "";
       a.el.statut.textContent = !bal ? t("noAdf") :
         gisement === null ? t("overhead") : t("bearing", { deg: Math.round(gisement) % 360 });
       a.el.reglage.hidden = a.mode !== "mobile";
