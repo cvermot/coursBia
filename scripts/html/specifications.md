@@ -72,6 +72,8 @@ Commande : `make4ht -l -j index -f html5 -m draft CoursBIA_complet.tex "2,mathml
 Personnalisations dans `CoursBIA_complet.tex`, sous `\ifdefined\HCode` :
 
 - `\anglais` : traduction en bleu italique entre parenthèses (`<span class="anglais">`).
+- Morse : les points et traits de `morse-simple` sont rendus en caractères distincts
+  dans le HTML, sans modifier le PDF.
 - `\createbox` : encadrés `<aside class="encadre couleur">`.
 - `\tagform@` : remplace la boîte `\ovalbox` des numéros d'équation, qui produisait un MathML invalide
   (environnement `align` mis à plat).
@@ -232,6 +234,8 @@ LICENSE-CC-BY-NC-SA
 ## 8. Accessibilité et compatibilité
 
 - Navigation clavier complète (saut au contenu, boutons du menu, images agrandissables).
+- Les ancres sont décalées sous la barre de navigation ; sa hauteur est actualisée
+  lorsque sa taille change. Le titre de la page d'accueil reprend le `\title` LaTeX.
 - Contrastes et focus visibles ; styles adaptés aux petits écrans (menu non collant, mise en page en une colonne).
 - Le choix de police est mémorisé dans `localStorage` (repli silencieux s'il est indisponible).
 - Navigateurs récents requis : MathML, `<dialog>`, `:scope`, SVG interactif.
