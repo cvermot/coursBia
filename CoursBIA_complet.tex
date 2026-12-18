@@ -49,6 +49,7 @@
 	\usepackage{fp}
 	\usepackage{ifthen}
 	\usepackage{gensymb}
+	\usepackage{morse-simple}
 	
 	\input{./param/external.tex}
 	\input{./commun/commun.tex}
@@ -255,7 +256,7 @@
 	\section{Préface}	
 	Ce document vise à apporter les connaissances de base nécessaires au passage de l'examen BIA. À ce jour (\today), ce document est en cours de rédaction et doit être considéré comme partiel.
 
-	Enfin, ce document est destiné à évoluer. Par ailleurs, je suis ouvert à toutes les critiques ou commentaires constructifs concernant ce document, sur le fond comme sur la forme. N'hésitez donc pas à me contacter concernant toute erreur, omission, faute d'orthographe ou manque dans ce document, préférentiellement via la page \href{https://github.com/cvermot/coursBia/discussions}{Discussions} du projet \href{https://github.com/cvermot/coursBia}{GitHub}\footnote{\url{https://github.com/cvermot/coursBia}} de ce cours (la création d'une discussion nécessite un compte sur GitHub). Alternativement, vous pouvez également me contacter via l'adresse suivante : bia@vermot.net.
+	Enfin, ce document est destiné à évoluer. Par ailleurs, je suis ouvert à toutes les critiques ou commentaires constructifs concernant ce document, sur le fond comme sur la forme. N'hésitez donc pas à me contacter concernant toute erreur, omission, faute d'orthographe ou manque dans ce document, préférentiellement via la page \href{https://github.com/cvermot/coursBia/discussions}{Discussions} du projet \href{https://github.com/cvermot/coursBia}{GitHub}\ifdefined\versionHtml\else\footnote{\url{https://github.com/cvermot/coursBia}}/fi de ce cours (la création d'une discussion nécessite un compte sur GitHub). Alternativement, vous pouvez également me contacter via l'adresse suivante : bia@vermot.net.
 	
 	\ifdefined\activerrelease 
 	\else
@@ -306,7 +307,7 @@
 		\end{itemize}
 	\fi
 	
-	Les différentes versions PDF sont disponibles en téléchargement sur la page \href{https://github.com/cvermot/coursBia/releases/latest}{GitHub du cours}\footnote{\url{https://github.com/cvermot/coursBia/releases/latest}}.
+	Les différentes versions PDF sont disponibles en téléchargement sur la page \href{https://github.com/cvermot/coursBia/releases/latest}{GitHub du cours}\ifdefined\versionHtml\else\footnote{\url{https://github.com/cvermot/coursBia/releases/latest}}\fi.
 	
 	\section{Note sur l'utilisation de l'IA générative}
 	Pour la rédaction des textes de ce document, il n'a pas été fait usage d'IA générative ou d'IA sous quelque autre forme que ce soit.
@@ -417,9 +418,15 @@
 	\fi
 	
 	\chapter{Fiches pratiques}
+	
+		\newpage
 		\input{Annexes/tableauDesUnites.tex}
 	
+		\newpage
 		\input{Annexes/tableauAlphabetRadio.tex}
+		
+		\newpage
+		\input{Annexes/codeMorse.tex}
 	
 	\ifdefined\activerrelease 
 	\else
