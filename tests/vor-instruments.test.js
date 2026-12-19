@@ -93,7 +93,14 @@ test("l'ILS indique la correction et masque ses aiguilles sans réception", () =
   });
   const window = {}, document = { createElement: element };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
-  const instrument = new window.Instruments.InstrumentIls(element());
+  const conteneur = element();
+  const instrument = new window.Instruments.InstrumentIls(conteneur);
+  const couches = conteneur.children.map((child) => child.src);
+  assert.ok(couches.includes("img/ils/ils_case_fixed.svg"));
+  assert.ok(couches.includes("img/ils/ils_hand_nav.svg"));
+  assert.ok(couches.includes("img/ils/ils_hand_gs.svg"));
+  assert.ok(couches.indexOf("img/ils/ils_case_fixed.svg") < couches.indexOf("img/ils/ils_hand_nav.svg"));
+  assert.ok(couches.indexOf("img/ils/ils_case_fixed.svg") < couches.indexOf("img/ils/ils_hand_gs.svg"));
   instrument.maj({ disponible: true, localizerDeg: 1, glideDeg: -0.3 });
   assert.ok(instrument.nav.style.transform.startsWith("translateX(-"));
   assert.ok(instrument.gs.style.transform.startsWith("translateY(-"));

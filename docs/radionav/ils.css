@@ -1,15 +1,18 @@
 header a { color: #fff; }
 .ils-page { align-items: flex-start; }
 #profil-cadre { margin-bottom: 10px; }
-#profil { position: relative; overflow: hidden; background: #fff; touch-action: none; }
+#profil { position: relative; overflow: hidden; width: min(100%, 61.5vh); background: #fff; touch-action: none; }
 #profil-image { display: block; width: 100%; }
 #avion-profil { position: absolute; width: 8%; min-width: 24px; transform: translate(-50%, -50%); cursor: move; touch-action: none; filter: drop-shadow(0 0 2px #fff); }
 .approche-surimpression { position: absolute; pointer-events: none; transform-origin: 0 0; }
 #carte > .fond { position: absolute; inset: 0; }
-#zone-carte { width: 100%; height: min(60vh, 650px); }
+#zone-carte { width: 100%; height: clamp(200px, 32vh, 500px); }
 #commandes-ils { margin-top: 10px; }
 .instruments-ils { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; }
 .instruments-ils .instrument { overflow: hidden; }
+@media (min-width: 1200px) {
+  .ils-page > aside { width: 762px; }
+}
 @media (max-width: 600px) {
   .zoom-controles { position: relative; top: auto; left: auto; }
   #zone-carte { height: 45vh; }

@@ -111,12 +111,12 @@
       this.el = conteneur;
       this.el.classList.add("instrument");
       couche(this.el, "img/ils/ils_face.svg");
+      couche(this.el, "img/ils/ils_case_fixed.svg");
       this.nav = couche(this.el, "img/ils/ils_hand_nav.svg");
       this.gs = couche(this.el, "img/ils/ils_hand_gs.svg");
       this.flagNav = couche(this.el, "img/ils/ils_flag_nav.svg");
       this.flagGs = couche(this.el, "img/ils/ils_flag_gs.svg");
       couche(this.el, "img/ils/ils_case.svg");
-      couche(this.el, "img/ils/ils_case_fixed.svg");
     }
     maj({ disponible, localizerDeg, glideDeg }) {
       const limite = (valeur) => Math.max(-1, Math.min(1, valeur));
