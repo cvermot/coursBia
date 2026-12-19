@@ -25,3 +25,5 @@ Les scénarios JavaScript de `scenarios/` définissent la carte, ses dimensions 
 ## Prototype ILS
 
 Le prototype LFBD 23 superpose les extraits IAC à la carte VFR à partir de deux repères communs : le terrain et la pointe du lac d'Hourtin. Le profil conserve le sens du document IAC : le FAF est à droite et la piste à gauche. Son échelle est approximative : la distance de 8,9 NM DME BD au FAF est assimilée à la distance au seuil.
+
+Dans un scénario ILS, `carte.zoomInitial` règle le facteur de zoom initial entre 1 et 4 (1 par défaut). La vue est initialement centrée entre l'avion et le seuil, dans la limite des bords de la carte. Les boutons de zoom conservent le centre visible ; « Vue entière » revient au facteur 1.

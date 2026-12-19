@@ -63,9 +63,13 @@
     champ("pente", arrondi(etat.pente, 2));
     champ("taux", arrondi(etat.taux));
   }
-  function agrandir() {
+  function agrandir(centre) {
     const carte = approche.carte;
     const zone = $("zone-carte");
+    centre ??= {
+      x: (zone.scrollLeft + zone.clientWidth / 2) / echelle,
+      y: (zone.scrollTop + zone.clientHeight / 2) / echelle,
+    };
     const base = Math.min(zone.clientWidth / carte.largeur, zone.clientHeight / carte.hauteur);
     echelle = base * zoom;
     $("carte").style.width = `${carte.largeur}px`;
@@ -73,6 +77,8 @@
     $("carte").style.transform = `scale(${echelle})`;
     $("carte-etendue").style.width = `${carte.largeur * echelle}px`;
     $("carte-etendue").style.height = `${carte.hauteur * echelle}px`;
+    zone.scrollLeft = centre.x * echelle - zone.clientWidth / 2;
+    zone.scrollTop = centre.y * echelle - zone.clientHeight / 2;
     $("zoom-valeur").textContent = `${Math.round(zoom * 100)} %`;
     $("zoom-moins").disabled = zoom <= 1;
     $("zoom-plus").disabled = zoom >= 4;
@@ -92,8 +98,11 @@
       transform: `matrix(${overlay.a}, ${overlay.b}, ${-overlay.b}, ${overlay.a}, ${overlay.x}, ${overlay.y})`,
     });
     $("profil-image").src = `img/${sc.image}-plan.svg`;
-    zoom = 1;
-    agrandir();
+    zoom = carte.zoomInitial ?? 1;
+    if (!Number.isFinite(zoom) || zoom < 1 || zoom > 4) {
+      throw new RangeError("Le zoom initial de la carte doit être compris entre 1 et 4.");
+    }
+    agrandir({ x: (etat.x + carte.seuilX) / 2, y: (etat.y + carte.seuilY) / 2 });
     rendre();
   }
   function avancer(instant) {
@@ -165,7 +174,7 @@
   for (const [id, delta] of [["zoom-moins", -0.5], ["zoom-plus", 0.5], ["zoom-reset", 0]]) {
     $(id).addEventListener("click", () => { zoom = delta ? borne(zoom + delta, 1, 4) : 1; agrandir(); });
   }
-  window.addEventListener("resize", agrandir);
+  window.addEventListener("resize", () => agrandir());
   document.addEventListener("visibilitychange", () => { if (document.hidden && animation !== null) pause("Onglet masqué : vol en pause"); });
   for (const [id, key] of [["vitesse", "vitesse"], ["cap", "capDeg"], ["altitude", "altitudeFt"], ["pente", "pente"], ["taux", "taux"]]) {
     $(id).addEventListener("input", (e) => {

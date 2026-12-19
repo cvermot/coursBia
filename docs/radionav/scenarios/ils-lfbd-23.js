@@ -18,6 +18,7 @@ const distanceFafLfbd23 = 8.9;
     image: "img/ils-lfbd.png",
     largeur: 1536,
     hauteur: 1303,
+    zoomInitial: 2,
     seuilX: 720,
     seuilY: 903,
     pxParNm: Math.hypot(fafLfbd23.x - 720, fafLfbd23.y - 903) / distanceFafLfbd23,
