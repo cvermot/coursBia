@@ -7,6 +7,9 @@ header a { color: #fff; }
 .approche-surimpression { position: absolute; pointer-events: none; transform-origin: 0 0; }
 #carte > .fond { position: absolute; inset: 0; }
 #zone-carte { width: 100%; height: clamp(200px, 32vh, 500px); }
+#vue-3d { margin-top: 10px; }
+#vue-3d summary { cursor: pointer; font-weight: bold; }
+#vue-3d-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 8px; }
 #commandes-ils { margin-top: 10px; }
 .instruments-ils { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; }
 .instruments-ils .instrument { overflow: hidden; }

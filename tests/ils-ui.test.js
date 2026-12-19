@@ -5,7 +5,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const IlsNav = require("../docs/radionav/js/ils-nav.js");
 
-function demarrer(zoomInitial) {
+function demarrer(zoomInitial, dessiner = () => {}) {
   const elements = new Map();
   function element(id) {
     if (!elements.has(id)) {
@@ -27,7 +27,7 @@ function demarrer(zoomInitial) {
     depart: { distanceNm: 10, vitesseKt: 120 },
   };
   const window = {
-    IlsNav, Nav: {}, ILS_APPROCHES: [approche],
+    IlsNav, Nav: {}, ILS_APPROCHES: [approche], VueIls3d: { dessiner },
     Instruments: Object.fromEntries(["Ils", "Vsi", "Asi", "Hi", "Alt"].map((nom) => [`Instrument${nom}`, Instrument])),
     addEventListener() {},
   };
@@ -55,4 +55,20 @@ test("le zoom initial est facultatif et rejette les valeurs hors limites", () =>
   assert.equal(demarrer(undefined)("zoom-valeur").textContent, "100 %");
   assert.throws(() => demarrer(5), /zoom initial.*entre 1 et 4/i);
   assert.throws(() => demarrer(NaN), /zoom initial.*entre 1 et 4/i);
+});
+
+test("la vue cockpit ne se dessine que si elle est ouverte et suit les commandes", () => {
+  const dessins = [];
+  const element = demarrer(2, (...args) => dessins.push(args));
+  assert.equal(dessins.length, 0);
+  element("vue-3d").open = true;
+  element("vue-3d").listeners.toggle();
+  assert.equal(dessins.length, 1);
+  assert.equal(dessins[0][2].distanceNm, 10);
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 2500 } });
+  assert.equal(dessins.length, 2);
+  assert.equal(dessins[1][2].altitudeFt, 2500);
+  element("vue-3d").open = false;
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 2000 } });
+  assert.equal(dessins.length, 2);
 });

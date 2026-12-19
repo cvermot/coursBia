@@ -27,3 +27,5 @@ Les scénarios JavaScript de `scenarios/` définissent la carte, ses dimensions 
 Le prototype LFBD 23 superpose les extraits IAC à la carte VFR à partir de deux repères communs : le terrain et la pointe du lac d'Hourtin. Le profil conserve le sens du document IAC : le FAF est à droite et la piste à gauche. Son échelle est approximative : la distance de 8,9 NM DME BD au FAF est assimilée à la distance au seuil.
 
 Dans un scénario ILS, `carte.zoomInitial` règle le facteur de zoom initial entre 1 et 4 (1 par défaut). La vue est initialement centrée entre l'avion et le seuil, dans la limite des bords de la carte. Les boutons de zoom conservent le centre visible ; « Vue entière » revient au facteur 1.
+
+La vue cockpit 3D facultative représente une piste indicative de 3 000 × 45 m, le plan vertical du localizer en bleu et le plan de descente du glide en orange. La perspective suit la position, l'altitude et le cap de l'avion et utilise la pente du scénario ; elle suppose une caméra horizontale et un sol plat, sans relief ni obstacles. Les surfaces sont des repères géométriques simplifiés, pas une représentation de la couverture radio.

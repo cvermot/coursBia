@@ -1,5 +1,5 @@
 (function () {
-  const { Nav, IlsNav, Instruments, ILS_APPROCHES } = window;
+  const { Nav, IlsNav, Instruments, ILS_APPROCHES, VueIls3d } = window;
   const $ = (id) => document.getElementById(id);
   if (!ILS_APPROCHES?.length) {
     $("calibration-manquante").hidden = false;
@@ -57,6 +57,9 @@
     instruments.asi.maj({ vitesseKt: etat.vitesse });
     instruments.hi.maj({ capDeg: etat.capDeg });
     instruments.alt.maj({ altitudeFt: etat.altitudeFt });
+    if ($("vue-3d").open) {
+      VueIls3d.dessiner($("vue-3d-canvas"), approche, { ...c, altitudeFt: etat.altitudeFt, capDeg: etat.capDeg });
+    }
     champ("vitesse", arrondi(etat.vitesse, 1));
     champ("cap", arrondi(etat.capDeg, 1));
     champ("altitude", arrondi(etat.altitudeFt));
@@ -174,7 +177,8 @@
   for (const [id, delta] of [["zoom-moins", -0.5], ["zoom-plus", 0.5], ["zoom-reset", 0]]) {
     $(id).addEventListener("click", () => { zoom = delta ? borne(zoom + delta, 1, 4) : 1; agrandir(); });
   }
-  window.addEventListener("resize", () => agrandir());
+  $("vue-3d").addEventListener("toggle", () => { if ($("vue-3d").open) rendre(); });
+  window.addEventListener("resize", () => { agrandir(); rendre(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && animation !== null) pause("Onglet masqué : vol en pause"); });
   for (const [id, key] of [["vitesse", "vitesse"], ["cap", "capDeg"], ["altitude", "altitudeFt"], ["pente", "pente"], ["taux", "taux"]]) {
     $(id).addEventListener("input", (e) => {

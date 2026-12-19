@@ -48,6 +48,11 @@
         </div></div>
       </section>
     </div>
+    <details class="boite" id="vue-3d">
+      <summary>Vue cockpit 3D (prototype)</summary>
+      <canvas id="vue-3d-canvas" role="img" aria-label="Perspective de la piste et des plans ILS depuis l'avion"></canvas>
+      <p class="petit">Bleu : plan vertical du localizer. Orange : plan de descente du glide. Leur intersection correspond à la trajectoire idéale. Piste indicative, sans relief ni assiette : ne pas utiliser pour la navigation.</p>
+    </details>
     <section class="boite" id="commandes-ils">
       <h2>Commandes de vol</h2>
       <div class="ligne">
@@ -84,6 +89,7 @@
 <script src="js/nav.js"></script>
 <script src="js/instruments.js"></script>
 <script src="js/ils-nav.js"></script>
+<script src="js/ils-vue-3d.js"></script>
 <script src="scenarios/ils-lfbd-23.js"></script>
 <script src="js/ils.js"></script>
 </body>
