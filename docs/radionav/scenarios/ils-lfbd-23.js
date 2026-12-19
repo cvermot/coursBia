@@ -1,0 +1,35 @@
+(window.ILS_APPROCHES = window.ILS_APPROCHES || []).push({
+  id: "lfbd-23",
+  nom: "LFBD ILS 23",
+  image: "ils-lfbd-23",
+  capDeg: 225,
+  penteDeg: 3,
+  altitudeSeuilFt: 151,
+  hauteurSeuilFt: 0,
+  carte: {
+    image: "img/ils-lfbd.png",
+    largeur: 1536,
+    hauteur: 1303,
+    seuilX: 352,
+    seuilY: 409,
+    pxParNm: 15,
+  },
+  surimpression: {
+    x: 2,
+    y: -1,
+    largeur: 681,
+    hauteur: 527,
+  },
+  profil: {
+    largeur: 383,
+    hauteur: 125,
+    seuilX: 120,
+    seuilY: 99,
+    pxParNm: 15.5,
+    pxParFt: 0.0225,
+  },
+  depart: {
+    distanceNm: 10,
+    vitesseKt: 120,
+  },
+});

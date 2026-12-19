@@ -106,6 +106,56 @@
     }
   }
 
+  class InstrumentIls {
+    constructor(conteneur) {
+      this.el = conteneur;
+      this.el.classList.add("instrument");
+      couche(this.el, "img/ils/ils_face.svg");
+      this.nav = couche(this.el, "img/ils/ils_hand_nav.svg");
+      this.gs = couche(this.el, "img/ils/ils_hand_gs.svg");
+      this.flagNav = couche(this.el, "img/ils/ils_flag_nav.svg");
+      this.flagGs = couche(this.el, "img/ils/ils_flag_gs.svg");
+      couche(this.el, "img/ils/ils_case.svg");
+      couche(this.el, "img/ils/ils_case_fixed.svg");
+    }
+    maj({ disponible, localizerDeg, glideDeg }) {
+      const limite = (valeur) => Math.max(-1, Math.min(1, valeur));
+      // L'aiguille indique la direction de correction, opposée à l'erreur.
+      this.nav.style.transform = `translateX(${limite(-localizerDeg / 2.5) * 20}%)`;
+      this.gs.style.transform = `translateY(${limite(glideDeg / 0.7) * 20}%)`;
+      this.nav.style.visibility = this.gs.style.visibility = disponible ? "visible" : "hidden";
+      this.flagNav.style.visibility = this.flagGs.style.visibility = disponible ? "hidden" : "visible";
+    }
+  }
+
+  class InstrumentVsi {
+    constructor(conteneur) {
+      conteneur.classList.add("instrument");
+      couche(conteneur, "img/vsi/vsi_face.svg");
+      this.aiguille = couche(conteneur, "img/vsi/vsi_hand.svg");
+      couche(conteneur, "img/vsi/vsi_case.svg");
+    }
+    maj({ tauxFtMin }) {
+      tourne(this.aiguille, Math.max(-2000, Math.min(2000, tauxFtMin)) * 0.086);
+    }
+  }
+
+  class InstrumentAsi {
+    constructor(conteneur) {
+      conteneur.classList.add("instrument");
+      couche(conteneur, "img/asi/asi_face.svg");
+      this.aiguille = couche(conteneur, "img/asi/asi_hand.svg");
+      couche(conteneur, "img/asi/asi_case.svg");
+    }
+    maj({ vitesseKt }) {
+      const v = Math.max(0, Math.min(235, vitesseKt));
+      const angle = v < 40 ? 0.9 * v : v < 70 ? 36 + 1.8 * (v - 40)
+        : v < 130 ? 90 + 2 * (v - 70) : v < 160 ? 210 + 1.8 * (v - 130)
+          : 264 + 1.2 * (v - 160);
+      tourne(this.aiguille, angle);
+    }
+  }
+
   class InstrumentAdf {
     constructor(conteneur, { onRose }) {
       this.el = conteneur;
@@ -152,5 +202,5 @@
     }
   }
 
-  root.Instruments = { InstrumentVor, InstrumentHi, InstrumentAlt, InstrumentAdf };
+  root.Instruments = { InstrumentVor, InstrumentHi, InstrumentAlt, InstrumentAdf, InstrumentIls, InstrumentVsi, InstrumentAsi };
 })(window);

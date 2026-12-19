@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur d'approche ILS — Cours BIA</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ils.css">
+</head>
+<body>
+<header>
+  <h1>Simulateur d'approche ILS</h1>
+  <label>Approche <select id="approche"></select></label>
+  <a href="index.html">Simulateur VOR / NDB</a>
+  <details class="aide">
+    <summary>Aide et sources</summary>
+    <div class="aide-contenu">
+      <p>Déplacez l'avion sur la carte ou sur le profil. Le vol sans vent utilise une vitesse sol égale à la vitesse indiquée. La pente est positive en descente ; le variomètre affiche une vitesse verticale négative en descente.</p>
+      <p>Le modèle est simplifié et ne doit pas être utilisé pour la navigation réelle. Le relief et les masques radio ne sont pas simulés.</p>
+      <p>Cartes : IGN OACI 1/500 000, édition 2026 ; extraits IAC du SIA, cycle AIRAC du 26 novembre 2026. Instruments : SVG adaptés de <a href="https://github.com/marek-cel/QFlightinstruments">QFlightInstruments</a>, licence MIT.</p>
+    </div>
+  </details>
+</header>
+<p id="calibration-manquante" class="boite" role="alert" hidden>Simulation indisponible : le calage des cartes et des profils reste à établir.</p>
+<main class="ils-page">
+  <div class="espace-carte">
+    <div class="boite" id="profil-cadre">
+      <h2>Profil de l'approche</h2>
+      <div id="profil">
+        <img id="profil-image" alt="Profil de l'approche">
+        <img id="avion-profil" src="img/vueLateraleAvion.svg" alt="Déplacer l'avion sur le profil" draggable="false">
+      </div>
+    </div>
+    <div class="cadre-carte">
+      <div class="ligne zoom-controles">
+        <button id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
+        <output id="zoom-valeur">100 %</output>
+        <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
+        <button id="zoom-reset" type="button">Vue entière</button>
+        <button id="masquer-carte" type="button" aria-pressed="false">Masquer la carte</button>
+        <label>Surimpression <select id="surimpression"><option value="axe">Carte d'approche</option><option value="traj">Trajectoire seule</option></select></label>
+      </div>
+      <section id="zone-carte" aria-label="Carte de l'approche">
+        <div id="carte-etendue"><div id="carte">
+          <img class="fond" id="fond-carte" alt="">
+          <img class="approche-surimpression" id="carte-approche" alt="">
+          <div id="avion"><img src="img/silhouetteAvion.svg" alt="Déplacer l'avion sur la carte" draggable="false"></div>
+        </div></div>
+      </section>
+    </div>
+    <section class="boite" id="commandes-ils">
+      <h2>Commandes de vol</h2>
+      <div class="ligne">
+        <label>Vitesse indiquée <input id="vitesse" type="number" min="1" max="235" step="1" value="120"> kt</label>
+        <label>Cap <input id="cap" type="number" min="0" max="360" step="0.1"> °</label>
+        <label>Altitude <input id="altitude" type="number" min="0" max="30000" step="1"> ft</label>
+      </div>
+      <div class="ligne">
+        <label>Pente de descente <input id="pente" type="number" min="-15" max="15" step="0.01"> °</label>
+        <label>Taux de descente <input id="taux" type="number" min="-2000" max="2000" step="1"> ft/min</label>
+        <label><input id="lier" type="checkbox" checked> Conserver la pente si la vitesse change</label>
+      </div>
+      <div class="ligne">
+        <button id="vol" type="button" aria-pressed="false">▶ Avancer</button>
+        <label>Facteur de simulation <input id="facteur" type="number" min="0.5" max="10" step="0.5" value="1"> ×</label>
+        <span id="etat-vol" aria-live="polite">En pause</span>
+      </div>
+      <p class="petit">Simulation pédagogique simplifiée : ne pas utiliser pour la navigation réelle.</p>
+    </section>
+  </div>
+  <aside>
+    <section class="boite">
+      <h2>Instruments</h2>
+      <div class="instruments-ils">
+        <div><div id="inst-ils"></div><div class="legende">ILS</div></div>
+        <div><div id="inst-vsi"></div><div class="legende">Variomètre</div></div>
+        <div><div id="inst-asi"></div><div class="legende">Anémomètre</div></div>
+        <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
+        <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
+      </div>
+    </section>
+  </aside>
+</main>
+<script src="js/nav.js"></script>
+<script src="js/instruments.js"></script>
+<script src="js/ils-nav.js"></script>
+<script src="scenarios/ils-lfbd-23.js"></script>
+<script src="js/ils.js"></script>
+</body>
+</html>
