@@ -14,6 +14,8 @@ const distanceFafLfbd23 = 8.9;
   penteDeg: 3,
   altitudeSeuilFt: 151,
   hauteurSeuilFt: 0,
+  // Direction approximative de BMC depuis le seuil, distance calée à 1,6 NM.
+  vorDme: { indicatif: "BMC", frequence: 113.75, estNm: -1.241, nordNm: -1.010, altitudeFt: 161, obsDeg: 225 },
   carte: {
     image: "img/ils-lfbd.png",
     largeur: 1536,

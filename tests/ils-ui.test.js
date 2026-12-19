@@ -4,13 +4,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const IlsNav = require("../docs/radionav/js/ils-nav.js");
+const Nav = require("../docs/radionav/js/nav.js");
 
-function demarrer(zoomInitial, dessiner = () => {}) {
+function demarrer(zoomInitial, vorDme, overrides = {}) {
   const elements = new Map();
   function element(id) {
     if (!elements.has(id)) {
       elements.set(id, {
-        style: {}, value: id === "surimpression" ? "axe" : "", scrollLeft: 0, scrollTop: 0,
+        id, style: {}, value: id === "surimpression" ? "axe" : "", scrollLeft: 0, scrollTop: 0,
         clientWidth: 400, clientHeight: 300, listeners: {},
         addEventListener(type, fn) { this.listeners[type] = fn; },
         setAttribute() {}, add() {}, querySelector() { return element(`${id}-img`); },
@@ -18,22 +19,27 @@ function demarrer(zoomInitial, dessiner = () => {}) {
     }
     return elements.get(id);
   }
-  const Instrument = class { maj() {} };
+  const instruments = {};
+  const Instrument = class {
+    constructor(el, options) { this.options = options; instruments[el.id] = this; }
+    maj(valeur) { this.valeur = valeur; }
+  };
   const approche = {
     id: "test", nom: "Test", image: "test", capDeg: 180, penteDeg: 3,
     altitudeSeuilFt: 0, hauteurSeuilFt: 0,
     carte: { largeur: 1000, hauteur: 1000, seuilX: 500, seuilY: 600, pxParNm: 20, zoomInitial },
     surimpression: {}, profil: { largeur: 100, hauteur: 100, seuilX: 0, seuilY: 0, altitudeSeuilFt: 0, pxParNm: 1, pxParFt: 1 },
-    depart: { distanceNm: 10, vitesseKt: 120 },
+    depart: { distanceNm: 10, vitesseKt: 120 }, vorDme, ...overrides,
   };
   const window = {
-    IlsNav, Nav: {}, ILS_APPROCHES: [approche], VueIls3d: { dessiner },
-    Instruments: Object.fromEntries(["Ils", "Vsi", "Asi", "Hi", "Alt"].map((nom) => [`Instrument${nom}`, Instrument])),
+    IlsNav, Nav, ILS_APPROCHES: [approche],
+    Instruments: Object.fromEntries(["Ils", "Vsi", "Asi", "Hi", "Alt", "Vor"].map((nom) => [`Instrument${nom}`, Instrument])),
     addEventListener() {},
   };
   const document = { getElementById: element, addEventListener() {} };
   const script = fs.readFileSync(path.join(__dirname, "../docs/radionav/js/ils.js"), "utf8");
   vm.runInNewContext(script, { window, document, Option: class {}, cancelAnimationFrame() {} });
+  element.instruments = instruments;
   return element;
 }
 
@@ -57,18 +63,32 @@ test("le zoom initial est facultatif et rejette les valeurs hors limites", () =>
   assert.throws(() => demarrer(NaN), /zoom initial.*entre 1 et 4/i);
 });
 
-test("la vue cockpit ne se dessine que si elle est ouverte et suit les commandes", () => {
-  const dessins = [];
-  const element = demarrer(2, (...args) => dessins.push(args));
-  assert.equal(dessins.length, 0);
-  element("vue-3d").open = true;
-  element("vue-3d").listeners.toggle();
-  assert.equal(dessins.length, 1);
-  assert.equal(dessins[0][2].distanceNm, 10);
-  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 2500 } });
-  assert.equal(dessins.length, 2);
-  assert.equal(dessins[1][2].altitudeFt, 2500);
-  element("vue-3d").open = false;
-  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 2000 } });
-  assert.equal(dessins.length, 2);
+test("le VOR-DME est masqué sans balise, et suit l'altitude et l'OBS avec une balise", () => {
+  assert.equal(demarrer(1)("ensemble-vor").hidden, true);
+  const balise = { indicatif: "TEST", frequence: 113.75, estNm: 0, nordNm: 0, altitudeFt: 0, obsDeg: 180 };
+  const element = demarrer(1, balise);
+  assert.equal(element("ensemble-vor").hidden, false);
+  assert.equal(element("vor-identite").textContent, "VOR TEST 113.75 MHz");
+  assert.equal(element("vor-obs").value, 180);
+  assert.equal(element("vor-dme").textContent, "10.0");
+  assert.equal(element.instruments["inst-vor"].valeur.indication.versus, "TO");
+  element("vor-obs").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 270 } });
+  assert.equal(element("vor-obs").value, 270);
+  assert.equal(element.instruments["inst-vor"].valeur.indication.flag, true);
+  element.instruments["inst-vor"].options.onObs(180);
+  assert.equal(element("vor-obs").value, 180);
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 10000 } });
+  assert.equal(element("vor-dme").textContent, "10.1");
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 0 } });
+  assert.equal(element("vor-dme").textContent, "---");
+  assert.equal(element.instruments["inst-vor"].valeur.indication.flag, true);
+});
+
+test("au seuil 23 le DME BMC indique 1,6 NM", () => {
+  const balise = { indicatif: "BMC", frequence: 113.75, estNm: -1.241, nordNm: -1.010, altitudeFt: 161, obsDeg: 225 };
+  const element = demarrer(1, balise, {
+    altitudeSeuilFt: 151, depart: { distanceNm: 0, vitesseKt: 120 },
+  });
+  assert.equal(element("vor-dme").textContent, "1.6");
+  assert.equal(element.instruments["inst-vor"].valeur.indication.flag, false);
 });

@@ -48,11 +48,6 @@
         </div></div>
       </section>
     </div>
-    <details class="boite" id="vue-3d">
-      <summary>Vue cockpit 3D (prototype)</summary>
-      <canvas id="vue-3d-canvas" role="img" aria-label="Perspective de la piste et des plans ILS depuis l'avion"></canvas>
-      <p class="petit">Bleu : plan vertical du localizer. Orange : plan de descente du glide. Leur intersection correspond à la trajectoire idéale. Piste indicative, sans relief ni assiette : ne pas utiliser pour la navigation.</p>
-    </details>
     <section class="boite" id="commandes-ils">
       <h2>Commandes de vol</h2>
       <div class="ligne">
@@ -82,6 +77,13 @@
         <div><div id="inst-asi"></div><div class="legende">Anémomètre</div></div>
         <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
         <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
+        <div id="ensemble-vor" hidden>
+          <div id="inst-vor"></div>
+          <div class="legende">
+            <span id="vor-identite"></span> · OBS <input id="vor-obs" type="number" min="0" max="359" step="1" aria-label="OBS VOR"> °
+            <div class="dme">DME <output id="vor-dme">---</output> NM</div>
+          </div>
+        </div>
       </div>
     </section>
   </aside>
@@ -89,7 +91,6 @@
 <script src="js/nav.js"></script>
 <script src="js/instruments.js"></script>
 <script src="js/ils-nav.js"></script>
-<script src="js/ils-vue-3d.js"></script>
 <script src="scenarios/ils-lfbd-23.js"></script>
 <script src="js/ils.js"></script>
 </body>

@@ -1,5 +1,5 @@
 (function () {
-  const { Nav, IlsNav, Instruments, ILS_APPROCHES, VueIls3d } = window;
+  const { Nav, IlsNav, Instruments, ILS_APPROCHES } = window;
   const $ = (id) => document.getElementById(id);
   if (!ILS_APPROCHES?.length) {
     $("calibration-manquante").hidden = false;
@@ -10,7 +10,7 @@
   const arrondi = (v, n = 0) => Math.round(v * 10 ** n) / 10 ** n;
   const select = $("approche");
   let approche, etat, animation = null, dernierInstant = null;
-  let zoom = 1, echelle = 1, carteMasquee = false;
+  let zoom = 1, echelle = 1, carteMasquee = false, obsDeg = 0;
   const instruments = {
     ils: new Instruments.InstrumentIls($("inst-ils")),
     vsi: new Instruments.InstrumentVsi($("inst-vsi")),
@@ -18,6 +18,9 @@
     hi: new Instruments.InstrumentHi($("inst-hi")),
     alt: new Instruments.InstrumentAlt($("inst-alt")),
   };
+  instruments.vor = new Instruments.InstrumentVor($("inst-vor"), {
+    onObs: (valeur) => { obsDeg = Nav.norm360(valeur); rendre(); },
+  });
 
   function coordonnees() {
     return IlsNav.coordonnees((etat.x - approche.carte.seuilX) / approche.carte.pxParNm,
@@ -57,8 +60,23 @@
     instruments.asi.maj({ vitesseKt: etat.vitesse });
     instruments.hi.maj({ capDeg: etat.capDeg });
     instruments.alt.maj({ altitudeFt: etat.altitudeFt });
-    if ($("vue-3d").open) {
-      VueIls3d.dessiner($("vue-3d-canvas"), approche, { ...c, altitudeFt: etat.altitudeFt, capDeg: etat.capDeg });
+    if (approche.vorDme) {
+      const bal = approche.vorDme, carte = approche.carte;
+      const position = { x: carte.seuilX + bal.estNm * carte.pxParNm,
+        y: carte.seuilY - bal.nordNm * carte.pxParNm };
+      const sol = Nav.distanceSolKm(position, etat, Nav.KM_PAR_NM / carte.pxParNm);
+      const hauteurM = Nav.ftVersM(etat.altitudeFt - bal.altitudeFt);
+      const porteeMaxNm = Nav.porteeNm(etat.altitudeFt - approche.altitudeSeuilFt)
+        + Nav.porteeNm(bal.altitudeFt - approche.altitudeSeuilFt);
+      const indicationVor = Nav.indicationVor({
+        radialeDeg: Nav.radiale(position, etat), obsDeg, frequenceOk: true, distSolKm: sol, hauteurM, porteeMaxNm,
+      });
+      instruments.vor.maj({ obsDeg, indication: indicationVor });
+      const enPortee = porteeMaxNm >= Nav.kmVersNm(sol);
+      $("vor-dme").textContent = enPortee
+        ? Nav.kmVersNm(Nav.distanceObliqueKm(sol, Nav.ftVersM(etat.altitudeFt), Nav.ftVersM(bal.altitudeFt))).toFixed(1)
+        : "---";
+      champ("vor-obs", Math.round(obsDeg) % 360);
     }
     champ("vitesse", arrondi(etat.vitesse, 1));
     champ("cap", arrondi(etat.capDeg, 1));
@@ -90,6 +108,11 @@
     pause();
     approche = sc;
     const carte = sc.carte, overlay = sc.surimpression;
+    $("ensemble-vor").hidden = !sc.vorDme;
+    if (sc.vorDme) {
+      obsDeg = Nav.norm360(sc.vorDme.obsDeg ?? sc.capDeg);
+      $("vor-identite").textContent = `VOR ${sc.vorDme.indicatif} ${sc.vorDme.frequence.toFixed(2)} MHz`;
+    }
     etat = { ...positionCarte(sc.depart.distanceNm, 0), altitudeFt: IlsNav.altitudeIdeale(
       sc.depart.distanceNm, sc.altitudeSeuilFt, sc.hauteurSeuilFt, sc.penteDeg),
       capDeg: sc.capDeg, vitesse: sc.depart.vitesseKt, pente: sc.penteDeg,
@@ -177,8 +200,13 @@
   for (const [id, delta] of [["zoom-moins", -0.5], ["zoom-plus", 0.5], ["zoom-reset", 0]]) {
     $(id).addEventListener("click", () => { zoom = delta ? borne(zoom + delta, 1, 4) : 1; agrandir(); });
   }
-  $("vue-3d").addEventListener("toggle", () => { if ($("vue-3d").open) rendre(); });
-  window.addEventListener("resize", () => { agrandir(); rendre(); });
+  window.addEventListener("resize", () => agrandir());
+  $("vor-obs").addEventListener("input", (e) => {
+    if (e.target.validity.valid && Number.isFinite(e.target.valueAsNumber)) {
+      obsDeg = Nav.norm360(e.target.valueAsNumber);
+      rendre();
+    }
+  });
   document.addEventListener("visibilitychange", () => { if (document.hidden && animation !== null) pause("Onglet masqué : vol en pause"); });
   for (const [id, key] of [["vitesse", "vitesse"], ["cap", "capDeg"], ["altitude", "altitudeFt"], ["pente", "pente"], ["taux", "taux"]]) {
     $(id).addEventListener("input", (e) => {

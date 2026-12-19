@@ -37,6 +37,9 @@ test("LFBD 23 cale les deux cartes et place le seuil et le FAF sur le profil", (
   require("node:vm").runInNewContext(require("node:fs").readFileSync(file, "utf8"), { window });
   const approche = window.ILS_APPROCHES[0];
   assert.equal(approche.id, "lfbd-23");
+  const bmc = approche.vorDme;
+  const distanceAuSeuil = Math.hypot(bmc.estNm, bmc.nordNm, (bmc.altitudeFt - approche.altitudeSeuilFt) / 6076.12);
+  assert.ok(Math.abs(distanceAuSeuil - 1.6) < 0.001);
   for (const [source, cible] of [
     [{ x: 352, y: 409 }, { x: 720, y: 903 }],
     [{ x: 132, y: 119 }, { x: 302, y: 353 }],
