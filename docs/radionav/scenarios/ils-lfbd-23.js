@@ -1,3 +1,11 @@
+const calageLfbd23 = window.IlsNav.calageDeuxPoints(
+  { x: 352, y: 409 }, { x: 132, y: 119 },
+  { x: 720, y: 903 }, { x: 302, y: 353 },
+);
+const fafLfbd23 = window.IlsNav.appliquerCalage({ x: 441, y: 322 }, calageLfbd23);
+// La distance DME BD au FAF (8,9 NM) est assimilée à la distance au seuil.
+const distanceFafLfbd23 = 8.9;
+
 (window.ILS_APPROCHES = window.ILS_APPROCHES || []).push({
   id: "lfbd-23",
   nom: "LFBD ILS 23",
@@ -10,23 +18,23 @@
     image: "img/ils-lfbd.png",
     largeur: 1536,
     hauteur: 1303,
-    seuilX: 352,
-    seuilY: 409,
-    pxParNm: 15,
+    seuilX: 720,
+    seuilY: 903,
+    pxParNm: Math.hypot(fafLfbd23.x - 720, fafLfbd23.y - 903) / distanceFafLfbd23,
   },
   surimpression: {
-    x: 2,
-    y: -1,
-    largeur: 681,
-    hauteur: 527,
+    ...calageLfbd23,
+    largeur: 681.18127,
+    hauteur: 527.432,
   },
   profil: {
-    largeur: 383,
-    hauteur: 125,
+    largeur: 383.24099,
+    hauteur: 124.64453,
     seuilX: 120,
     seuilY: 99,
-    pxParNm: 15.5,
-    pxParFt: 0.0225,
+    altitudeSeuilFt: 151,
+    pxParNm: (275 - 120) / distanceFafLfbd23,
+    pxParFt: (99 - 35) / (3000 - 151),
   },
   depart: {
     distanceNm: 10,

@@ -21,3 +21,7 @@ L'ADF pointe vers la NDB relativement au nez de l'avion. La rose est fixe en mod
 Le nord de la carte est assimilé au nord magnétique. La portée VOR/DME est une approximation de visibilité radio basée sur la hauteur de l'avion au-dessus de la balise ; les masques de relief ne sont pas simulés. Les NDB sont reçus sur toute la carte, sans effets météorologiques.
 
 Les scénarios JavaScript de `scenarios/` définissent la carte, ses dimensions et son échelle, les balises et leurs coordonnées en pixels, types, fréquences, indicatifs et altitudes en mètres, ainsi que l'état initial de l'avion. `obsParDefaut` configure le cap OBS initial du récepteur VOR/DME (0° par défaut). Un scénario peut également configurer `adf.mode` (`standard`, `mobile`, `rmi`), `adf.verrouille` et `adf.frequenceParDefaut`. Il doit être référencé dans `index.html`.
+
+## Prototype ILS
+
+Le prototype LFBD 23 superpose les extraits IAC à la carte VFR à partir de deux repères communs : le terrain et la pointe du lac d'Hourtin. Le profil conserve le sens du document IAC : le FAF est à droite et la piste à gauche. Son échelle est approximative : la distance de 8,9 NM DME BD au FAF est assimilée à la distance au seuil.

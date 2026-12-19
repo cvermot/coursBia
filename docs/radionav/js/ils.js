@@ -45,8 +45,9 @@
     const c = coordonnees();
     $("avion").style.transform = `translate(${etat.x}px, ${etat.y}px) rotate(${etat.capDeg}deg)`;
     const profil = approche.profil;
-    $("avion-profil").style.top = `${100 * (profil.seuilY - (etat.altitudeFt - approche.altitudeSeuilFt) * profil.pxParFt) / profil.hauteur}%`;
-    $("avion-profil").style.left = `${100 * (profil.seuilX - c.distanceNm * profil.pxParNm) / profil.largeur}%`;
+    const pointProfil = IlsNav.positionProfil(c.distanceNm, etat.altitudeFt, profil);
+    $("avion-profil").style.top = `${100 * pointProfil.y / profil.hauteur}%`;
+    $("avion-profil").style.left = `${100 * pointProfil.x / profil.largeur}%`;
     const indication = IlsNav.indication({
       ...c, altitudeFt: etat.altitudeFt, altitudeSeuilFt: approche.altitudeSeuilFt,
       hauteurSeuilFt: approche.hauteurSeuilFt, penteDeg: approche.penteDeg,
@@ -87,7 +88,8 @@
     $("fond-carte").src = carte.image;
     $("carte-approche").src = `img/${sc.image}-${$("surimpression").value}.svg`;
     Object.assign($("carte-approche").style, {
-      left: `${overlay.x}px`, top: `${overlay.y}px`, width: `${overlay.largeur}px`, height: `${overlay.hauteur}px`,
+      left: "0", top: "0", width: `${overlay.largeur}px`, height: `${overlay.hauteur}px`,
+      transform: `matrix(${overlay.a}, ${overlay.b}, ${-overlay.b}, ${overlay.a}, ${overlay.x}, ${overlay.y})`,
     });
     $("profil-image").src = `img/${sc.image}-plan.svg`;
     zoom = 1;
@@ -142,11 +144,11 @@
     const r = $("profil").getBoundingClientRect(), p = approche.profil;
     const x = (e.clientX - r.left) / r.width * p.largeur;
     const y = (e.clientY - r.top) / r.height * p.hauteur;
-    const distance = (p.seuilX - x) / p.pxParNm;
-    const pos = positionCarte(distance, coordonnees().lateralNm);
+    const point = IlsNav.depuisProfil({ x, y }, p);
+    const pos = positionCarte(point.distanceNm, coordonnees().lateralNm);
     etat.x = borne(pos.x, 0, approche.carte.largeur);
     etat.y = borne(pos.y, 0, approche.carte.hauteur);
-    etat.altitudeFt = borne(approche.altitudeSeuilFt + (p.seuilY - y) / p.pxParFt, 0, 30000);
+    etat.altitudeFt = borne(point.altitudeFt, 0, 30000);
   });
 
   for (const sc of ILS_APPROCHES) select.add(new Option(sc.nom, sc.id));

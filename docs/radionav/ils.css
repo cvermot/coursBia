@@ -4,7 +4,7 @@ header a { color: #fff; }
 #profil { position: relative; overflow: hidden; background: #fff; touch-action: none; }
 #profil-image { display: block; width: 100%; }
 #avion-profil { position: absolute; width: 8%; min-width: 24px; transform: translate(-50%, -50%); cursor: move; touch-action: none; filter: drop-shadow(0 0 2px #fff); }
-.approche-surimpression { position: absolute; pointer-events: none; }
+.approche-surimpression { position: absolute; pointer-events: none; transform-origin: 0 0; }
 #carte > .fond { position: absolute; inset: 0; }
 #zone-carte { width: 100%; height: min(60vh, 650px); }
 #commandes-ils { margin-top: 10px; }

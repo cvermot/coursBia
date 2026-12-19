@@ -5,6 +5,28 @@
   const degres = (rad) => rad * 180 / Math.PI;
 
   const IlsNav = {
+    calageDeuxPoints(source1, source2, cible1, cible2) {
+      const sx = source2.x - source1.x, sy = source2.y - source1.y;
+      const tx = cible2.x - cible1.x, ty = cible2.y - cible1.y;
+      const denominateur = sx * sx + sy * sy;
+      if (!denominateur) throw new Error("Les points de calage doivent être distincts.");
+      const a = (sx * tx + sy * ty) / denominateur;
+      const b = (sx * ty - sy * tx) / denominateur;
+      return { a, b, x: cible1.x - a * source1.x + b * source1.y,
+        y: cible1.y - b * source1.x - a * source1.y };
+    },
+    appliquerCalage(point, calage) {
+      return { x: calage.a * point.x - calage.b * point.y + calage.x,
+        y: calage.b * point.x + calage.a * point.y + calage.y };
+    },
+    positionProfil(distanceNm, altitudeFt, profil) {
+      return { x: profil.seuilX + distanceNm * profil.pxParNm,
+        y: profil.seuilY - (altitudeFt - profil.altitudeSeuilFt) * profil.pxParFt };
+    },
+    depuisProfil(point, profil) {
+      return { distanceNm: (point.x - profil.seuilX) / profil.pxParNm,
+        altitudeFt: profil.altitudeSeuilFt + (profil.seuilY - point.y) / profil.pxParFt };
+    },
     tauxDescente(vitesseKt, penteDeg) {
       return vitesseKt * PIEDS_PAR_NM / 60 * Math.tan(radians(penteDeg));
     },

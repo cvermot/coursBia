@@ -31,16 +31,28 @@ test("indications centrées sur l'axe et le plan, signes opposés de part et d'a
   assert.equal(IlsNav.indication({ ...ref, distanceNm: -1, altitudeFt }).disponible, false);
 });
 
-test("le prototype LFBD 23 porte les repères de seuil et FAF fournis", () => {
-  const window = { ILS_APPROCHES: [] };
+test("LFBD 23 cale les deux cartes et place le seuil et le FAF sur le profil", () => {
+  const window = { ILS_APPROCHES: [], IlsNav };
   const file = require("node:path").join(__dirname, "../docs/radionav/scenarios/ils-lfbd-23.js");
   require("node:vm").runInNewContext(require("node:fs").readFileSync(file, "utf8"), { window });
   const approche = window.ILS_APPROCHES[0];
   assert.equal(approche.id, "lfbd-23");
-  assert.equal(approche.carte.seuilX, 352);
-  assert.equal(approche.carte.seuilY, 409);
-  assert.equal(approche.profil.seuilX, 120);
-  assert.equal(approche.profil.seuilY, 99);
-  assert.equal(approche.capDeg, 225);
-  assert.equal(approche.penteDeg, 3);
+  for (const [source, cible] of [
+    [{ x: 352, y: 409 }, { x: 720, y: 903 }],
+    [{ x: 132, y: 119 }, { x: 302, y: 353 }],
+  ]) {
+    const point = IlsNav.appliquerCalage(source, approche.surimpression);
+    assert.ok(Math.abs(point.x - cible.x) < 1e-8);
+    assert.ok(Math.abs(point.y - cible.y) < 1e-8);
+  }
+  const seuil = IlsNav.positionProfil(0, 151, approche.profil);
+  const faf = IlsNav.positionProfil(8.9, 3000, approche.profil);
+  assert.ok(Math.abs(seuil.x - 120) < 1e-8);
+  assert.ok(Math.abs(seuil.y - 99) < 1e-8);
+  assert.ok(Math.abs(faf.x - 275) < 1e-8);
+  assert.ok(Math.abs(faf.y - 35) < 1e-8);
+  const position = IlsNav.depuisProfil(faf, approche.profil);
+  assert.ok(Math.abs(position.distanceNm - 8.9) < 1e-8);
+  assert.ok(Math.abs(position.altitudeFt - 3000) < 1e-8);
+  assert.ok(faf.x > seuil.x);
 });
