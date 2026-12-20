@@ -86,7 +86,7 @@ test("l'ADF affiche le gisement et la rose selon le mode sélectionné", () => {
   assert.ok(conteneur.children.some((child) => child.src === "img/adf/adf_fond.svg"));
 });
 
-test("l'ILS indique la correction et masque ses aiguilles sans réception", () => {
+test("l'ILS indique la correction et centre ses aiguilles sans réception", () => {
   const element = () => ({
     style: {}, classList: { add() {} }, children: [],
     appendChild(child) { this.children.push(child); },
@@ -105,9 +105,17 @@ test("l'ILS indique la correction et masque ses aiguilles sans réception", () =
   assert.ok(instrument.nav.style.transform.startsWith("translateX(-"));
   assert.ok(instrument.gs.style.transform.startsWith("translateY(-"));
   assert.equal(instrument.flagNav.style.visibility, "hidden");
-  instrument.maj({ disponible: false, localizerDeg: 0, glideDeg: 0 });
+  instrument.maj({ disponible: false, localizerDeg: null, glideDeg: null });
   assert.equal(instrument.flagNav.style.visibility, "visible");
-  assert.equal(instrument.nav.style.visibility, "hidden");
+  assert.equal(instrument.flagGs.style.visibility, "visible");
+  assert.equal(instrument.nav.style.visibility, "visible");
+  assert.equal(instrument.gs.style.visibility, "visible");
+  assert.equal(instrument.nav.style.transform, "translateX(0%)");
+  assert.equal(instrument.gs.style.transform, "translateY(0%)");
+  instrument.maj({ disponible: true, localizerDeg: -1, glideDeg: 0.3 });
+  assert.equal(instrument.flagGs.style.visibility, "hidden");
+  assert.ok(instrument.nav.style.transform.startsWith("translateX("));
+  assert.notEqual(instrument.nav.style.transform, "translateX(0%)");
 });
 
 test("les aiguilles de vitesse indiquée et de vitesse verticale suivent leurs échelles", () => {

@@ -60,6 +60,19 @@
         glideDeg: degres(Math.atan2(altitudeFt - altitudeSeuilFt - hauteurSeuilFt, distanceNm * PIEDS_PAR_NM)) - penteDeg,
       };
     },
+    surPiste(distanceNm, lateralNm, piste) {
+      return !!piste && distanceNm <= 1e-8 && distanceNm >= -piste.longueurNm &&
+        Math.abs(lateralNm) <= piste.largeurNm / 2;
+    },
+    markerRecu({ distanceNm, lateralNm, altitudeFt }, marker) {
+      const hauteur = altitudeFt - marker.altitudeFt;
+      if (hauteur <= 0) return false;
+      const longitudinal = (distanceNm - marker.distanceNm) * PIEDS_PAR_NM;
+      const lateral = (lateralNm - (marker.lateralNm ?? 0)) * PIEDS_PAR_NM;
+      const longueur = hauteur * (marker.demiLongueurParHauteur ?? 1.2);
+      const largeur = hauteur * (marker.demiLargeurParHauteur ?? 2.1);
+      return (longitudinal / longueur) ** 2 + (lateral / largeur) ** 2 <= 1;
+    },
     altitudeIdeale(distanceNm, altitudeSeuilFt, hauteurSeuilFt, penteDeg) {
       return altitudeSeuilFt + hauteurSeuilFt + distanceNm * PIEDS_PAR_NM * Math.tan(radians(penteDeg));
     },
@@ -71,7 +84,11 @@
       const nouveauCap = (capDeg + limite(ecartCap(capCible, capDeg), 3 * secondes) + 360) % 360;
       const altitudeCible = IlsNav.altitudeIdeale(distanceNm, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
       const vitesseAxe = vitesse * Math.cos(radians(ecartCap(nouveauCap, approche.capDeg)));
-      const tauxCible = limite(IlsNav.tauxDescente(vitesseAxe, approche.penteDeg) + (altitudeFt - altitudeCible), 2000);
+      const tauxPlan = IlsNav.tauxDescente(vitesseAxe, approche.penteDeg);
+      const ecartAltitude = altitudeFt - altitudeCible;
+      const tauxCible = limite(ecartAltitude < -500
+        ? Math.max(-1000, 2 * (ecartAltitude + 500))
+        : Math.max(0, tauxPlan + 4 * ecartAltitude), 2000);
       return { capDeg: nouveauCap, taux: taux + limite(tauxCible - taux, 80 * secondes) };
     },
     positionExageree(distanceNm, lateralNm, altitudeFt, approche, facteur) {
