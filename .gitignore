@@ -60,3 +60,4 @@ temp_*.tex
 *.dvi
 node_modules/
 .cache/
+__pycache__/
