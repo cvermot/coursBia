@@ -147,7 +147,7 @@ test("un ILS sans DME conserve son indicatif sonore sans tonalité DME", () => {
   assert.equal(element.identifications[1].dme, true);
 });
 
-test("au seuil 23 le DME BMC indique 1,6 NM", () => {
+test("le VOR-DME indique la distance oblique à la balise", () => {
   const balise = { indicatif: "BMC", frequence: 113.75, estNm: -1.241, nordNm: -1.010, altitudeFt: 161, obsDeg: 225 };
   const element = demarrer(1, balise, {
     altitudeSeuilFt: 151, depart: { distanceNm: 0, vitesseKt: 120 },
@@ -156,7 +156,7 @@ test("au seuil 23 le DME BMC indique 1,6 NM", () => {
   assert.equal(element.instruments["inst-vor"].valeur.indication.flag, false);
 });
 
-test("le DME de l'ILS est distinct et affiche 0,6 NM au seuil", () => {
+test("le DME de l'ILS est distinct et tient compte de son décalage", () => {
   const element = demarrer(1, undefined, {
     altitudeSeuilFt: 151, depart: { distanceNm: 0, vitesseKt: 120 },
     ilsDme: { indicatif: "BD", frequence: 110.3, distanceNm: -0.6, altitudeFt: 207 },
@@ -268,6 +268,28 @@ test("LFBD 23 freine plus rapidement après le toucher", () => {
   element.frame(25000);
   assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
   assert.equal(element("vitesse").value, 0);
+});
+
+test("LFBD 23 passe le FAF, le SDF et le MAPT avec les distances et altitudes attendues", () => {
+  const window = { IlsNav };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/scenarios/ils-lfbd-23.js"), "utf8"), { window });
+  const a = window.ILS_APPROCHES[0];
+  const element = demarrer(2, undefined, a);
+  element("vol").listeners.click();
+  element.frame(0);
+  for (const [index, bd, bmc, altitude] of [
+    [3, "8.9", "9.9", 2978], [2, "4.0", "5.0", 1420], [1, "0.6", "1.6", 339],
+  ]) {
+    const repere = a.profil.reperes[index];
+    element.frame((a.depart.distanceNm - repere.distanceNm) * 30000);
+    assert.equal(element("ils-dme").textContent, bd);
+    assert.equal(element("vor-dme").textContent, bmc);
+    assert.equal(element("altitude").value, altitude);
+    assert.ok(Math.abs(parseFloat(element("avion-profil").style.left) * a.profil.largeur / 100 - repere.x) < 0.01);
+    assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) * a.profil.hauteur / 100 - repere.y) < 0.01);
+  }
+  element.frame(400000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
 });
 
 test("LFBD 29 suit le plan et atterrit avec les deux DME", () => {
