@@ -87,6 +87,30 @@ test("LFBD 23 cale les deux cartes et place le seuil et le FAF sur le profil", (
   assert.ok(faf.x > seuil.x);
 });
 
+test("LFBG 23 utilise les markers publiés et le DME CNA sans DME ILS", () => {
+  const window = { IlsNav };
+  const file = require("node:path").join(__dirname, "../docs/radionav/scenarios/ils-lfbg-23.js");
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(file, "utf8"), { window });
+  const approche = window.ILS_APPROCHES[0];
+  assert.equal(approche.ils.indicatif, "CGC");
+  assert.equal(approche.ils.frequence, 109.9);
+  assert.equal(approche.ilsDme, undefined);
+  assert.equal(approche.vorDme.indicatif, "CNA");
+  assert.equal(approche.capDeg, 229);
+  assert.equal(approche.hauteurSeuilFt, 51);
+  assert.deepEqual(Array.from(approche.markers, (m) => [m.type, m.distanceNm]), [["OM", 4], ["MM", 0.6]]);
+  const dme = (distance) => {
+    const p = IlsNav.position(distance, 0, approche.capDeg);
+    const altitude = IlsNav.altitudeIdeale(distance, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
+    return Math.hypot(p.estNm - approche.vorDme.estNm, p.nordNm - approche.vorDme.nordNm,
+      (altitude - approche.vorDme.altitudeFt) / 6076.12);
+  };
+  assert.ok(Math.abs(dme(4) - 4.4) < 0.1);
+  assert.ok(Math.abs(dme(0.6) - 1) < 0.1);
+  assert.ok(Math.abs(dme(6.1) - 6.5) < 0.1);
+  assert.ok(Math.abs(IlsNav.altitudeIdeale(6.1, 100, 51, 3) - 2100) < 15);
+});
+
 test("le guidage converge progressivement vers l'axe et le plan sans saut initial", () => {
   const approche = { capDeg: 180, altitudeSeuilFt: 150, hauteurSeuilFt: 0, penteDeg: 3 };
   for (const signe of [-1, 1]) {

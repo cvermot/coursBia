@@ -45,8 +45,13 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
     Instruments: Object.fromEntries(["Ils", "Vsi", "Asi", "Hi", "Alt", "Vor"].map((nom) => [`Instrument${nom}`, Instrument])),
     addEventListener() {},
   };
-  const lecteurs = [];
-  window.Morse = { creerLecteurMarkers() {
+  const lecteurs = [], identifications = [];
+  window.Morse = { jouerIdentifications(indicatif, options) {
+    const arreter = () => { arreter.arrete = true; };
+    arreter.pret = Promise.resolve(true);
+    identifications.push({ indicatif, dme: options.dme, arreter });
+    return arreter;
+  }, creerLecteurMarkers() {
     const lecteur = { pret: Promise.resolve(true), selections: [],
       selectionner(type) { this.selections.push(type); },
       arreter() { this.arrete = true; } };
@@ -59,6 +64,7 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
     requestAnimationFrame(fn) { prochainFrame = fn; return 1; } });
   element.instruments = instruments;
   element.lecteurs = lecteurs;
+  element.identifications = identifications;
   element.document = document;
   element.window = window;
   element.frame = (instant) => { assert.ok(prochainFrame); const fn = prochainFrame; prochainFrame = null; fn(instant); };
@@ -122,6 +128,23 @@ test("sans DME ILS ou sans réception, la distance affiche une étoile", () => {
   element("approche").value = "test";
   element("approche").listeners.change();
   assert.equal(element("ils-dme").textContent, "*");
+});
+
+test("un ILS sans DME conserve son indicatif sonore sans tonalité DME", () => {
+  const element = demarrer(1, undefined, { ils: { indicatif: "CGC", frequence: 109.9 } });
+  assert.equal(element("ils-identite").textContent, "CGC 109.90 MHz");
+  assert.equal(element("ils-dme").textContent, "*");
+  assert.equal(element("son-ils").disabled, false);
+  element("son-ils").checked = true;
+  element("son-ils").listeners.change();
+  assert.equal(element.identifications[0].indicatif, "CGC");
+  assert.equal(element.identifications[0].dme, false);
+  element.window.ILS_APPROCHES.push({ ...element.window.ILS_APPROCHES[0], id: "avec-dme",
+    ilsDme: { indicatif: "CGC", frequence: 109.9, distanceNm: -0.6, altitudeFt: 0 } });
+  element("approche").value = "avec-dme";
+  element("approche").listeners.change();
+  assert.equal(element.identifications[0].arreter.arrete, true);
+  assert.equal(element.identifications[1].dme, true);
 });
 
 test("au seuil 23 le DME BMC indique 1,6 NM", () => {
@@ -245,6 +268,33 @@ test("LFBD 23 freine plus rapidement après le toucher", () => {
   element.frame(25000);
   assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
   assert.equal(element("vitesse").value, 0);
+});
+
+test("LFBG 23 passe les deux markers puis s'arrête sur la piste", () => {
+  const window = { IlsNav };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/scenarios/ils-lfbg-23.js"), "utf8"), { window });
+  const element = demarrer(2, undefined, window.ILS_APPROCHES[0]);
+  assert.equal(element("ils-identite").textContent, "CGC 109.90 MHz");
+  assert.equal(element("ils-dme").textContent, "*");
+  assert.equal(element("vor-identite").textContent, "VOR CNA 114.65 MHz");
+  assert.equal(element("son-markers").disabled, false);
+  element("son-markers").checked = true;
+  element("son-markers").listeners.change();
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(63000);
+  assert.equal(element("marker-OM").classList.contains("actif"), true);
+  assert.equal(element("vor-dme").textContent, "4.4");
+  assert.equal(element.lecteurs[0].selections.at(-1), "OM");
+  element.frame(165000);
+  assert.equal(element("marker-OM").classList.contains("actif"), false);
+  assert.equal(element("marker-MM").classList.contains("actif"), true);
+  assert.equal(element("vor-dme").textContent, "1.0");
+  assert.equal(element.lecteurs[0].selections.at(-1), "MM");
+  element.frame(210000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+  assert.equal(element("vitesse").value, 0);
+  assert.equal(element.lecteurs[0].selections.at(-1), null);
 });
 
 test("un contact avant le seuil ou en dehors de la piste interrompt le vol", () => {

@@ -12,7 +12,8 @@
   let approche, etat, animation = null, dernierInstant = null;
   let zoom = 1, echelle = 1, carteMasquee = false, obsDeg = 0, decalageProfilFt = 0;
   let lecteurMarkers = null;
-  const sons = { ils: { actif: false, arret: null, indicatif: null }, vor: { actif: false, arret: null, indicatif: null } };
+  const sons = { ils: { actif: false, arret: null, indicatif: null, dme: false },
+    vor: { actif: false, arret: null, indicatif: null, dme: false } };
   function majBoutonSon(type) {
     $("son-" + type).checked = sons[type].actif;
   }
@@ -72,16 +73,17 @@
   function champ(id, valeur) {
     if (document.activeElement !== $(id)) $(id).value = valeur;
   }
-  function actualiserSon(type, indicatif) {
+  function actualiserSon(type, indicatif, dme = false) {
     const son = sons[type];
     const voulu = son.actif ? indicatif : null;
-    if (son.indicatif === voulu) return;
+    if (son.indicatif === voulu && (!voulu || son.dme === dme)) return;
     if (son.arret) son.arret();
     son.arret = null;
     son.indicatif = voulu;
+    son.dme = dme;
     if (voulu) {
       try {
-        const arret = Morse.jouerIdentifications(voulu, { dme: true });
+        const arret = Morse.jouerIdentifications(voulu, { dme });
         son.arret = arret;
         arret.pret.catch(() => {
           if (son.arret !== arret) return;
@@ -116,7 +118,8 @@
     });
     instruments.ils.maj(indication);
     actualiserMarkers(c);
-    actualiserSon("ils", indication.disponible && approche.ilsDme ? approche.ilsDme.indicatif : null);
+    const baliseIls = approche.ils ?? approche.ilsDme;
+    actualiserSon("ils", indication.disponible && baliseIls ? baliseIls.indicatif : null, !!approche.ilsDme);
     instruments.vsi.maj({ tauxFtMin: -etat.taux });
     instruments.asi.maj({ vitesseKt: etat.vitesse });
     instruments.hi.maj({ capDeg: etat.capDeg });
@@ -144,7 +147,7 @@
       });
       instruments.vor.maj({ obsDeg, indication: indicationVor });
       const enPortee = porteeMaxNm >= Nav.kmVersNm(sol);
-      actualiserSon("vor", enPortee ? bal.indicatif : null);
+      actualiserSon("vor", enPortee ? bal.indicatif : null, true);
       $("vor-dme").textContent = enPortee
         ? Nav.kmVersNm(Nav.distanceObliqueKm(sol, Nav.ftVersM(etat.altitudeFt), Nav.ftVersM(bal.altitudeFt))).toFixed(1)
         : "*";
@@ -202,8 +205,9 @@
     for (const id of ["vitesse", "altitude", "lier", "magnetique"]) $(id).disabled = false;
     for (const id of ["cap", "pente", "taux"]) $(id).disabled = $("magnetique").checked;
     const carte = sc.carte, overlay = sc.surimpression;
-    $("son-ils").disabled = !sc.ilsDme;
-    $("ils-identite").textContent = sc.ilsDme ? `${sc.ilsDme.indicatif} ${sc.ilsDme.frequence.toFixed(2)} MHz` : "";
+    const baliseIls = sc.ils ?? sc.ilsDme;
+    $("son-ils").disabled = !baliseIls;
+    $("ils-identite").textContent = baliseIls ? `${baliseIls.indicatif} ${baliseIls.frequence.toFixed(2)} MHz` : "";
     $("ensemble-vor").hidden = !sc.vorDme;
     $("son-vor").disabled = !sc.vorDme;
     $("son-markers").disabled = !typesMarkers.size;
