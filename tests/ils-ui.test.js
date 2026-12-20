@@ -11,10 +11,12 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
   function element(id) {
     if (!elements.has(id)) {
       elements.set(id, {
-        id, style: {}, value: id === "surimpression" ? "axe" : "", scrollLeft: 0, scrollTop: 0,
-        clientWidth: 400, clientHeight: 300, listeners: {},
+        id, style: {}, value: "", scrollLeft: 0, scrollTop: 0,
+        clientWidth: 400, clientHeight: 300, listeners: {}, attributes: {},
         addEventListener(type, fn) { this.listeners[type] = fn; },
-        setAttribute() {}, setCustomValidity(message) { this.validationMessage = message; }, add() {}, querySelector() { return element(`${id}-img`); },
+        setAttribute(name, value) { this.attributes[name] = value; }, setCustomValidity(message) { this.validationMessage = message; },
+        add() {}, setPointerCapture() {}, getBoundingClientRect() { return { left: 0, top: 0, width: 400, height: 300 }; },
+        querySelector() { return element(`${id}-img`); },
       });
     }
     return elements.get(id);
@@ -65,9 +67,11 @@ test("le zoom initial est facultatif et rejette les valeurs hors limites", () =>
 
 test("le VOR-DME est masqué sans balise, et suit l'altitude et l'OBS avec une balise", () => {
   assert.equal(demarrer(1)("ensemble-vor").hidden, true);
+  assert.equal(demarrer(1)("son-vor").disabled, true);
   const balise = { indicatif: "TEST", frequence: 113.75, estNm: 0, nordNm: 0, altitudeFt: 0, obsDeg: 180 };
   const element = demarrer(1, balise);
   assert.equal(element("ensemble-vor").hidden, false);
+  assert.equal(element("son-vor").disabled, false);
   assert.equal(element("vor-identite").textContent, "VOR TEST 113.75 MHz");
   assert.equal(element("vor-obs").value, 180);
   assert.equal(element("vor-dme").textContent, "10.0");
@@ -122,4 +126,48 @@ test("la liaison conserve la pente dans les deux sens et refuse les combinaisons
   saisir("taux", 400);
   assert.equal(element("vitesse").value, 120);
   assert.ok(Math.abs(element("pente").value - IlsNav.penteDescente(120, 400)) < 0.01);
+});
+
+test("la carte alterne entre VFR et carte d'approche et le reset restaure le scénario", () => {
+  const element = demarrer(2, { indicatif: "BMC", frequence: 113.75, estNm: 0, nordNm: 0, altitudeFt: 0, obsDeg: 180 });
+  assert.equal(element("carte-approche").src, "img/test-traj.svg");
+  element("masquer-carte").listeners.click();
+  assert.equal(element("fond-carte").style.visibility, "hidden");
+  assert.equal(element("carte-approche").src, "img/test-axe.svg");
+  element("exagerer").checked = true;
+  element("magnetique").checked = true;
+  element("magnetique").listeners.change();
+  element("lier").checked = false;
+  element("facteur").value = 10;
+  element("zoom-plus").listeners.click();
+  element("vor-obs").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 270 } });
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 5000 } });
+  element("reinitialiser").listeners.click();
+  assert.equal(element("carte-approche").src, "img/test-traj.svg");
+  assert.equal(element("fond-carte").style.visibility, "visible");
+  assert.equal(element("masquer-carte").attributes["aria-pressed"], "false");
+  assert.equal(element("zoom-valeur").textContent, "200 %");
+  assert.equal(element("facteur").value, 1);
+  assert.equal(element("exagerer").checked, false);
+  assert.equal(element("magnetique").checked, false);
+  assert.equal(element("lier").checked, true);
+  assert.equal(element("cap").disabled, false);
+  assert.equal(element("vor-obs").value, 180);
+  assert.equal(element("altitude").value, Math.round(IlsNav.altitudeIdeale(10, 0, 0, 3)));
+});
+
+test("déplacer la carte conserve la hauteur du profil avec ou sans exagération", () => {
+  for (const exaggeration of [false, true]) {
+    const element = demarrer(2);
+    element("exagerer").checked = exaggeration;
+    element("exagerer").listeners.change();
+    const avant = element("avion-profil").style.top;
+    const avion = element("avion-img");
+    avion.listeners.pointerdown({ button: 0, preventDefault() {}, pointerId: 1 });
+    avion.listeners.pointermove({ clientX: 300, clientY: 400 });
+    avion.listeners.pointerup();
+    assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) - parseFloat(avant)) < 1e-8);
+    assert.notEqual(parseFloat(element("avion-profil").style.left), 10);
+    assert.equal(element("altitude").value, Math.round(IlsNav.altitudeIdeale(10, 0, 0, 3)));
+  }
 });
