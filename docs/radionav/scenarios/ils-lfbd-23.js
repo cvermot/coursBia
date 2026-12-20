@@ -24,7 +24,7 @@ const seuilLfbd23 = { x: terrainLfbd.x + deltaSeuil.x * pxParNmLfbd23,
   penteDeg: 3,
   altitudeSeuilFt: 151,
   hauteurSeuilFt: 0,
-  piste: { longueurNm: 3100 / 1852, largeurNm: 45 / 1852, decelerationKtParSec: 2.9 },
+  piste: { longueurNm: 3100 / 1852, largeurNm: 45 / 1852, decelerationKtParSec: 5.8 },
   ilsDme: { indicatif: "BD", frequence: 110.30, distanceNm: -0.6, altitudeFt: 207 },
   // Direction approximative de BMC depuis le seuil, distance calée à 1,6 NM.
   vorDme: { indicatif: "BMC", frequence: 113.75, estNm: -1.241, nordNm: -1.010, altitudeFt: 161, obsDeg: 225 },

@@ -64,12 +64,6 @@
         <label>Altitude <input id="altitude" type="number" min="0" max="30000" step="1"> ft</label>
         <label>Pente de descente <input id="pente" type="number" min="-15" max="15" step="0.01"> °</label>
         </div>
-        <div class="ecoute-morse" role="group" aria-label="Écoute des balises">
-          <label><input id="son-ils" type="checkbox"> Écouter l'ILS/DME (morse)</label>
-          <label><input id="son-vor" type="checkbox"> Écouter le VOR/DME (morse)</label>
-          <label><input id="son-markers" type="checkbox" aria-describedby="markers-statut"> Écouter les markers</label>
-          <span id="markers-statut" class="petit"></span>
-        </div>
       </div>
       <span id="erreur-liaison" role="status"></span>
       <div class="ligne">
@@ -77,6 +71,12 @@
         <button id="reinitialiser" type="button">Réinitialiser</button>
         <label>Facteur de simulation <input id="facteur" type="number" min="0.5" max="10" step="0.5" value="1"> ×</label>
         <span id="etat-vol" aria-live="polite">En pause</span>
+      </div>
+      <div class="ligne ecoute-morse" role="group" aria-label="Écoute des balises">
+        <label><input id="son-ils" type="checkbox"> Indicatif ILS</label>
+        <label><input id="son-vor" type="checkbox"> Indicatif VOR</label>
+        <label><input id="son-markers" type="checkbox" aria-describedby="markers-statut"> Marker</label>
+        <span id="markers-statut" class="texte-cache"></span>
       </div>
       <div class="ligne">
         <label><input id="magnetique" type="checkbox"> Guidage automatique vers l'axe et le plan</label>
@@ -91,8 +91,7 @@
       <h2>Instruments</h2>
       <div class="instruments-ils">
         <div><div id="inst-ils"></div><div class="legende">ILS <span id="ils-identite"></span>
-          <div class="dme" id="ils-dme-boite">DME <output id="ils-dme">---</output> NM</div>
-          <div class="markers" aria-label="Voyants des markers"><span id="marker-OM">OM</span> <span id="marker-MM">MM</span> <span id="marker-IM">IM</span></div>
+          <div class="dme"><span id="ils-dme-boite">DME <output id="ils-dme">---</output> NM</span> <span class="markers" aria-label="Voyants des markers"><span id="marker-OM">OM</span> <span id="marker-MM">MM</span> <span id="marker-IM">IM</span></span></div>
         </div></div>
         <div><div id="inst-vsi"></div><div class="legende">Variomètre</div></div>
         <div><div id="inst-asi"></div><div class="legende">Anémomètre</div></div>

@@ -217,6 +217,20 @@ test("atterrit sur la piste puis ralentit progressivement jusqu'à l'arrêt", ()
   assert.equal(element("vitesse").disabled, false);
 });
 
+test("LFBD 23 freine plus rapidement après le toucher", () => {
+  const window = { IlsNav };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/scenarios/ils-lfbd-23.js"), "utf8"), { window });
+  const piste = window.ILS_APPROCHES[0].piste;
+  const element = demarrer(1, undefined, { depart: { distanceNm: 0.1, vitesseKt: 120 }, piste });
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(13000);
+  assert.ok(element("vitesse").value > 60 && element("vitesse").value < 64);
+  element.frame(25000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+  assert.equal(element("vitesse").value, 0);
+});
+
 test("un contact avant le seuil ou en dehors de la piste interrompt le vol", () => {
   for (const { cap, distance, altitude } of [
     { cap: 180, distance: 0.1, altitude: 1 },
