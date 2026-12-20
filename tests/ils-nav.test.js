@@ -87,7 +87,7 @@ test("LFBD 23 cale les deux cartes et place le seuil et le FAF sur le profil", (
   assert.ok(faf.x > seuil.x);
 });
 
-test("LFBD 29 cale le FAF et le profil sur l'ILS BEI", () => {
+test("LFBD 29 cale le profil schématique sur les distances DME et le plan", () => {
   const window = { IlsNav };
   const file = require("node:path").join(__dirname, "../docs/radionav/scenarios/ils-lfbd-29.js");
   require("node:vm").runInNewContext(require("node:fs").readFileSync(file, "utf8"), { window });
@@ -103,11 +103,37 @@ test("LFBD 29 cale le FAF et le profil sur l'ILS BEI", () => {
   const bmc = IlsNav.appliquerCalage({ x: 350, y: 369.5 }, a.surimpression);
   assert.ok(Math.hypot(bmc.x - a.carte.seuilX - a.vorDme.estNm * a.carte.pxParNm,
     bmc.y - a.carte.seuilY + a.vorDme.nordNm * a.carte.pxParNm) < 1e-8);
-  for (const distance of [0, 0.7, 4, a.depart.distanceNm]) {
+  const dmeBmc = (distance, altitude) => {
+    const p = IlsNav.position(distance, 0, a.capDeg);
+    return Math.hypot(p.estNm - a.vorDme.estNm, p.nordNm - a.vorDme.nordNm,
+      (altitude - a.vorDme.altitudeFt) / 6076.12);
+  };
+  for (const [dme, x, bmcAttendu] of [
+    [0.7, 137.753, 1.5], [4, 206.2, 4.8], [8.9, 265.946, 9.7], [13, 332.705, 13.8],
+  ]) {
+    const repere = a.profil.reperes.find((r) => r.x === x);
+    const distance = repere.distanceNm;
     const altitude = IlsNav.altitudeIdeale(distance, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg);
     const point = IlsNav.positionProfil(distance, altitude, a.profil);
-    const yIac = 54.51954 + (265.946 - point.x) * 54.436 / 130.984;
-    assert.ok(Math.abs(point.y - yIac) < 0.1);
+    const dmeIls = Math.hypot(distance, (altitude - a.ilsDme.altitudeFt) / 6076.12);
+    assert.ok(Math.abs(dmeIls - dme) < 1e-8);
+    assert.ok(Math.abs(dmeBmc(distance, altitude) - bmcAttendu) < 0.05);
+    assert.ok(Math.abs(point.x - x) < 1e-8);
+    assert.ok(Math.abs(point.y - repere.y) < 1e-8);
+  }
+  const seuil = IlsNav.positionProfil(0, a.altitudeSeuilFt, a.profil);
+  const planSeuil = IlsNav.positionProfil(0, a.altitudeSeuilFt + a.hauteurSeuilFt, a.profil);
+  assert.ok(Math.abs(seuil.y - 116.953) < 1e-8);
+  assert.ok(planSeuil.y < seuil.y);
+  assert.equal(a.hauteurSeuilFt, 50);
+  for (const distance of [-0.2, 0, 0.3, 2, 6, 11, 14]) {
+    for (const ecart of [-200, 0, 200]) {
+      const altitude = IlsNav.altitudeIdeale(distance, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg) + ecart;
+      const point = IlsNav.positionProfil(distance, altitude, a.profil);
+      const inverse = IlsNav.depuisProfil(point, a.profil);
+      assert.ok(Math.abs(inverse.distanceNm - distance) < 1e-8);
+      assert.ok(Math.abs(inverse.altitudeFt - altitude) < 1e-8);
+    }
   }
 });
 
