@@ -132,6 +132,26 @@ test("LFBG 23 utilise les markers publiés et le DME CNA sans DME ILS", () => {
   assert.ok(Math.abs(IlsNav.altitudeIdeale(6.1, 100, 51, 3) - 2100) < 15);
 });
 
+test("LFLB 18 cale le FAF et le profil inversé sur l'approche à forte pente", () => {
+  const window = { IlsNav };
+  const file = require("node:path").join(__dirname, "../docs/radionav/scenarios/ils-lflb-18.js");
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(file, "utf8"), { window });
+  const a = window.ILS_APPROCHES[0];
+  assert.equal(a.capDeg, 175);
+  assert.equal(a.penteDeg, 4.46);
+  assert.equal(a.ilsDme.indicatif, "CY");
+  assert.equal(a.vorDme.indicatif, "CBY");
+  assert.ok(Math.abs(IlsNav.altitudeIdeale(12, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg) - 6500) < 10);
+  const faf = IlsNav.positionProfil(12, IlsNav.altitudeIdeale(12, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg), a.profil);
+  assert.ok(Math.abs(faf.x - 138.3) < 0.1 && Math.abs(faf.y - 28.3) < 0.1);
+  const retour = IlsNav.depuisProfil(faf, a.profil);
+  assert.ok(Math.abs(retour.distanceNm - 12) < 1e-8);
+  const fafCarte = IlsNav.appliquerCalage({ x: 440.67, y: 146.67 }, a.surimpression);
+  const sol = IlsNav.position(12, 0, a.capDeg + a.declinaisonDeg);
+  assert.ok(Math.hypot(fafCarte.x - a.carte.seuilX - sol.estNm * a.carte.pxParNm,
+    fafCarte.y - a.carte.seuilY + sol.nordNm * a.carte.pxParNm) / a.carte.pxParNm < 0.25);
+});
+
 test("le guidage converge progressivement vers l'axe et le plan sans saut initial", () => {
   const approche = { capDeg: 180, altitudeSeuilFt: 150, hauteurSeuilFt: 0, penteDeg: 3 };
   for (const signe of [-1, 1]) {

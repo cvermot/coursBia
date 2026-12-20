@@ -297,6 +297,45 @@ test("LFBG 23 passe les deux markers puis s'arrête sur la piste", () => {
   assert.equal(element.lecteurs[0].selections.at(-1), null);
 });
 
+test("LFLB 18 conserve le cap magnétique et atterrit sur la piste", () => {
+  const window = { IlsNav };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/scenarios/ils-lflb-18.js"), "utf8"), { window });
+  const a = window.ILS_APPROCHES[0];
+  const element = demarrer(2, undefined, a);
+  assert.equal(element("ils-identite").textContent, "CY 109.50 MHz");
+  assert.equal(element("ils-dme").textContent, "12.1");
+  assert.equal(element("vor-identite").textContent, "VOR CBY 115.40 MHz");
+  assert.equal(element("son-markers").disabled, true);
+  assert.equal(element("cap").value, 175);
+  assert.match(element("avion").style.transform, /rotate\(176\.7deg\)/);
+  assert.ok(Math.abs(element.instruments["inst-ils"].valeur.localizerDeg) < 1e-8);
+  assert.ok(Math.abs(element.instruments["inst-ils"].valeur.glideDeg) < 1e-8);
+  const initial = parseFloat(element("avion-profil").style.left);
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(180000);
+  assert.ok(parseFloat(element("avion-profil").style.left) > initial);
+  assert.ok(Math.abs(element.instruments["inst-ils"].valeur.localizerDeg) < 1e-8);
+  element.frame(400000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+  assert.equal(element("vitesse").value, 0);
+});
+
+test("la déclinaison s'applique aux radiales VOR et au contact avant le seuil", () => {
+  const vor = { indicatif: "TEST", frequence: 110, estNm: 0, nordNm: 0, altitudeFt: 0, obsDeg: 180 };
+  const element = demarrer(1, vor, { declinaisonDeg: 10, depart: { distanceNm: 0.05, vitesseKt: 120 } });
+  const indication = element.instruments["inst-vor"].valeur.indication;
+  assert.equal(indication.versus, "TO");
+  assert.ok(Math.abs(indication.deviationDeg) < 1e-8);
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 1 } });
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(1000);
+  assert.match(element("etat-vol").textContent, /Approche du seuil/);
+  element.frame(50000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+});
+
 test("un contact avant le seuil ou en dehors de la piste interrompt le vol", () => {
   for (const { cap, distance, altitude } of [
     { cap: 180, distance: 0.5, altitude: 1 },
@@ -363,6 +402,7 @@ test("signale une sortie de piste pendant le ralentissement", () => {
 });
 
 test("refuse les configurations de piste et de markers incohérentes", () => {
+  assert.throws(() => demarrer(1, undefined, { declinaisonDeg: NaN }), /Déclinaison magnétique invalide/);
   assert.throws(() => demarrer(1, undefined, { piste: { longueurNm: 1, largeurNm: 0, decelerationKtParSec: 1 } }), /piste invalide/);
   assert.throws(() => demarrer(1, undefined, { markers: [{ type: "OM", distanceNm: 3, altitudeFt: 0 },
     { type: "OM", distanceNm: 4, altitudeFt: 0 }] }), /marker invalide/);

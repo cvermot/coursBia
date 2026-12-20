@@ -8,6 +8,7 @@
   }
   const borne = (v, min, max) => Math.max(min, Math.min(max, v));
   const arrondi = (v, n = 0) => Math.round(v * 10 ** n) / 10 ** n;
+  const capCarte = (cap) => cap + (approche.declinaisonDeg ?? 0);
   const select = $("approche");
   let approche, etat, animation = null, dernierInstant = null;
   let zoom = 1, echelle = 1, carteMasquee = false, obsDeg = 0, decalageProfilFt = 0;
@@ -53,10 +54,10 @@
 
   function coordonnees() {
     return IlsNav.coordonnees((etat.x - approche.carte.seuilX) / approche.carte.pxParNm,
-      (approche.carte.seuilY - etat.y) / approche.carte.pxParNm, approche.capDeg);
+      (approche.carte.seuilY - etat.y) / approche.carte.pxParNm, capCarte(approche.capDeg));
   }
   function positionCarte(distanceNm, lateralNm) {
-    const p = IlsNav.position(distanceNm, lateralNm, approche.capDeg);
+    const p = IlsNav.position(distanceNm, lateralNm, capCarte(approche.capDeg));
     return {
       x: approche.carte.seuilX + p.estNm * approche.carte.pxParNm,
       y: approche.carte.seuilY - p.nordNm * approche.carte.pxParNm,
@@ -107,7 +108,7 @@
     const facteurAffichage = $("exagerer").checked && !etat.auSol && !etat.avantPiste ? 3 : 1;
     const exagere = IlsNav.positionExageree(c.distanceNm, c.lateralNm, etat.altitudeFt, approche, facteurAffichage);
     const affichage = positionCarte(c.distanceNm, exagere.lateralNm);
-    $("avion").style.transform = `translate(${affichage.x}px, ${affichage.y}px) rotate(${etat.capDeg}deg)`;
+    $("avion").style.transform = `translate(${affichage.x}px, ${affichage.y}px) rotate(${capCarte(etat.capDeg)}deg)`;
     const profil = approche.profil;
     const pointProfil = IlsNav.positionProfil(c.distanceNm, exagere.altitudeFt + decalageProfilFt, profil);
     $("avion-profil").style.top = `${100 * pointProfil.y / profil.hauteur}%`;
@@ -143,7 +144,8 @@
       const porteeMaxNm = Nav.porteeNm(etat.altitudeFt - approche.altitudeSeuilFt)
         + Nav.porteeNm(bal.altitudeFt - approche.altitudeSeuilFt);
       const indicationVor = Nav.indicationVor({
-        radialeDeg: Nav.radiale(position, etat), obsDeg, frequenceOk: true, distSolKm: sol, hauteurM, porteeMaxNm,
+        radialeDeg: Nav.norm360(Nav.radiale(position, etat) - (approche.declinaisonDeg ?? 0)),
+        obsDeg, frequenceOk: true, distSolKm: sol, hauteurM, porteeMaxNm,
       });
       instruments.vor.maj({ obsDeg, indication: indicationVor });
       const enPortee = porteeMaxNm >= Nav.kmVersNm(sol);
@@ -182,6 +184,9 @@
   function charger(sc) {
     pause();
     arreterMarkers();
+    if (sc.declinaisonDeg !== undefined && !Number.isFinite(sc.declinaisonDeg)) {
+      throw new Error("Déclinaison magnétique invalide.");
+    }
     if (sc.piste && ["longueurNm", "largeurNm", "decelerationKtParSec"].some((key) =>
       !Number.isFinite(sc.piste[key]) || sc.piste[key] <= 0)) {
       throw new Error("Configuration de piste invalide.");
@@ -242,12 +247,12 @@
         const secondes = Math.min(reste, 0.1);
         const c = coordonnees();
         if (etat.avantPiste) {
-          const angle = etat.capDeg * Math.PI / 180;
+          const angle = capCarte(etat.capDeg) * Math.PI / 180;
           const progression = etat.vitesse * secondes / 3600;
           const prochainX = etat.x + progression * approche.carte.pxParNm * Math.sin(angle);
           const prochainY = etat.y - progression * approche.carte.pxParNm * Math.cos(angle);
           const prochain = IlsNav.coordonnees((prochainX - approche.carte.seuilX) / approche.carte.pxParNm,
-            (approche.carte.seuilY - prochainY) / approche.carte.pxParNm, approche.capDeg);
+            (approche.carte.seuilY - prochainY) / approche.carte.pxParNm, capCarte(approche.capDeg));
           const fraction = prochain.distanceNm <= 0
             ? c.distanceNm / (c.distanceNm - prochain.distanceNm) : 1;
           etat.x += (prochainX - etat.x) * fraction;
@@ -271,8 +276,8 @@
           const duree = Math.min(secondes, etat.vitesse / approche.piste.decelerationKtParSec);
           const vitesseFinale = Math.max(0, etat.vitesse - approche.piste.decelerationKtParSec * duree);
           const distance = (etat.vitesse + vitesseFinale) / 2 * duree / 3600;
-          etat.x += distance * approche.carte.pxParNm * Math.sin(etat.capDeg * Math.PI / 180);
-          etat.y -= distance * approche.carte.pxParNm * Math.cos(etat.capDeg * Math.PI / 180);
+          etat.x += distance * approche.carte.pxParNm * Math.sin(capCarte(etat.capDeg) * Math.PI / 180);
+          etat.y -= distance * approche.carte.pxParNm * Math.cos(capCarte(etat.capDeg) * Math.PI / 180);
           etat.vitesse = vitesseFinale;
           const position = coordonnees();
           if (!IlsNav.surPiste(position.distanceNm, position.lateralNm, approche.piste)) {
@@ -297,8 +302,8 @@
         const touche = variationAltitude >= 0 && etat.altitudeFt - variationAltitude <= approche.altitudeSeuilFt;
         const fraction = touche && variationAltitude > 0
           ? borne((etat.altitudeFt - approche.altitudeSeuilFt) / variationAltitude, 0, 1) : touche ? 0 : 1;
-        etat.x += distance * fraction * approche.carte.pxParNm * Math.sin(etat.capDeg * Math.PI / 180);
-        etat.y -= distance * fraction * approche.carte.pxParNm * Math.cos(etat.capDeg * Math.PI / 180);
+        etat.x += distance * fraction * approche.carte.pxParNm * Math.sin(capCarte(etat.capDeg) * Math.PI / 180);
+        etat.y -= distance * fraction * approche.carte.pxParNm * Math.cos(capCarte(etat.capDeg) * Math.PI / 180);
         etat.altitudeFt -= variationAltitude * fraction;
         reste -= secondes * fraction;
         if (etat.x < 0 || etat.y < 0 || etat.x > approche.carte.largeur || etat.y > approche.carte.hauteur) {
@@ -365,7 +370,7 @@
     const r = $("carte").getBoundingClientRect();
     const x = (e.clientX - r.left) / echelle, y = (e.clientY - r.top) / echelle;
     const c = IlsNav.coordonnees((x - approche.carte.seuilX) / approche.carte.pxParNm,
-      (approche.carte.seuilY - y) / approche.carte.pxParNm, approche.capDeg);
+      (approche.carte.seuilY - y) / approche.carte.pxParNm, capCarte(approche.capDeg));
     const pos = positionCarte(c.distanceNm, c.lateralNm / ($("exagerer").checked ? 3 : 1));
     etat.x = borne(pos.x, 0, approche.carte.largeur);
     etat.y = borne(pos.y, 0, approche.carte.hauteur);
