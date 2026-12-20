@@ -308,13 +308,13 @@ test("LFBD 29 suit le plan et atterrit avec les deux DME", () => {
   element("vol").listeners.click();
   element.frame(0);
   element.frame((window.ILS_APPROCHES[0].depart.distanceNm -
-    window.ILS_APPROCHES[0].profil.reperes[2].distanceNm) * 30000);
+    window.ILS_APPROCHES[0].profil.reperes[3].distanceNm) * 30000);
   assert.equal(element("ils-dme").textContent, "4.0");
   assert.equal(element("vor-dme").textContent, "4.8");
   assert.equal(element("altitude").value, 1440);
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.left) * window.ILS_APPROCHES[0].profil.largeur / 100 - 206.2) < 0.01);
   element.frame((window.ILS_APPROCHES[0].depart.distanceNm -
-    window.ILS_APPROCHES[0].profil.reperes[1].distanceNm) * 30000);
+    window.ILS_APPROCHES[0].profil.reperes[2].distanceNm) * 30000);
   assert.equal(element("ils-dme").textContent, "0.7");
   assert.equal(element("vor-dme").textContent, "1.5");
   assert.equal(element("altitude").value, 391);
@@ -323,9 +323,19 @@ test("LFBD 29 suit le plan et atterrit avec les deux DME", () => {
   assert.equal(element("altitude").value, 210);
   assert.notEqual(element("etat-vol").textContent, "Roulage : décélération automatique");
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) * window.ILS_APPROCHES[0].profil.hauteur / 100 - 115.953) < 0.01);
+  element.frame(270000);
+  assert.match(element("etat-vol").textContent, /Roulage/);
+  assert.equal(element("avion-profil").classList.contains("roues-au-sol"), true);
+  assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) *
+    window.ILS_APPROCHES[0].profil.hauteur / 100 - 116.953) < 0.01);
   element.frame(300000);
   assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
   assert.equal(element("vitesse").value, 0);
+  assert.equal(element("avion-profil").classList.contains("roues-au-sol"), true);
+  assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) *
+    window.ILS_APPROCHES[0].profil.hauteur / 100 - 116.953) < 0.01);
+  element("reinitialiser").listeners.click();
+  assert.equal(element("avion-profil").classList.contains("roues-au-sol"), false);
 });
 
 test("LFBD 29 : déplacer l'avion sur le profil conserve les distances et l'altitude", () => {
@@ -333,7 +343,7 @@ test("LFBD 29 : déplacer l'avion sur le profil conserve les distances et l'alti
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/scenarios/ils-lfbd-29.js"), "utf8"), { window });
   const a = window.ILS_APPROCHES[0];
   const element = demarrer(2, undefined, a);
-  const repere = a.profil.reperes[2];
+  const repere = a.profil.reperes[3];
   const avion = element("avion-profil");
   avion.listeners.pointerdown({ button: 0, preventDefault() {}, pointerId: 1 });
   avion.listeners.pointermove({ clientX: repere.x / a.profil.largeur * 400,

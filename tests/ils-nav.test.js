@@ -158,6 +158,11 @@ test("LFBD 29 cale le profil schématique sur les distances DME et le plan", () 
   assert.ok(Math.abs(seuil.y - 116.953) < 1e-8);
   assert.ok(planSeuil.y < seuil.y);
   assert.equal(a.hauteurSeuilFt, 50);
+  for (const distance of [-a.piste.longueurNm, -0.5, 0]) {
+    const positionSol = IlsNav.positionProfil(distance, a.altitudeSeuilFt, a.profil);
+    assert.ok(Math.abs(positionSol.y - 116.953) < 1e-8);
+    assert.ok(positionSol.x >= 82 && positionSol.x <= 114.818);
+  }
   for (const distance of [-0.2, 0, 0.3, 2, 6, 11, 14]) {
     for (const ecart of [-200, 0, 200]) {
       const altitude = IlsNav.altitudeIdeale(distance, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg) + ecart;

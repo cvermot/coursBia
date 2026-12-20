@@ -27,6 +27,7 @@ const calageLfbd29 = window.IlsNav.calageDeuxPoints(
 // Le profil IAC n'est pas à l'échelle : les repères DME imposent une interpolation.
 const profilSeuilXLfbd29 = 114.818, profilSeuilYLfbd29 = 116.953;
 const profilPlanLfbd29 = (x) => 54.51954 + (265.946 - x) * 54.436 / 130.984;
+const longueurPisteLfbd29 = 2415 / 1852;
 
 (window.ILS_APPROCHES = window.ILS_APPROCHES || []).push({
   id: "lfbd-29",
@@ -36,7 +37,7 @@ const profilPlanLfbd29 = (x) => 54.51954 + (265.946 - x) * 54.436 / 130.984;
   penteDeg: 3,
   altitudeSeuilFt: 160,
   hauteurSeuilFt: hauteurSeuilLfbd29,
-  piste: { longueurNm: 2415 / 1852, largeurNm: 45 / 1852, decelerationKtParSec: 5.8 },
+  piste: { longueurNm: longueurPisteLfbd29, largeurNm: 45 / 1852, decelerationKtParSec: 5.8 },
   ilsDme: { indicatif: "BEI", frequence: 111.15, distanceNm: -reculBeiLfbd29, altitudeFt: 214 },
   vorDme: { indicatif: "BMC", frequence: 113.75, ...bmcLfbd29, altitudeFt: 161, obsDeg: 286 },
   carte: {
@@ -62,7 +63,12 @@ const profilPlanLfbd29 = (x) => 54.51954 + (265.946 - x) * 54.436 / 130.984;
     hauteurSeuilFt: hauteurSeuilLfbd29,
     penteDeg: 3,
     pxParFt: 1 / hauteurSeuilLfbd29,
+    alignerRouesSol: true,
     reperes: [
+      // Garder le sol horizontal de l'autre côté du seuil malgré l'échelle schématique.
+      { distanceNm: -longueurPisteLfbd29, x: 82,
+        y: profilSeuilYLfbd29 - (hauteurSeuilLfbd29 -
+          longueurPisteLfbd29 * 6076.12 * penteLfbd29) / hauteurSeuilLfbd29 },
       { distanceNm: 0, x: profilSeuilXLfbd29, y: 115.953 },
       ...[
         { distanceNm: distancePlanLfbd29(0.7), x: 137.753 },

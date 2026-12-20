@@ -111,6 +111,7 @@
     $("avion").style.transform = `translate(${affichage.x}px, ${affichage.y}px) rotate(${capCarte(etat.capDeg)}deg)`;
     const profil = approche.profil;
     const pointProfil = IlsNav.positionProfil(c.distanceNm, exagere.altitudeFt + decalageProfilFt, profil);
+    $("avion-profil").classList.toggle("roues-au-sol", !!etat.auSol && !!profil.alignerRouesSol);
     $("avion-profil").style.top = `${100 * pointProfil.y / profil.hauteur}%`;
     $("avion-profil").style.left = `${100 * pointProfil.x / profil.largeur}%`;
     const indication = IlsNav.indication({
