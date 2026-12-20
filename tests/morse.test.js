@@ -151,3 +151,43 @@ test("rejette les indicatifs non jouables sans modifier l'API existante", () => 
   assert.throws(() => Morse.jouerIdentifications("A", { dme: "oui" }));
   assert.equal(contextes.length, 0);
 });
+
+test("markers : fréquences et rythmes distincts, changement et arrêt propres", async () => {
+  const { Morse, contextes } = charger();
+  const lecteur = Morse.creerLecteurMarkers();
+  assert.equal(await lecteur.pret, true);
+  const audio = contextes[0], taux = audio.sampleRate;
+  for (const [type, frequence, duree, silence] of [
+    ["OM", 400, 1, 0.3], ["MM", 1300, 0.6, 0.35], ["IM", 3000, 1, 0.12],
+  ]) {
+    lecteur.selectionner(type);
+    const donnees = audio.source.buffer.getChannelData(0);
+    assert.equal(donnees.length, Math.round(duree * taux));
+    verifierTon(donnees, 0, frequence, taux);
+    assert.equal(donnees[Math.round(silence * taux)], 0);
+    const source = audio.source;
+    lecteur.selectionner(null);
+    assert.equal(source.arrets, 1);
+  }
+  assert.throws(() => lecteur.selectionner("TEST"));
+  lecteur.arreter();
+  lecteur.arreter();
+  assert.equal(audio.fermetures, 1);
+});
+
+test("markers : arrêt avant autorisation et refus audio", async () => {
+  let debloquer;
+  const attente = charger({ state: "suspended", resume: (audio) => new Promise((resolve) => {
+    debloquer = () => { audio.state = "running"; resolve(); };
+  }) });
+  const lecteur = attente.Morse.creerLecteurMarkers();
+  lecteur.selectionner("OM");
+  lecteur.arreter();
+  debloquer();
+  assert.equal(await lecteur.pret, false);
+  assert.equal(attente.contextes[0].source, undefined);
+  const refus = charger({ state: "suspended", resume: () => Promise.reject(new Error("refus")) });
+  const bloque = refus.Morse.creerLecteurMarkers();
+  await assert.rejects(bloque.pret, /refus/);
+  assert.equal(refus.contextes[0].fermetures, 1);
+});

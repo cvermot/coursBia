@@ -138,5 +138,74 @@
     return arreter;
   }
 
-  root.Morse = { jouerEnBoucle, segments, jouerIdentifications };
+  function creerLecteurMarkers() {
+    const audio = new (window.AudioContext || window.webkitAudioContext)();
+    const motifs = {
+      OM: { frequence: 400, duree: 1, impulsions: [[0, 0.2], [0.5, 0.2]] },
+      MM: { frequence: 1300, duree: 0.6, impulsions: [[0, 0.3], [0.4, 0.1]] },
+      IM: { frequence: 3000, duree: 1, impulsions: Array.from({ length: 6 }, (_, i) => [i / 6, 0.08]) },
+    };
+    let actif = true, selection = null, source = null;
+    const arreterSource = () => {
+      if (!source) return;
+      source.stop();
+      source.disconnect();
+      source = null;
+    };
+    const demarrer = () => {
+      arreterSource();
+      if (!actif || !selection || audio.state !== "running") return;
+      const motif = motifs[selection], taux = audio.sampleRate;
+      const tampon = audio.createBuffer(1, Math.round(taux * motif.duree), taux);
+      const donnees = tampon.getChannelData(0);
+      for (const [debut, duree] of motif.impulsions) {
+        const premier = Math.round(debut * taux), fin = Math.round((debut + duree) * taux);
+        for (let i = premier; i < fin; i++) {
+          const enveloppe = Math.min(1, (i - premier) / (0.005 * taux), (fin - i) / (0.005 * taux));
+          donnees[i] = 0.25 * enveloppe * Math.sin(2 * Math.PI * motif.frequence * (i - premier) / taux);
+        }
+      }
+      source = audio.createBufferSource();
+      source.buffer = tampon;
+      source.loop = true;
+      source.connect(audio.destination);
+      source.start();
+    };
+    const lecteur = {
+      selectionner(type) {
+        if (type !== null && !Object.hasOwn(motifs, type)) throw new TypeError("Type de marker invalide");
+        if (selection === type) return;
+        selection = type;
+        demarrer();
+      },
+      arreter() {
+        if (!actif) return;
+        actif = false;
+        arreterSource();
+        const fermeture = audio.close();
+        if (fermeture && typeof fermeture.catch === "function") {
+          fermeture.catch((erreur) => console.error("Impossible de fermer le contexte audio.", erreur));
+        }
+      },
+    };
+    let reprise;
+    try {
+      reprise = audio.state === "running" ? Promise.resolve() : audio.resume();
+    } catch (erreur) {
+      reprise = Promise.reject(erreur);
+    }
+    lecteur.pret = Promise.resolve(reprise).then(() => {
+      if (!actif) return false;
+      if (audio.state !== "running") throw new Error("Contexte audio bloqué");
+      demarrer();
+      return true;
+    }).catch((erreur) => {
+      if (!actif) return false;
+      lecteur.arreter();
+      throw erreur;
+    });
+    return lecteur;
+  }
+
+  root.Morse = { jouerEnBoucle, segments, jouerIdentifications, creerLecteurMarkers };
 })(window);

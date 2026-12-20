@@ -18,6 +18,26 @@ test("coordonnées d'approche et géographiques sont réversibles pour plusieurs
   }
 });
 
+test("la piste tient compte du seuil, de sa longueur et de sa largeur", () => {
+  const piste = { longueurNm: 1.67, largeurNm: 0.024 };
+  assert.equal(IlsNav.surPiste(0, 0, piste), true);
+  assert.equal(IlsNav.surPiste(-1, 0.01, piste), true);
+  assert.equal(IlsNav.surPiste(0.01, 0, piste), false);
+  assert.equal(IlsNav.surPiste(-1, 0.02, piste), false);
+  assert.equal(IlsNav.surPiste(-1.68, 0, piste), false);
+});
+
+test("la réception d'un marker est limitée par son cône elliptique et l'altitude", () => {
+  const marker = { distanceNm: 4, lateralNm: 0, altitudeFt: 100,
+    demiLongueurParHauteur: 1, demiLargeurParHauteur: 2 };
+  assert.equal(IlsNav.markerRecu({ distanceNm: 4, lateralNm: 0, altitudeFt: 100 }, marker), false);
+  assert.equal(IlsNav.markerRecu({ distanceNm: 4, lateralNm: 0, altitudeFt: 1100 }, marker), true);
+  assert.equal(IlsNav.markerRecu({ distanceNm: 4.1, lateralNm: 0, altitudeFt: 1100 }, marker), true);
+  assert.equal(IlsNav.markerRecu({ distanceNm: 4.2, lateralNm: 0, altitudeFt: 1100 }, marker), false);
+  assert.equal(IlsNav.markerRecu({ distanceNm: 4, lateralNm: 0.3, altitudeFt: 1100 }, marker), true);
+  assert.equal(IlsNav.markerRecu({ distanceNm: 4, lateralNm: 0.4, altitudeFt: 1100 }, marker), false);
+});
+
 test("indications centrées sur l'axe et le plan, signes opposés de part et d'autre", () => {
   const ref = { distanceNm: 5, lateralNm: 0, altitudeSeuilFt: 160, hauteurSeuilFt: 50, penteDeg: 3 };
   const altitudeFt = IlsNav.altitudeIdeale(ref.distanceNm, ref.altitudeSeuilFt, ref.hauteurSeuilFt, ref.penteDeg);
@@ -50,10 +70,15 @@ test("LFBD 23 cale les deux cartes et place le seuil et le FAF sur le profil", (
   }
   const seuil = IlsNav.positionProfil(0, 151, approche.profil);
   const distanceFaf = Math.sqrt(8.9 ** 2 - ((3000 - 207) / 6076.12) ** 2) - 0.6;
+  assert.ok(Math.abs((approche.carte.seuilX - 720) / approche.carte.pxParNm - 0.61) < 1e-10);
+  assert.ok(Math.abs((903 - approche.carte.seuilY) / approche.carte.pxParNm - 0.60) < 1e-10);
+  const fafCarte = IlsNav.appliquerCalage({ x: 441, y: 322 }, approche.surimpression);
+  assert.ok(Math.abs(Math.hypot(fafCarte.x - approche.carte.seuilX, fafCarte.y - approche.carte.seuilY) /
+    approche.carte.pxParNm - distanceFaf) < 1e-10);
   const altitudeFaf = IlsNav.altitudeIdeale(distanceFaf, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
   const faf = IlsNav.positionProfil(distanceFaf, altitudeFaf, approche.profil);
-  assert.ok(Math.abs(seuil.x - 137) < 1e-8);
-  assert.ok(Math.abs(seuil.y - 92) < 1e-8);
+  assert.ok(Math.abs(seuil.x - 118) < 1e-8);
+  assert.ok(Math.abs(seuil.y - 95) < 1e-8);
   assert.ok(Math.abs(faf.x - 275) < 1e-8);
   assert.ok(Math.abs(faf.y - 35) < 1e-8);
   const position = IlsNav.depuisProfil(faf, approche.profil);

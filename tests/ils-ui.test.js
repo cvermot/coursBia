@@ -8,14 +8,20 @@ const Nav = require("../docs/radionav/js/nav.js");
 
 function demarrer(zoomInitial, vorDme, overrides = {}) {
   const elements = new Map();
+  let prochainFrame;
   function element(id) {
     if (!elements.has(id)) {
       elements.set(id, {
         id, style: {}, value: "", scrollLeft: 0, scrollTop: 0,
+        classList: {
+          valeurs: new Set(),
+          toggle(nom, actif) { if (actif) this.valeurs.add(nom); else this.valeurs.delete(nom); },
+          contains(nom) { return this.valeurs.has(nom); },
+        },
         clientWidth: 400, clientHeight: 300, listeners: {}, attributes: {},
         addEventListener(type, fn) { this.listeners[type] = fn; },
         setAttribute(name, value) { this.attributes[name] = value; }, setCustomValidity(message) { this.validationMessage = message; },
-        add() {}, setPointerCapture() {}, getBoundingClientRect() { return { left: 0, top: 0, width: 400, height: 300 }; },
+        add() {}, setPointerCapture() {}, reportValidity() { return true; }, getBoundingClientRect() { return { left: 0, top: 0, width: 400, height: 300 }; },
         querySelector() { return element(`${id}-img`); },
       });
     }
@@ -31,17 +37,31 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
     altitudeSeuilFt: 0, hauteurSeuilFt: 0,
     carte: { largeur: 1000, hauteur: 1000, seuilX: 500, seuilY: 600, pxParNm: 20, zoomInitial },
     surimpression: {}, profil: { largeur: 100, hauteur: 100, seuilX: 0, seuilY: 0, altitudeSeuilFt: 0, pxParNm: 1, pxParFt: 1 },
-    depart: { distanceNm: 10, vitesseKt: 120 }, vorDme, ...overrides,
+    depart: { distanceNm: 10, vitesseKt: 120 }, vorDme,
+    piste: { longueurNm: 1.67, largeurNm: 0.024, decelerationKtParSec: 2.9 }, ...overrides,
   };
   const window = {
     IlsNav, Nav, ILS_APPROCHES: [approche],
     Instruments: Object.fromEntries(["Ils", "Vsi", "Asi", "Hi", "Alt", "Vor"].map((nom) => [`Instrument${nom}`, Instrument])),
     addEventListener() {},
   };
-  const document = { getElementById: element, addEventListener() {} };
+  const lecteurs = [];
+  window.Morse = { creerLecteurMarkers() {
+    const lecteur = { pret: Promise.resolve(true), selections: [],
+      selectionner(type) { this.selections.push(type); },
+      arreter() { this.arrete = true; } };
+    lecteurs.push(lecteur);
+    return lecteur;
+  } };
+  const document = { getElementById: element, listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; } };
   const script = fs.readFileSync(path.join(__dirname, "../docs/radionav/js/ils.js"), "utf8");
-  vm.runInNewContext(script, { window, document, Option: class {}, cancelAnimationFrame() {} });
+  vm.runInNewContext(script, { window, document, Option: class {}, cancelAnimationFrame() { prochainFrame = null; },
+    requestAnimationFrame(fn) { prochainFrame = fn; return 1; } });
   element.instruments = instruments;
+  element.lecteurs = lecteurs;
+  element.document = document;
+  element.window = window;
+  element.frame = (instant) => { assert.ok(prochainFrame); const fn = prochainFrame; prochainFrame = null; fn(instant); };
   return element;
 }
 
@@ -170,4 +190,96 @@ test("déplacer la carte conserve la hauteur du profil avec ou sans exagération
     assert.notEqual(parseFloat(element("avion-profil").style.left), 10);
     assert.equal(element("altitude").value, Math.round(IlsNav.altitudeIdeale(10, 0, 0, 3)));
   }
+});
+
+test("atterrit sur la piste puis ralentit progressivement jusqu'à l'arrêt", () => {
+  const element = demarrer(1, undefined, { depart: { distanceNm: 0.1, vitesseKt: 120 } });
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(4000);
+  assert.match(element("etat-vol").textContent, /Roulage/);
+  assert.ok(element("vitesse").value < 120 && element("vitesse").value > 0);
+  element("vol").listeners.click();
+  assert.equal(element("etat-vol").textContent, "En pause");
+  element("vol").listeners.click();
+  element.frame(5000);
+  element.frame(50000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+  assert.equal(element("vitesse").value, 0);
+  element.window.ILS_APPROCHES.push({ ...element.window.ILS_APPROCHES[0], id: "autre" });
+  element("approche").value = "autre";
+  element("approche").listeners.change();
+  assert.equal(element("vitesse").disabled, false);
+  assert.equal(element("altitude").disabled, false);
+  assert.equal(element("cap").disabled, false);
+  element("reinitialiser").listeners.click();
+  assert.equal(element("vitesse").value, 120);
+  assert.equal(element("vitesse").disabled, false);
+});
+
+test("un contact avant le seuil ou en dehors de la piste interrompt le vol", () => {
+  for (const { cap, distance, altitude } of [
+    { cap: 180, distance: 0.1, altitude: 1 },
+    { cap: 90, distance: -0.5, altitude: 8 },
+  ]) {
+    const element = demarrer(1, undefined, { depart: { distanceNm: distance, vitesseKt: 120 } });
+    element("cap").listeners.input({ target: { validity: { valid: true }, valueAsNumber: cap } });
+    element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: altitude } });
+    element("vol").listeners.click();
+    element.frame(0);
+    element.frame(1000);
+    assert.match(element("etat-vol").textContent, /hors piste/);
+  }
+});
+
+test("signale une sortie de piste pendant le ralentissement", () => {
+  const element = demarrer(1, undefined, {
+    depart: { distanceNm: 0.1, vitesseKt: 120 },
+    piste: { longueurNm: 0.05, largeurNm: 0.024, decelerationKtParSec: 2.9 },
+  });
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(10000);
+  assert.match(element("etat-vol").textContent, /sortie de piste/);
+  assert.ok(element("vitesse").value > 0);
+});
+
+test("refuse les configurations de piste et de markers incohérentes", () => {
+  assert.throws(() => demarrer(1, undefined, { piste: { longueurNm: 1, largeurNm: 0, decelerationKtParSec: 1 } }), /piste invalide/);
+  assert.throws(() => demarrer(1, undefined, { markers: [{ type: "OM", distanceNm: 3, altitudeFt: 0 },
+    { type: "OM", distanceNm: 4, altitudeFt: 0 }] }), /marker invalide/);
+  assert.throws(() => demarrer(1, undefined, { markers: [{ type: "IM", distanceNm: 3, altitudeFt: 0,
+    demiLargeurParHauteur: -1 }] }), /marker invalide/);
+});
+
+test("les voyants des markers réagissent à la position même quand le son est désactivé", () => {
+  const element = demarrer(1, undefined, {
+    depart: { distanceNm: 3, vitesseKt: 120 },
+    markers: [{ type: "OM", distanceNm: 3, altitudeFt: 0 }],
+  });
+
+  assert.equal(element("son-markers").disabled, false);
+  assert.equal(element("son-markers").checked, false);
+  assert.equal(element("marker-OM").classList.contains("actif"), true);
+  assert.equal(element("marker-MM").classList.contains("actif"), false);
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 0 } });
+  assert.equal(element("marker-OM").classList.contains("actif"), false);
+});
+
+test("l'écoute des markers est préparée hors couverture et s'arrête au masquage de l'onglet", () => {
+  const element = demarrer(1, undefined, {
+    depart: { distanceNm: 3, vitesseKt: 120 },
+    markers: [{ type: "OM", distanceNm: 4, altitudeFt: 0 }],
+  });
+  element("son-markers").checked = true;
+  element("son-markers").listeners.change();
+  assert.equal(element.lecteurs.length, 1);
+  const lecteur = element.lecteurs[0];
+  assert.equal(lecteur.selections.at(-1), null);
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 6000 } });
+  assert.equal(lecteur.selections.at(-1), "OM");
+  element.document.hidden = true;
+  element.document.listeners.visibilitychange();
+  assert.equal(lecteur.arrete, true);
+  assert.equal(element("son-markers").checked, false);
 });
