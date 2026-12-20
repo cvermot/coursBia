@@ -102,7 +102,7 @@
   }
   function rendre() {
     const c = coordonnees();
-    const facteurAffichage = $("exagerer").checked && !etat.auSol ? 3 : 1;
+    const facteurAffichage = $("exagerer").checked && !etat.auSol && !etat.avantPiste ? 3 : 1;
     const exagere = IlsNav.positionExageree(c.distanceNm, c.lateralNm, etat.altitudeFt, approche, facteurAffichage);
     const affichage = positionCarte(c.distanceNm, exagere.lateralNm);
     $("avion").style.transform = `translate(${affichage.x}px, ${affichage.y}px) rotate(${etat.capDeg}deg)`;
@@ -129,8 +129,8 @@
         + Nav.porteeNm(bal.altitudeFt - approche.altitudeSeuilFt);
       $("ils-dme").textContent = Nav.kmVersNm(sol) <= portee
         ? Nav.kmVersNm(Nav.distanceObliqueKm(sol, Nav.ftVersM(etat.altitudeFt), Nav.ftVersM(bal.altitudeFt))).toFixed(1)
-        : "---";
-    }
+        : "*";
+    } else $("ils-dme").textContent = "*";
     if (approche.vorDme) {
       const bal = approche.vorDme, carte = approche.carte;
       const position = { x: carte.seuilX + bal.estNm * carte.pxParNm,
@@ -147,7 +147,7 @@
       actualiserSon("vor", enPortee ? bal.indicatif : null);
       $("vor-dme").textContent = enPortee
         ? Nav.kmVersNm(Nav.distanceObliqueKm(sol, Nav.ftVersM(etat.altitudeFt), Nav.ftVersM(bal.altitudeFt))).toFixed(1)
-        : "---";
+        : "*";
       champ("vor-obs", Math.round(obsDeg) % 360);
     } else actualiserSon("vor", null);
     champ("vitesse", arrondi(etat.vitesse, 1));
@@ -202,7 +202,6 @@
     for (const id of ["vitesse", "altitude", "lier", "magnetique"]) $(id).disabled = false;
     for (const id of ["cap", "pente", "taux"]) $(id).disabled = $("magnetique").checked;
     const carte = sc.carte, overlay = sc.surimpression;
-    $("ils-dme-boite").hidden = !sc.ilsDme;
     $("son-ils").disabled = !sc.ilsDme;
     $("ils-identite").textContent = sc.ilsDme ? `${sc.ilsDme.indicatif} ${sc.ilsDme.frequence.toFixed(2)} MHz` : "";
     $("ensemble-vor").hidden = !sc.vorDme;
@@ -238,6 +237,32 @@
       while (reste > 0) {
         const secondes = Math.min(reste, 0.1);
         const c = coordonnees();
+        if (etat.avantPiste) {
+          const angle = etat.capDeg * Math.PI / 180;
+          const progression = etat.vitesse * secondes / 3600;
+          const prochainX = etat.x + progression * approche.carte.pxParNm * Math.sin(angle);
+          const prochainY = etat.y - progression * approche.carte.pxParNm * Math.cos(angle);
+          const prochain = IlsNav.coordonnees((prochainX - approche.carte.seuilX) / approche.carte.pxParNm,
+            (approche.carte.seuilY - prochainY) / approche.carte.pxParNm, approche.capDeg);
+          const fraction = prochain.distanceNm <= 0
+            ? c.distanceNm / (c.distanceNm - prochain.distanceNm) : 1;
+          etat.x += (prochainX - etat.x) * fraction;
+          etat.y += (prochainY - etat.y) * fraction;
+          reste -= secondes * fraction;
+          const position = coordonnees();
+          if (Math.abs(position.lateralNm) > approche.piste.largeurNm / 2 || prochain.distanceNm >= c.distanceNm) {
+            rendre();
+            pause("Fin de simulation : atterrissage hors piste");
+            return;
+          }
+          if (fraction < 1 || position.distanceNm <= 1e-8) {
+            etat.avantPiste = false;
+            etat.auSol = true;
+            for (const id of ["vitesse", "cap", "altitude", "pente", "taux", "lier", "magnetique"]) $(id).disabled = true;
+            $("etat-vol").textContent = "Roulage : décélération automatique";
+          }
+          continue;
+        }
         if (etat.auSol) {
           const duree = Math.min(secondes, etat.vitesse / approche.piste.decelerationKtParSec);
           const vitesseFinale = Math.max(0, etat.vitesse - approche.piste.decelerationKtParSec * duree);
@@ -283,6 +308,17 @@
           etat.altitudeFt = approche.altitudeSeuilFt;
           const contact = coordonnees();
           if (!IlsNav.surPiste(contact.distanceNm, contact.lateralNm, approche.piste)) {
+            const ecartCap = Math.abs(((etat.capDeg - approche.capDeg + 540) % 360) - 180);
+            if (approche.piste && contact.distanceNm > 0 && contact.distanceNm <= 0.1 &&
+                Math.abs(contact.lateralNm) <= approche.piste.largeurNm / 2 && ecartCap < 90) {
+              etat.avantPiste = true;
+              etat.taux = 0;
+              etat.pente = 0;
+              decalageProfilFt = 0;
+              for (const id of ["vitesse", "cap", "altitude", "pente", "taux", "lier", "magnetique"]) $(id).disabled = true;
+              $("etat-vol").textContent = "Approche du seuil à hauteur du sol";
+              continue;
+            }
             rendre();
             pause("Fin de simulation : atterrissage hors piste");
             return;
@@ -303,7 +339,7 @@
   function glisser(element, convertir) {
     let active = false;
     element.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || etat.auSol) return;
+      if (e.button !== 0 || etat.auSol || etat.avantPiste) return;
       e.preventDefault();
       pause();
       active = true;
@@ -454,7 +490,8 @@
     if (!["vitesse", "cap", "altitude", "pente", "taux", "facteur"].every((id) => $(id).reportValidity())) return;
     $("vol").textContent = "⏸ Pause";
     $("vol").setAttribute("aria-pressed", "true");
-    $("etat-vol").textContent = etat.auSol ? "Roulage : décélération automatique" : "Vol sans vent";
+    $("etat-vol").textContent = etat.auSol ? "Roulage : décélération automatique"
+      : etat.avantPiste ? "Approche du seuil à hauteur du sol" : "Vol sans vent";
     animation = requestAnimationFrame(avancer);
   });
   function reinitialiser(sc) {
