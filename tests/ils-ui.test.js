@@ -270,6 +270,25 @@ test("LFBD 23 freine plus rapidement après le toucher", () => {
   assert.equal(element("vitesse").value, 0);
 });
 
+test("LFBD 29 suit le plan et atterrit avec les deux DME", () => {
+  const window = { IlsNav };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/scenarios/ils-lfbd-29.js"), "utf8"), { window });
+  const element = demarrer(2, undefined, window.ILS_APPROCHES[0]);
+  assert.equal(element("ils-identite").textContent, "BEI 111.15 MHz");
+  assert.equal(element("ils-dme").textContent, "8.9");
+  assert.equal(element("vor-identite").textContent, "VOR BMC 113.75 MHz");
+  assert.equal(element("son-markers").disabled, true);
+  assert.equal(element("avion-profil").classList.contains("vers-droite"), false);
+  assert.ok(Math.abs(element.instruments["inst-ils"].valeur.localizerDeg) < 1e-8);
+  assert.ok(Math.abs(element.instruments["inst-ils"].valeur.glideDeg) < 1e-8);
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(300000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+  assert.equal(element("vitesse").value, 0);
+  assert.equal(element("vor-dme").textContent, "0.5");
+});
+
 test("LFBG 23 passe les deux markers puis s'arrête sur la piste", () => {
   const window = { IlsNav };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/scenarios/ils-lfbg-23.js"), "utf8"), { window });

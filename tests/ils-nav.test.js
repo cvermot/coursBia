@@ -87,6 +87,30 @@ test("LFBD 23 cale les deux cartes et place le seuil et le FAF sur le profil", (
   assert.ok(faf.x > seuil.x);
 });
 
+test("LFBD 29 cale le FAF et le profil sur l'ILS BEI", () => {
+  const window = { IlsNav };
+  const file = require("node:path").join(__dirname, "../docs/radionav/scenarios/ils-lfbd-29.js");
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(file, "utf8"), { window });
+  const a = window.ILS_APPROCHES[0];
+  assert.equal(a.capDeg, 286);
+  assert.equal(a.ilsDme.indicatif, "BEI");
+  assert.equal(a.ilsDme.frequence, 111.15);
+  assert.ok(Math.abs(Math.hypot(a.vorDme.estNm, a.vorDme.nordNm) - 0.8) < 0.01);
+  const faf = IlsNav.appliquerCalage({ x: 459, y: 397.5 }, a.surimpression);
+  const sol = IlsNav.position(a.depart.distanceNm, 0, a.capDeg);
+  assert.ok(Math.hypot(faf.x - a.carte.seuilX - sol.estNm * a.carte.pxParNm,
+    faf.y - a.carte.seuilY + sol.nordNm * a.carte.pxParNm) < 1e-8);
+  const bmc = IlsNav.appliquerCalage({ x: 350, y: 369.5 }, a.surimpression);
+  assert.ok(Math.hypot(bmc.x - a.carte.seuilX - a.vorDme.estNm * a.carte.pxParNm,
+    bmc.y - a.carte.seuilY + a.vorDme.nordNm * a.carte.pxParNm) < 1e-8);
+  for (const distance of [0, 0.7, 4, a.depart.distanceNm]) {
+    const altitude = IlsNav.altitudeIdeale(distance, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg);
+    const point = IlsNav.positionProfil(distance, altitude, a.profil);
+    const yIac = 54.51954 + (265.946 - point.x) * 54.436 / 130.984;
+    assert.ok(Math.abs(point.y - yIac) < 0.1);
+  }
+});
+
 test("LFBG 23 utilise les markers publiés et le DME CNA sans DME ILS", () => {
   const window = { IlsNav };
   const file = require("node:path").join(__dirname, "../docs/radionav/scenarios/ils-lfbg-23.js");
