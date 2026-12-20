@@ -48,42 +48,18 @@
         </div></div>
       </section>
     </div>
-    <section class="boite" id="commandes-ils">
-      <h2>Commandes de vol</h2>
-      <div class="reglages-vol">
-        <div class="vitesses-liees">
-          <label>Vitesse indiquée <input id="vitesse" type="number" min="1" max="235" step="0.1" value="120"> kt</label>
-          <label>Taux de descente <input id="taux" type="number" min="-2000" max="2000" step="1"> ft/min</label>
-          <label class="liaison" title="Lier vitesse et taux pour conserver la pente">
-            <input id="lier" type="checkbox" checked aria-label="Lier vitesse et taux pour conserver la pente">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8A4 4 0 0 0 12.8 5L11 6.8M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8A4 4 0 0 0 11.2 19l1.8-1.8"/><path class="liaison-barre" d="M3 3l18 18"/></svg>
-          </label>
-        </div>
-        <div class="autres-reglages">
-        <label>Cap <input id="cap" type="number" min="0" max="360" step="0.1"> °</label>
-        <label>Altitude <input id="altitude" type="number" min="0" max="30000" step="1"> ft</label>
-        <label>Pente de descente <input id="pente" type="number" min="-15" max="15" step="0.01"> °</label>
-        </div>
-      </div>
-      <span id="erreur-liaison" role="status"></span>
+    <section class="boite" id="commandes-simulation">
+      <h2>Simulation</h2>
       <div class="ligne">
         <button id="vol" type="button" aria-pressed="false">▶ Avancer</button>
         <button id="reinitialiser" type="button">Réinitialiser</button>
         <label>Facteur de simulation <input id="facteur" type="number" min="0.5" max="10" step="0.5" value="1"> ×</label>
         <span id="etat-vol" aria-live="polite">En pause</span>
       </div>
-      <div class="ligne ecoute-morse" role="group" aria-label="Écoute des balises">
-        <label><input id="son-ils" type="checkbox"> Indicatif ILS</label>
-        <label><input id="son-vor" type="checkbox"> Indicatif VOR</label>
-        <label><input id="son-markers" type="checkbox" aria-describedby="markers-statut"> Marker</label>
-        <span id="markers-statut" class="texte-cache"></span>
-      </div>
       <div class="ligne">
         <label><input id="magnetique" type="checkbox"> Guidage automatique vers l'axe et le plan</label>
         <label><input id="exagerer" type="checkbox"> Exagérer les écarts des silhouettes ×3</label>
       </div>
-      <p class="petit">Simulation pédagogique simplifiée : ne pas utiliser pour la navigation réelle.</p>
-      <p class="petit" id="erreur-audio" role="status"></p>
     </section>
   </div>
   <aside>
@@ -105,6 +81,32 @@
         <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
         <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
       </div>
+    </section>
+    <section class="boite" id="commandes-ils">
+      <h2>Commandes de vol</h2>
+      <div class="reglages-vol">
+        <div class="vitesses-liees">
+          <label>Vitesse indiquée <input id="vitesse" type="number" min="1" max="235" step="0.1" value="120"> kt</label>
+          <label>Taux de descente <input id="taux" type="number" min="-2000" max="2000" step="1"> ft/min</label>
+          <label class="liaison" title="Lier vitesse et taux pour conserver la pente">
+            <input id="lier" type="checkbox" checked aria-label="Lier vitesse et taux pour conserver la pente">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8A4 4 0 0 0 12.8 5L11 6.8M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8A4 4 0 0 0 11.2 19l1.8-1.8"/><path class="liaison-barre" d="M3 3l18 18"/></svg>
+          </label>
+        </div>
+        <div class="autres-reglages">
+          <label>Cap <input id="cap" type="number" min="0" max="360" step="0.1"> °</label>
+          <label>Altitude <input id="altitude" type="number" min="0" max="30000" step="1"> ft</label>
+          <label>Pente de descente <input id="pente" type="number" min="-15" max="15" step="0.01"> °</label>
+        </div>
+      </div>
+      <span id="erreur-liaison" role="status"></span>
+      <div class="ligne ecoute-morse" role="group" aria-label="Écoute des balises">
+        <label><input id="son-ils" type="checkbox"> Indicatif ILS</label>
+        <label><input id="son-vor" type="checkbox"> Indicatif VOR</label>
+        <label><input id="son-markers" type="checkbox" aria-describedby="markers-statut"> Marker</label>
+        <span id="markers-statut" class="texte-cache"></span>
+      </div>
+      <p class="petit" id="erreur-audio" role="status"></p>
     </section>
   </aside>
 </main>

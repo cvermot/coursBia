@@ -6,8 +6,9 @@ header a { color: #fff; }
 #avion-profil { position: absolute; width: 8%; min-width: 24px; transform: translate(-50%, -50%); cursor: move; touch-action: none; filter: drop-shadow(0 0 2px #fff); }
 .approche-surimpression { position: absolute; pointer-events: none; transform-origin: 0 0; }
 #carte > .fond { position: absolute; inset: 0; }
-#zone-carte { width: 100%; height: clamp(200px, 32vh, 500px); }
-#commandes-ils { margin-top: 10px; }
+#zone-carte { width: 100%; height: clamp(260px, 48vh, 800px); }
+#commandes-simulation { margin-top: 10px; }
+#erreur-audio:empty { display: none; }
 .reglages-vol { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 4px 0; }
 .vitesses-liees { display: grid; grid-template-columns: auto auto; align-items: center; gap: 4px 6px; }
 .vitesses-liees > label:not(.liaison) { grid-column: 1; }
