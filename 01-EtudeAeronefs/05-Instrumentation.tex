@@ -11,7 +11,7 @@
 	
 	L'\gls{altimètre} \anglais{altimeter} est un instrument qui permet de mesurer l'altitude ou la hauteur par rapport à une référence (par exemple le niveau de la mer ou la hauteur de l'aérodrome). Il fonctionne en mesurant la pression atmosphérique. En effet, la pression atmosphérique diminue avec l'altitude. Mesurer cette pression permet donc de mesurer indirectement l'altitude. \\
 	
-	Les altimètres sont généralement gradués en pieds\footnote{font exception à cette règle : \begin{itemize}
+	Les altimètres sont généralement gradués en pieds\footnote{Exceptions à cette règle : \begin{itemize}
 	\item la Russie
 	\item les vélivoles (planeurs)
 	\end{itemize} qui expriment leurs altitudes et hauteurs en mètres.}.
@@ -41,7 +41,7 @@
   		\legende{Principe de fonctionnement d'un altimètre}{img:schemaAltimetre}
 	\end{figure}	
 	
-	La pression atmosphérique est captée à l'extérieur de l'aéronef par une prise de pression statique (souvent simplement appelé prise statique), qui est généralement un simple "trou" sur le fuselage auquel est connecté le tuyau qui amène la pression à l'instrument.
+	La pression atmosphérique est captée à l'extérieur de l'aéronef par une prise de pression statique (souvent simplement appelée prise statique), qui est généralement un simple "trou" sur le fuselage auquel est connecté le tuyau qui amène la pression à l'instrument.
 	\begin{figure}
 		\includegraphics[width=0.8\linewidth]{01-EtudeAeronefs/img/StaticPort.jpg}
 		\legende{Prises statiques sur un A330}{img:StaticPort}
@@ -142,7 +142,7 @@
 	\info{De nos jours, ce calage est très rarement utilisé.}
 	
 	\subparagraph{Le calage à la pression standard}
-	Ce calage est utilisé exclusivement en vol au-delà d'une altitude dite de transition (TA, en France généralement 5000~pieds). Pour passer au calage standard, on affiche 1013,25~hPa (la pression moyenne au  niveau de la mer) dans la fenêtre de pression de l'altimètre. Dans ce cas, l'altimètre affichera un niveau de vol \anglais{flight level} (FL), qui correspond à l'altitude en centaines de pieds (FL55 = 5500~pieds).
+	Ce calage est utilisé exclusivement en vol au-delà d'une altitude dite de transition (TA, en France généralement 5000~pieds). Pour passer au calage standard, on affiche 1013,25~hPa (la pression moyenne au niveau de la mer) dans la fenêtre de pression de l'altimètre. Dans ce cas, l'altimètre affichera un niveau de vol \anglais{flight level} (FL), qui correspond à l'altitude en centaines de pieds (FL55 = 5500~pieds).
 	
 	\begin{table}[H]
   	\begin{tabular}{c c}
@@ -206,7 +206,7 @@
 	L'anémomètre affiche une pression dynamique, qui s'obtient en faisant la différence entre la pression totale (en provenance du tube pitot) et la pression statique (en provenance de la prise de pression statique (cf \ref{chap:etudeAer:fonctionnementAltimetre}).
 	
 	\begin{align*}
-		P_{totale} & = P_{statique} + P_{dynamique}
+		P_{totale} & = P_{statique} + P_{dynamique} \\
 		P_{dynamique} & = P_{totale} - P_{statique}
 	\end{align*}
 	
@@ -239,7 +239,7 @@
 	\end{figure}
 	
 	\subsubsection{Le variomètre}\label{chap:etudeAeronef:variometre}
-	Le \gls{variomètre} \anglais{variometer} est un instrument qui indique la vitesse verticale (montée/descente) d'un aéronef. Cette vitesse est exprimée en pieds/minute (ft/min)\footnote{Sauf en planeur et en Russie, qui utilisent le mètre/minute}.
+	Le \gls{variomètre} \anglais{variometer} est un instrument qui indique la vitesse verticale (montée/descente) d'un aéronef. Cette vitesse est exprimée en pieds/minute (ft/min)\footnote{Exception faite des planeurs et de la Russie, qui utilisent le mètre/minute}.
 	
 	\begin{figure}[H]	
 	\centering
@@ -262,7 +262,7 @@
 	\info{Le variomètre ne peut afficher une vitesse réellement instantanée : il y a un léger délai entre la variation de vitesse verticale et son affichage sur le variomètre.}
 	
 	\subsubsection{L'horizon artificiel}\label{chap:etudeAeronef:horizonArtificiel}
-	L'\gls{horizon artificiel} \anglais{attitude indicator} est un appareil qui affiche l'inclinaison et l'assiette d'un aéronef. L'horizon artificiel permet de piloter l'aéronef lorsqu'il évolue sans visibilité, dans un nuage, par exemple.
+	L'\gls{horizon artificiel} \anglais{attitude indicator} est un appareil qui affiche l'inclinaison et l'assiette d'un aéronef. L'horizon artificiel permet de piloter l'aéronef lorsqu'il évolue sans visibilité, dans un nuage par exemple.
 	
 %\begin{table}[H]
 %  \centering
@@ -430,9 +430,9 @@
 	\info{L'utilisation pratique des instruments de navigation sera abordée dans le chapitre dédié à la navigation. Ces instruments ne seront donc que brièvement décrits ici.}
 	
 	\paragraph{Le VOR et le DME}\label{chap:etudeAeronef:vorDme}
-	Le \acrshort{vor} \anglais{\acrlong{vor}} est le nom donné au recepteur qui permet la réception des balises éponymes. Le VOR est une balise au sol. Chaque balise à sa propre fréquence, le pilote sélectionne la balise par rapport à laquelle il souhaite se positionner en saisissant sa fréquence. Le VOR travail sur la bande VHF, dans une bande de fréquence comprise entre 108 et 118 MHz.
+	Le \acrshort{vor} \anglais{\acrlong{vor}} est le nom donné au récepteur qui permet la réception des balises éponymes. Le VOR est une balise au sol. Chaque balise a sa propre fréquence ; le pilote sélectionne la balise par rapport à laquelle il souhaite se positionner en saisissant sa fréquence. Le VOR travaille sur la bande VHF, dans une bande de fréquence comprise entre 108 et 118~MHz.
 	
-	Le pilote sélectionne ensuite une "radiale", c'est à dire le cap qu'il veut suivre pour rejoindre la balise. Il suffit ensuite de au pilote de garder l'aiguille au centre de l'instrument pour rejoindre la balise (voir \ref{chap:nav:vor} \nameref{chap:nav:vor}).
+	Le pilote sélectionne ensuite une "radiale", c'est-à-dire le cap qu'il veut suivre pour rejoindre la balise. Il suffit ensuite au pilote de garder l'aiguille au centre de l'instrument pour rejoindre la balise (voir \ref{chap:nav:vor} \nameref{chap:nav:vor}).
 	
 	\begin{figure}[H]
   	\centering
@@ -440,9 +440,9 @@
   	\legende{Un récepteur VOR}{tikz:instrumentsDerive}
 	\end{figure}	
 	
-	On adjoint des \acrshort{dme} \anglais{\acrlong{dme}} à certains VOR. Cela permet au pilote de connaitre sa distance par rapport à la blase. Avec l'information de distance et la radiale, le pilote peut déterminer précisément sa position en 2 dimensions par rapport à la balise (voir \ref{chap:nav:dme} \nameref{chap:nav:dme}).
+	On adjoint des \acrshort{dme} \anglais{\acrlong{dme}} à certains VOR. Cela permet au pilote de connaître sa distance par rapport à la balise. Avec l'information de distance et la radiale, le pilote peut déterminer précisément sa position en deux dimensions par rapport à la balise (voir \ref{chap:nav:dme} \nameref{chap:nav:dme}).
 	
-	A noter qu'en plus de l'instrument présenté ci dessus, il y aura, sur le tableau de bord, un boitier permettant de sélectionner la fréquence de la balise à utiliser, et d'afficher la distance si l'avion est équipé d'un DME.
+	À noter qu'en plus de l'instrument présenté ci-dessus, il y aura, sur le tableau de bord, un boîtier permettant de sélectionner la fréquence de la balise à utiliser et d'afficher la distance si l'avion est équipé d'un DME.
 	
 	\paragraph{L'ILS}\label{chap:etudeAeronef:ils}
 	Il faut voir l'\acrshort{ils} \anglais{\acrlong{ils}} comme un guide vers une piste. Il permet de guider un aéronef sur l'axe et le plan de descente d'une piste. Cet instrument permet de réaliser des approches et des atterrissages sans visibilité.
@@ -456,7 +456,7 @@
 	\end{figure}
 	
 	\paragraph{L'ADF}\label{chap:etudeAeronef:adf}
-	L'\acrshort{adf} \anglais{\acrlong{adf}} permet la réception des radiobalises \acrshort{ndb}. Les NDD travaillent dans la bande MF, sur une bande de fréquence comprise entre 190 et 1 750 kHz.
+	L'\acrshort{adf} \anglais{\acrlong{adf}} permet la réception des radiobalises \acrshort{ndb}. Les NDB travaillent dans la bande MF, sur une bande de fréquence comprise entre 190 et 1\,750~kHz.
 	
 	\begin{figure}[H]
   	\centering
@@ -466,14 +466,14 @@
 	
 	La flèche indique à l'équipage la direction dans laquelle devrait pointer le nez de l'avion pour rejoindre la balise (voir \ref{chap:nav:ndb} \nameref{chap:nav:ndb}).
 	
-	Tout comme le VOR, l'ADF nécessite également un second boitier pour sélectionner la fréquence de la balise à utiliser.
+	Tout comme le VOR, l'ADF nécessite également un second boîtier pour sélectionner la fréquence de la balise à utiliser.
 	
 	
 	
 	\subsection{Les instruments de contrôle de la machine}\label{chap:etudeAeronef:instrumentsControleMachine}
 	
 		\subsubsection{Compte-tours}
-		Le compte-tours \anglais{tachymeter} ou tachymètre permet de connaître le régime de rotation du moteur. Sur beaucoup d'avions, l'hélice est en prise directe sur le moteur, donc cet indicateur indique également la vitesse de rotation de l'hélice.
+		Le compte-tours \anglais{tachymeter} ou tachymètre permet de connaître le régime de rotation du moteur. Sur beaucoup d'avions, l'hélice est en prise directe sur le moteur ; cet indicateur indique donc également la vitesse de rotation de l'hélice.
 	
 		\begin{figure}[H]
   			\centering
