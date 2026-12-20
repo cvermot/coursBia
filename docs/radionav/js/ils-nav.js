@@ -60,6 +60,19 @@
         glideDeg: degres(Math.atan2(altitudeFt - altitudeSeuilFt - hauteurSeuilFt, distanceNm * PIEDS_PAR_NM)) - penteDeg,
       };
     },
+    surPiste(distanceNm, lateralNm, piste) {
+      return !!piste && distanceNm <= 1e-8 && distanceNm >= -piste.longueurNm &&
+        Math.abs(lateralNm) <= piste.largeurNm / 2;
+    },
+    markerRecu({ distanceNm, lateralNm, altitudeFt }, marker) {
+      const hauteur = altitudeFt - marker.altitudeFt;
+      if (hauteur <= 0) return false;
+      const longitudinal = (distanceNm - marker.distanceNm) * PIEDS_PAR_NM;
+      const lateral = (lateralNm - (marker.lateralNm ?? 0)) * PIEDS_PAR_NM;
+      const longueur = hauteur * (marker.demiLongueurParHauteur ?? 1.2);
+      const largeur = hauteur * (marker.demiLargeurParHauteur ?? 2.1);
+      return (longitudinal / longueur) ** 2 + (lateral / largeur) ** 2 <= 1;
+    },
     altitudeIdeale(distanceNm, altitudeSeuilFt, hauteurSeuilFt, penteDeg) {
       return altitudeSeuilFt + hauteurSeuilFt + distanceNm * PIEDS_PAR_NM * Math.tan(radians(penteDeg));
     },

@@ -17,7 +17,7 @@ header a { color: #fff; }
 .liaison svg { width: 20px; height: 20px; fill: none; stroke: #1f3a5f; stroke-width: 2; stroke-linecap: round; }
 .liaison input:checked + svg .liaison-barre { display: none; }
 .autres-reglages { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.ecoute-morse { display: grid; gap: 4px; }
+.ecoute-morse { display: grid; gap: 4px; margin-left: auto; }
 .instruments-ils { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; }
 .instruments-ils > div { width: 240px; max-width: 100%; }
 .instruments-ils .instrument { overflow: hidden; }
@@ -25,11 +25,14 @@ header a { color: #fff; }
 #ensemble-vor input { width: 54px; }
 #ensemble-vor .dme { margin: 3px 0 0; padding: 2px 6px; }
 .instruments-ils .dme { margin: 3px 0 0; padding: 2px 6px; }
-.son { vertical-align: middle; padding: 0; width: 25px; height: 25px; }
-.son svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.son[aria-pressed="true"] .son-barre { display: none; }
 .markers { color: #667; white-space: nowrap; margin-left: 4px; }
 .markers span { background: #d7dbe0; color: #667; border-radius: 3px; padding: 1px 3px; }
+.markers .actif { color: #111; animation: marker-clignote 0.5s step-end infinite; }
+.markers #marker-OM.actif { background: #49a8ff; }
+.markers #marker-MM.actif { background: #ffbf35; animation: marker-mm 0.6s step-end infinite; }
+.markers #marker-IM.actif { background: #fff; outline: 1px solid #667; animation-duration: 0.167s; }
+@keyframes marker-clignote { 40% { opacity: 0.35; } }
+@keyframes marker-mm { 50%, 83.333% { opacity: 0.35; } 66.667% { opacity: 1; } }
 #erreur-liaison { color: #9c1c1c; }
 @media (min-width: 1200px) {
   .ils-page > aside { width: 762px; }
@@ -37,4 +40,5 @@ header a { color: #fff; }
 @media (max-width: 600px) {
   .zoom-controles { position: relative; top: auto; left: auto; }
   #zone-carte { height: 45vh; }
+  .ecoute-morse { margin-left: 0; }
 }

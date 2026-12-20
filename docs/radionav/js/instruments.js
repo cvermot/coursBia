@@ -121,9 +121,9 @@
     maj({ disponible, localizerDeg, glideDeg }) {
       const limite = (valeur) => Math.max(-1, Math.min(1, valeur));
       // L'aiguille indique la direction de correction, opposée à l'erreur.
-      this.nav.style.transform = `translateX(${limite(-localizerDeg / 2.5) * 20}%)`;
-      this.gs.style.transform = `translateY(${limite(glideDeg / 0.7) * 20}%)`;
-      this.nav.style.visibility = this.gs.style.visibility = disponible ? "visible" : "hidden";
+      this.nav.style.transform = `translateX(${disponible ? limite(-localizerDeg / 2.5) * 20 : 0}%)`;
+      this.gs.style.transform = `translateY(${disponible ? limite(glideDeg / 0.7) * 20 : 0}%)`;
+      this.nav.style.visibility = this.gs.style.visibility = "visible";
       this.flagNav.style.visibility = this.flagGs.style.visibility = disponible ? "hidden" : "visible";
     }
   }
