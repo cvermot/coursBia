@@ -289,11 +289,13 @@ test("LFBD 29 suit le plan et atterrit avec les deux DME", () => {
     window.ILS_APPROCHES[0].profil.reperes[2].distanceNm) * 30000);
   assert.equal(element("ils-dme").textContent, "4.0");
   assert.equal(element("vor-dme").textContent, "4.8");
+  assert.equal(element("altitude").value, 1440);
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.left) * window.ILS_APPROCHES[0].profil.largeur / 100 - 206.2) < 0.01);
   element.frame((window.ILS_APPROCHES[0].depart.distanceNm -
     window.ILS_APPROCHES[0].profil.reperes[1].distanceNm) * 30000);
   assert.equal(element("ils-dme").textContent, "0.7");
   assert.equal(element("vor-dme").textContent, "1.5");
+  assert.equal(element("altitude").value, 391);
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.left) * window.ILS_APPROCHES[0].profil.largeur / 100 - 137.753) < 0.01);
   element.frame(window.ILS_APPROCHES[0].depart.distanceNm * 30000);
   assert.equal(element("altitude").value, 210);
@@ -317,6 +319,7 @@ test("LFBD 29 : déplacer l'avion sur le profil conserve les distances et l'alti
   avion.listeners.pointerup();
   assert.equal(element("ils-dme").textContent, "4.0");
   assert.equal(element("vor-dme").textContent, "4.8");
+  assert.equal(element("altitude").value, 1440);
   assert.ok(Math.abs(element("altitude").value -
     IlsNav.altitudeIdeale(repere.distanceNm, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg)) < 1);
   assert.ok(Math.abs(element.instruments["inst-ils"].valeur.glideDeg) < 1e-8);

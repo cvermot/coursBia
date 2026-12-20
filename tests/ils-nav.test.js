@@ -95,14 +95,25 @@ test("LFBD 29 cale le profil schématique sur les distances DME et le plan", () 
   assert.equal(a.capDeg, 286);
   assert.equal(a.ilsDme.indicatif, "BEI");
   assert.equal(a.ilsDme.frequence, 111.15);
-  assert.ok(Math.abs(Math.hypot(a.vorDme.estNm, a.vorDme.nordNm) - 0.8) < 0.01);
+  assert.ok(Math.abs(a.ilsDme.distanceNm + 0.13) < 0.01);
   const faf = IlsNav.appliquerCalage({ x: 459, y: 397.5 }, a.surimpression);
   const sol = IlsNav.position(a.depart.distanceNm, 0, a.capDeg);
   assert.ok(Math.hypot(faf.x - a.carte.seuilX - sol.estNm * a.carte.pxParNm,
     faf.y - a.carte.seuilY + sol.nordNm * a.carte.pxParNm) < 1e-8);
-  const bmc = IlsNav.appliquerCalage({ x: 350, y: 369.5 }, a.surimpression);
-  assert.ok(Math.hypot(bmc.x - a.carte.seuilX - a.vorDme.estNm * a.carte.pxParNm,
-    bmc.y - a.carte.seuilY + a.vorDme.nordNm * a.carte.pxParNm) < 1e-8);
+  for (const [source, dme, altitudeAttendue] of [
+    [{ x: 370.903, y: 373.179 }, 0.7, 391],
+    [{ x: 406.01257, y: 383.46131 }, 4, 1440],
+    [{ x: 459, y: 397.5 }, 8.9, 3000],
+  ]) {
+    const point = IlsNav.appliquerCalage(source, a.surimpression);
+    const position = IlsNav.coordonnees((point.x - a.carte.seuilX) / a.carte.pxParNm,
+      (a.carte.seuilY - point.y) / a.carte.pxParNm, a.capDeg);
+    const altitude = IlsNav.altitudeIdeale(position.distanceNm, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg);
+    assert.ok(Math.abs(position.lateralNm) < 0.06);
+    assert.ok(Math.abs(Math.hypot(position.distanceNm - a.ilsDme.distanceNm, position.lateralNm,
+      (altitude - a.ilsDme.altitudeFt) / 6076.12) - dme) < 0.03);
+    assert.ok(Math.abs(altitude - altitudeAttendue) < 7);
+  }
   const dmeBmc = (distance, altitude) => {
     const p = IlsNav.position(distance, 0, a.capDeg);
     return Math.hypot(p.estNm - a.vorDme.estNm, p.nordNm - a.vorDme.nordNm,
@@ -115,11 +126,15 @@ test("LFBD 29 cale le profil schématique sur les distances DME et le plan", () 
     const distance = repere.distanceNm;
     const altitude = IlsNav.altitudeIdeale(distance, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg);
     const point = IlsNav.positionProfil(distance, altitude, a.profil);
-    const dmeIls = Math.hypot(distance, (altitude - a.ilsDme.altitudeFt) / 6076.12);
+    const dmeIls = Math.hypot(distance - a.ilsDme.distanceNm, (altitude - a.ilsDme.altitudeFt) / 6076.12);
     assert.ok(Math.abs(dmeIls - dme) < 1e-8);
     assert.ok(Math.abs(dmeBmc(distance, altitude) - bmcAttendu) < 0.05);
     assert.ok(Math.abs(point.x - x) < 1e-8);
     assert.ok(Math.abs(point.y - repere.y) < 1e-8);
+    if (dme <= 8.9) {
+      const yIac = 54.51954 + (265.946 - x) * 54.436 / 130.984;
+      assert.ok(Math.abs(point.y - yIac) < 0.01);
+    }
   }
   const seuil = IlsNav.positionProfil(0, a.altitudeSeuilFt, a.profil);
   const planSeuil = IlsNav.positionProfil(0, a.altitudeSeuilFt + a.hauteurSeuilFt, a.profil);
