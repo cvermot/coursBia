@@ -49,13 +49,40 @@ test("LFBD 23 cale les deux cartes et place le seuil et le FAF sur le profil", (
     assert.ok(Math.abs(point.y - cible.y) < 1e-8);
   }
   const seuil = IlsNav.positionProfil(0, 151, approche.profil);
-  const faf = IlsNav.positionProfil(8.9, 3000, approche.profil);
+  const distanceFaf = Math.sqrt(8.9 ** 2 - ((3000 - 207) / 6076.12) ** 2) - 0.6;
+  const faf = IlsNav.positionProfil(distanceFaf, 3000, approche.profil);
   assert.ok(Math.abs(seuil.x - 120) < 1e-8);
   assert.ok(Math.abs(seuil.y - 99) < 1e-8);
   assert.ok(Math.abs(faf.x - 275) < 1e-8);
   assert.ok(Math.abs(faf.y - 35) < 1e-8);
   const position = IlsNav.depuisProfil(faf, approche.profil);
-  assert.ok(Math.abs(position.distanceNm - 8.9) < 1e-8);
+  assert.ok(Math.abs(position.distanceNm - distanceFaf) < 1e-8);
   assert.ok(Math.abs(position.altitudeFt - 3000) < 1e-8);
   assert.ok(faf.x > seuil.x);
+});
+
+test("le guidage converge progressivement vers l'axe et le plan sans saut initial", () => {
+  const approche = { capDeg: 180, altitudeSeuilFt: 150, hauteurSeuilFt: 0, penteDeg: 3 };
+  for (const signe of [-1, 1]) {
+    let c = { distanceNm: 12, lateralNm: signe, altitudeFt: IlsNav.altitudeIdeale(12, 150, 0, 3) + signe * 500, capDeg: 180, taux: IlsNav.tauxDescente(120, 3), vitesse: 120 };
+    const premier = IlsNav.guidage(c, approche, 0.1);
+    assert.ok(Math.abs(premier.capDeg - c.capDeg) <= 0.300001);
+    assert.ok(Math.abs(premier.taux - c.taux) <= 4.000001);
+    for (let i = 0; i < 1800; i++) {
+      Object.assign(c, IlsNav.guidage(c, approche, 0.1));
+      const angle = (c.capDeg - approche.capDeg) * Math.PI / 180;
+      c.lateralNm += c.vitesse / 3600 * Math.sin(angle) * 0.1;
+      c.distanceNm -= c.vitesse / 3600 * Math.cos(angle) * 0.1;
+      c.altitudeFt -= c.taux / 60 * 0.1;
+    }
+    assert.ok(Math.abs(c.lateralNm) < 0.1, JSON.stringify(c));
+    assert.ok(Math.abs(c.altitudeFt - IlsNav.altitudeIdeale(c.distanceNm, 150, 0, 3)) < 250, JSON.stringify(c));
+  }
+});
+
+test("l'exagération ne modifie que les écarts et se neutralise en facteur un", () => {
+  const approche = { altitudeSeuilFt: 151, hauteurSeuilFt: 0, penteDeg: 3 };
+  const ideal = IlsNav.altitudeIdeale(5, 151, 0, 3);
+  assert.deepEqual(IlsNav.positionExageree(5, -0.5, ideal + 200, approche, 3), { lateralNm: -1.5, altitudeFt: ideal + 600 });
+  assert.deepEqual(IlsNav.positionExageree(5, -0.5, ideal + 200, approche, 1), { lateralNm: -0.5, altitudeFt: ideal + 200 });
 });

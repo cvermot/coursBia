@@ -30,6 +30,10 @@
     tauxDescente(vitesseKt, penteDeg) {
       return vitesseKt * PIEDS_PAR_NM / 60 * Math.tan(radians(penteDeg));
     },
+    vitessePourTaux(tauxFtMin, penteDeg) {
+      const tauxParKt = IlsNav.tauxDescente(1, penteDeg);
+      return Math.abs(tauxParKt) < 1e-10 ? null : tauxFtMin / tauxParKt;
+    },
     penteDescente(vitesseKt, tauxFtMin) {
       return vitesseKt > 0 ? degres(Math.atan2(tauxFtMin * 60, vitesseKt * PIEDS_PAR_NM)) : null;
     },
@@ -58,6 +62,20 @@
     },
     altitudeIdeale(distanceNm, altitudeSeuilFt, hauteurSeuilFt, penteDeg) {
       return altitudeSeuilFt + hauteurSeuilFt + distanceNm * PIEDS_PAR_NM * Math.tan(radians(penteDeg));
+    },
+    guidage({ lateralNm, distanceNm, altitudeFt, capDeg, taux, vitesse }, approche, secondes) {
+      const limite = (v, max) => Math.max(-max, Math.min(max, v));
+      const ecartCap = (a, b) => ((a - b + 540) % 360) - 180;
+      const capture = limite(degres(Math.atan2(lateralNm, 1.5)), 25);
+      const capCible = (approche.capDeg - capture + 360) % 360;
+      const nouveauCap = (capDeg + limite(ecartCap(capCible, capDeg), 3 * secondes) + 360) % 360;
+      const altitudeCible = IlsNav.altitudeIdeale(distanceNm, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
+      const tauxCible = limite(IlsNav.tauxDescente(vitesse, approche.penteDeg) + (altitudeFt - altitudeCible) * 0.3, 2000);
+      return { capDeg: nouveauCap, taux: taux + limite(tauxCible - taux, 40 * secondes) };
+    },
+    positionExageree(distanceNm, lateralNm, altitudeFt, approche, facteur) {
+      const altitude = IlsNav.altitudeIdeale(distanceNm, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
+      return { lateralNm: lateralNm * facteur, altitudeFt: altitude + (altitudeFt - altitude) * facteur };
     },
   };
   if (typeof module !== "undefined" && module.exports) module.exports = IlsNav;

@@ -14,7 +14,7 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
         id, style: {}, value: id === "surimpression" ? "axe" : "", scrollLeft: 0, scrollTop: 0,
         clientWidth: 400, clientHeight: 300, listeners: {},
         addEventListener(type, fn) { this.listeners[type] = fn; },
-        setAttribute() {}, add() {}, querySelector() { return element(`${id}-img`); },
+        setAttribute() {}, setCustomValidity(message) { this.validationMessage = message; }, add() {}, querySelector() { return element(`${id}-img`); },
       });
     }
     return elements.get(id);
@@ -91,4 +91,35 @@ test("au seuil 23 le DME BMC indique 1,6 NM", () => {
   });
   assert.equal(element("vor-dme").textContent, "1.6");
   assert.equal(element.instruments["inst-vor"].valeur.indication.flag, false);
+});
+
+test("le DME de l'ILS est distinct et affiche 0,6 NM au seuil", () => {
+  const element = demarrer(1, undefined, {
+    altitudeSeuilFt: 151, depart: { distanceNm: 0, vitesseKt: 120 },
+    ilsDme: { indicatif: "BD", frequence: 110.3, distanceNm: -0.6, altitudeFt: 207 },
+  });
+  assert.equal(element("ils-identite").textContent, "BD 110.30 MHz");
+  assert.equal(element("ils-dme").textContent, "0.6");
+});
+
+test("la liaison conserve la pente dans les deux sens et refuse les combinaisons impossibles", () => {
+  const element = demarrer(1);
+  element("lier").checked = true;
+  const saisir = (id, value) => element(id).listeners.input({ target: {
+    validity: { valid: true }, valueAsNumber: value, setCustomValidity: (s) => element(id).setCustomValidity(s),
+  } });
+  saisir("vitesse", 100);
+  assert.ok(Math.abs(element("taux").value - IlsNav.tauxDescente(100, 3)) < 1);
+  saisir("taux", IlsNav.tauxDescente(150, 3));
+  assert.equal(element("vitesse").value, 150);
+  saisir("taux", 0);
+  assert.ok(element("taux").validationMessage);
+  assert.equal(element("vitesse").value, 150);
+  saisir("taux", IlsNav.tauxDescente(120, 3));
+  assert.equal(element("taux").validationMessage, "");
+  assert.equal(element("vitesse").value, 120);
+  element("lier").checked = false;
+  saisir("taux", 400);
+  assert.equal(element("vitesse").value, 120);
+  assert.ok(Math.abs(element("pente").value - IlsNav.penteDescente(120, 400)) < 0.01);
 });

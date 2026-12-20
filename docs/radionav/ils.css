@@ -9,10 +9,18 @@ header a { color: #fff; }
 #zone-carte { width: 100%; height: clamp(200px, 32vh, 500px); }
 #commandes-ils { margin-top: 10px; }
 .instruments-ils { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; }
+.instruments-ils > div { width: 240px; max-width: 100%; }
 .instruments-ils .instrument { overflow: hidden; }
 #ensemble-vor[hidden] { display: none; }
 #ensemble-vor input { width: 54px; }
 #ensemble-vor .dme { margin: 3px 0 0; padding: 2px 6px; }
+.instruments-ils .dme { margin: 3px 0 0; padding: 2px 6px; }
+.son { vertical-align: middle; padding: 0; width: 25px; height: 25px; }
+.son svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.son[aria-pressed="true"] .son-barre { display: none; }
+.markers { color: #667; }
+.markers span { background: #d7dbe0; color: #667; border-radius: 3px; padding: 1px 3px; }
+#erreur-liaison { color: #9c1c1c; }
 @media (min-width: 1200px) {
   .ils-page > aside { width: 762px; }
 }

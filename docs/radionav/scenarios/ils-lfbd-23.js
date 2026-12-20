@@ -3,8 +3,8 @@ const calageLfbd23 = window.IlsNav.calageDeuxPoints(
   { x: 720, y: 903 }, { x: 302, y: 353 },
 );
 const fafLfbd23 = window.IlsNav.appliquerCalage({ x: 441, y: 322 }, calageLfbd23);
-// La distance DME BD au FAF (8,9 NM) est assimilée à la distance au seuil.
-const distanceFafLfbd23 = 8.9;
+// BD est à 0,6 NM après le seuil ; le FAF est à 8,9 NM obliques de BD.
+const distanceFafLfbd23 = Math.sqrt(8.9 ** 2 - ((3000 - 207) / 6076.12) ** 2) - 0.6;
 
 (window.ILS_APPROCHES = window.ILS_APPROCHES || []).push({
   id: "lfbd-23",
@@ -14,6 +14,7 @@ const distanceFafLfbd23 = 8.9;
   penteDeg: 3,
   altitudeSeuilFt: 151,
   hauteurSeuilFt: 0,
+  ilsDme: { indicatif: "BD", frequence: 110.30, distanceNm: -0.6, altitudeFt: 207 },
   // Direction approximative de BMC depuis le seuil, distance calée à 1,6 NM.
   vorDme: { indicatif: "BMC", frequence: 113.75, estNm: -1.241, nordNm: -1.010, altitudeFt: 161, obsDeg: 225 },
   carte: {

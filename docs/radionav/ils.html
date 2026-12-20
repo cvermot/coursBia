@@ -17,6 +17,7 @@
     <div class="aide-contenu">
       <p>Déplacez l'avion sur la carte ou sur le profil. Le vol sans vent utilise une vitesse sol égale à la vitesse indiquée. La pente est positive en descente ; le variomètre affiche une vitesse verticale négative en descente.</p>
       <p>Le modèle est simplifié et ne doit pas être utilisé pour la navigation réelle. Le relief et les masques radio ne sont pas simulés.</p>
+      <p>Le guidage automatique est pédagogique : il ajuste progressivement cap et taux de descente. L'exagération amplifie uniquement l'affichage des écarts, sans modifier la position réelle ni les instruments.</p>
       <p>Cartes : IGN OACI 1/500 000, édition 2026 ; extraits IAC du SIA, cycle AIRAC du 26 novembre 2026. Instruments : SVG adaptés de <a href="https://github.com/marek-cel/QFlightinstruments">QFlightInstruments</a>, licence MIT.</p>
     </div>
   </details>
@@ -51,39 +52,48 @@
     <section class="boite" id="commandes-ils">
       <h2>Commandes de vol</h2>
       <div class="ligne">
-        <label>Vitesse indiquée <input id="vitesse" type="number" min="1" max="235" step="1" value="120"> kt</label>
+        <label>Vitesse indiquée <input id="vitesse" type="number" min="1" max="235" step="0.1" value="120"> kt</label>
         <label>Cap <input id="cap" type="number" min="0" max="360" step="0.1"> °</label>
         <label>Altitude <input id="altitude" type="number" min="0" max="30000" step="1"> ft</label>
       </div>
       <div class="ligne">
         <label>Pente de descente <input id="pente" type="number" min="-15" max="15" step="0.01"> °</label>
         <label>Taux de descente <input id="taux" type="number" min="-2000" max="2000" step="1"> ft/min</label>
-        <label><input id="lier" type="checkbox" checked> Conserver la pente si la vitesse change</label>
+        <label><input id="lier" type="checkbox" checked> Lier vitesse et taux (pente constante)</label>
+        <span id="erreur-liaison" role="status"></span>
       </div>
       <div class="ligne">
         <button id="vol" type="button" aria-pressed="false">▶ Avancer</button>
         <label>Facteur de simulation <input id="facteur" type="number" min="0.5" max="10" step="0.5" value="1"> ×</label>
         <span id="etat-vol" aria-live="polite">En pause</span>
       </div>
+      <div class="ligne">
+        <label><input id="magnetique" type="checkbox"> Guidage automatique vers l'axe et le plan</label>
+        <label><input id="exagerer" type="checkbox"> Exagérer les écarts des silhouettes ×3</label>
+      </div>
       <p class="petit">Simulation pédagogique simplifiée : ne pas utiliser pour la navigation réelle.</p>
+      <p class="petit" id="erreur-audio" role="status"></p>
     </section>
   </div>
   <aside>
     <section class="boite">
       <h2>Instruments</h2>
       <div class="instruments-ils">
-        <div><div id="inst-ils"></div><div class="legende">ILS</div></div>
+        <div><div id="inst-ils"></div><div class="legende">ILS <span id="ils-identite"></span> <button id="son-ils" class="son" type="button" aria-pressed="false" aria-label="Activer le morse ILS/DME" title="Activer le morse ILS/DME"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8c2 2 2 6 0 8 M19 5c4 4 4 10 0 14" /><path class="son-barre" d="M2 2l20 20" /></svg></button>
+          <div class="dme" id="ils-dme-boite">DME <output id="ils-dme">---</output> NM</div>
+          <div class="markers" title="Aucun marker configuré pour cette approche">Markers non configurés : <span>OM</span> <span>MM</span> <span>IM</span></div>
+        </div></div>
         <div><div id="inst-vsi"></div><div class="legende">Variomètre</div></div>
         <div><div id="inst-asi"></div><div class="legende">Anémomètre</div></div>
-        <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
-        <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
         <div id="ensemble-vor" hidden>
           <div id="inst-vor"></div>
           <div class="legende">
-            <span id="vor-identite"></span> · OBS <input id="vor-obs" type="number" min="0" max="359" step="1" aria-label="OBS VOR"> °
+            <span id="vor-identite"></span> <button id="son-vor" class="son" type="button" aria-pressed="false" aria-label="Activer le morse VOR/DME" title="Activer le morse VOR/DME"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8c2 2 2 6 0 8 M19 5c4 4 4 10 0 14" /><path class="son-barre" d="M2 2l20 20" /></svg></button> · OBS <input id="vor-obs" type="number" min="0" max="359" step="1" aria-label="OBS VOR"> °
             <div class="dme">DME <output id="vor-dme">---</output> NM</div>
           </div>
         </div>
+        <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
+        <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
       </div>
     </section>
   </aside>
@@ -91,6 +101,7 @@
 <script src="js/nav.js"></script>
 <script src="js/instruments.js"></script>
 <script src="js/ils-nav.js"></script>
+<script src="js/morse.js"></script>
 <script src="scenarios/ils-lfbd-23.js"></script>
 <script src="js/ils.js"></script>
 </body>
