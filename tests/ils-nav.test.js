@@ -99,6 +99,17 @@ test("LFBG 23 utilise les markers publiés et le DME CNA sans DME ILS", () => {
   assert.equal(approche.capDeg, 229);
   assert.equal(approche.hauteurSeuilFt, 51);
   assert.deepEqual(Array.from(approche.markers, (m) => [m.type, m.distanceNm]), [["OM", 4], ["MM", 0.6]]);
+  const cnaCarte = IlsNav.appliquerCalage({ x: 286.5, y: 443.5 }, approche.surimpression);
+  assert.ok(Math.hypot(cnaCarte.x - 875, cnaCarte.y - 993) < 1e-8);
+  const cnaSimulation = {
+    x: approche.carte.seuilX + approche.vorDme.estNm * approche.carte.pxParNm,
+    y: approche.carte.seuilY - approche.vorDme.nordNm * approche.carte.pxParNm,
+  };
+  assert.ok(Math.hypot(cnaCarte.x - cnaSimulation.x, cnaCarte.y - cnaSimulation.y) / approche.carte.pxParNm < 0.1);
+  const fafCarte = IlsNav.appliquerCalage({ x: 410.6, y: 340.6 }, approche.surimpression);
+  const fafSol = IlsNav.position(6.1, 0, approche.capDeg);
+  assert.ok(Math.hypot(fafCarte.x - approche.carte.seuilX - fafSol.estNm * approche.carte.pxParNm,
+    fafCarte.y - approche.carte.seuilY + fafSol.nordNm * approche.carte.pxParNm) / approche.carte.pxParNm < 0.1);
   // Trait du plan IAC : du point (132, 106) au point (326, 41), en unités SVG.
   for (const distance of [2, 4, 6.1]) {
     const altitude = IlsNav.altitudeIdeale(distance, 100, 51, 3);

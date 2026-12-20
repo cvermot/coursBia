@@ -1,9 +1,10 @@
-// Repères communs approximatifs : centre du terrain et méridien 0° sur les deux cartes.
+// Repères communs approximatifs : balise CNA et méridien 0° sur les deux cartes.
 const calageLfbg23 = window.IlsNav.calageDeuxPoints(
-  { x: 288, y: 442 }, { x: 615.5, y: 442 },
-  { x: 864, y: 993 }, { x: 1598, y: 993 },
+  { x: 286.5, y: 443.5 }, { x: 615.5, y: 443.5 },
+  { x: 875, y: 993 }, { x: 1598, y: 993 },
 );
-const pxParNmLfbg23 = calageLfbg23.a * 24.3;
+// L'échelle et le seuil de la carte VFR restent indépendants du calage IAC.
+const pxParNmLfbg23 = 54.46167938931298;
 // Le trait IAC est schématique : privilégier son alignement entre l'OM et le FAF.
 const profilSeuilXLfbg23 = 122;
 const profilSeuilYLfbg23 = 114.5;
