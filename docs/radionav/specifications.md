@@ -24,7 +24,7 @@ Les scénarios JavaScript de `scenarios/` définissent la carte, ses dimensions 
 
 ## Prototype ILS
 
-Le prototype LFBD 23 superpose les extraits IAC à la carte VFR à partir de deux repères communs : le terrain et la pointe du lac d'Hourtin. Le profil conserve le sens du document IAC : le FAF est à droite et la piste à gauche. Son échelle est approximative : le DME BD est placé sur l'axe à 0,6 NM après le seuil ; la distance au sol du FAF à celui-ci est calculée à partir des 8,9 NM obliques et des altitudes.
+Le prototype LFBD 23 superpose les extraits IAC à la carte VFR à partir de deux repères communs : le terrain et la pointe du lac d'Hourtin. Le profil conserve le sens du document IAC : le FAF est à droite et la piste à gauche. Son échelle est approximative : le DME BD est placé sur l'axe à 0,6 NM après le seuil ; la distance au sol du FAF à celui-ci est calculée à partir des 8,9 NM obliques et des altitudes. L'extrait IAC étant schématique, les coordonnées du profil sont calées pour aligner le plan calculé sur son trait, et non pour garantir la correspondance exacte avec toutes les altitudes annotées.
 
 Dans un scénario ILS, `carte.zoomInitial` règle le facteur de zoom initial entre 1 et 4 (1 par défaut). La vue est initialement centrée entre l'avion et le seuil, dans la limite des bords de la carte. Les boutons de zoom conservent le centre visible ; « Vue entière » revient au facteur 1.
 
@@ -32,4 +32,4 @@ Le scénario LFBD 23 propose aussi le VOR-DME BMC, accordé sur 113,75 MHz, avec
 
 Le DME ILS BD est distinct du DME BMC. Son indicatif et celui du VOR-DME sont écoutables séparément : six répétitions par minute, dont une sur quatre à 1 350 Hz pour le DME et les autres à 1 020 Hz. Les sons s'arrêtent à la perte de réception ou lorsque l'onglet est masqué. Aucun marker n'est configuré pour LFBD 23 : les voyants sont indicatifs et restent éteints.
 
-La liaison vitesse/taux maintient la pente constante dans les deux sens ; les combinaisons impossibles ou hors plage sont signalées. Le guidage automatique ajuste progressivement cap et taux de descente en vol, dans les limites simplifiées de 3°/s et 40 ft/min par seconde ; ce n'est pas un pilote automatique certifié. L'exagération multiplie par trois les écarts latéral et vertical des silhouettes, sans affecter les instruments ou la position simulée ; leur déplacement à la souris tient compte de ce facteur.
+La liaison vitesse/taux, commandée par l'icône de chaîne, maintient la pente constante dans les deux sens ; les combinaisons impossibles ou hors plage sont signalées. Le guidage automatique ajuste progressivement cap et taux de descente en vol, dans les limites simplifiées de 3°/s et 80 ft/min par seconde ; ce n'est pas un pilote automatique certifié. L'exagération multiplie par trois les écarts latéral et vertical des silhouettes, sans affecter les instruments ou la position simulée ; leur déplacement à la souris tient compte de ce facteur.

@@ -66,12 +66,13 @@
     guidage({ lateralNm, distanceNm, altitudeFt, capDeg, taux, vitesse }, approche, secondes) {
       const limite = (v, max) => Math.max(-max, Math.min(max, v));
       const ecartCap = (a, b) => ((a - b + 540) % 360) - 180;
-      const capture = limite(degres(Math.atan2(lateralNm, 1.5)), 25);
+      const capture = limite(degres(Math.atan2(lateralNm, 1)), 40);
       const capCible = (approche.capDeg - capture + 360) % 360;
       const nouveauCap = (capDeg + limite(ecartCap(capCible, capDeg), 3 * secondes) + 360) % 360;
       const altitudeCible = IlsNav.altitudeIdeale(distanceNm, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
-      const tauxCible = limite(IlsNav.tauxDescente(vitesse, approche.penteDeg) + (altitudeFt - altitudeCible) * 0.3, 2000);
-      return { capDeg: nouveauCap, taux: taux + limite(tauxCible - taux, 40 * secondes) };
+      const vitesseAxe = vitesse * Math.cos(radians(ecartCap(nouveauCap, approche.capDeg)));
+      const tauxCible = limite(IlsNav.tauxDescente(vitesseAxe, approche.penteDeg) + (altitudeFt - altitudeCible), 2000);
+      return { capDeg: nouveauCap, taux: taux + limite(tauxCible - taux, 80 * secondes) };
     },
     positionExageree(distanceNm, lateralNm, altitudeFt, approche, facteur) {
       const altitude = IlsNav.altitudeIdeale(distanceNm, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);

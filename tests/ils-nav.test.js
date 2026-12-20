@@ -50,14 +50,15 @@ test("LFBD 23 cale les deux cartes et place le seuil et le FAF sur le profil", (
   }
   const seuil = IlsNav.positionProfil(0, 151, approche.profil);
   const distanceFaf = Math.sqrt(8.9 ** 2 - ((3000 - 207) / 6076.12) ** 2) - 0.6;
-  const faf = IlsNav.positionProfil(distanceFaf, 3000, approche.profil);
-  assert.ok(Math.abs(seuil.x - 120) < 1e-8);
-  assert.ok(Math.abs(seuil.y - 99) < 1e-8);
+  const altitudeFaf = IlsNav.altitudeIdeale(distanceFaf, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
+  const faf = IlsNav.positionProfil(distanceFaf, altitudeFaf, approche.profil);
+  assert.ok(Math.abs(seuil.x - 137) < 1e-8);
+  assert.ok(Math.abs(seuil.y - 92) < 1e-8);
   assert.ok(Math.abs(faf.x - 275) < 1e-8);
   assert.ok(Math.abs(faf.y - 35) < 1e-8);
   const position = IlsNav.depuisProfil(faf, approche.profil);
   assert.ok(Math.abs(position.distanceNm - distanceFaf) < 1e-8);
-  assert.ok(Math.abs(position.altitudeFt - 3000) < 1e-8);
+  assert.ok(Math.abs(position.altitudeFt - altitudeFaf) < 1e-8);
   assert.ok(faf.x > seuil.x);
 });
 
@@ -67,7 +68,7 @@ test("le guidage converge progressivement vers l'axe et le plan sans saut initia
     let c = { distanceNm: 12, lateralNm: signe, altitudeFt: IlsNav.altitudeIdeale(12, 150, 0, 3) + signe * 500, capDeg: 180, taux: IlsNav.tauxDescente(120, 3), vitesse: 120 };
     const premier = IlsNav.guidage(c, approche, 0.1);
     assert.ok(Math.abs(premier.capDeg - c.capDeg) <= 0.300001);
-    assert.ok(Math.abs(premier.taux - c.taux) <= 4.000001);
+    assert.ok(Math.abs(premier.taux - c.taux) <= 8.000001);
     for (let i = 0; i < 1800; i++) {
       Object.assign(c, IlsNav.guidage(c, approche, 0.1));
       const angle = (c.capDeg - approche.capDeg) * Math.PI / 180;
@@ -76,8 +77,33 @@ test("le guidage converge progressivement vers l'axe et le plan sans saut initia
       c.altitudeFt -= c.taux / 60 * 0.1;
     }
     assert.ok(Math.abs(c.lateralNm) < 0.1, JSON.stringify(c));
-    assert.ok(Math.abs(c.altitudeFt - IlsNav.altitudeIdeale(c.distanceNm, 150, 0, 3)) < 250, JSON.stringify(c));
+    assert.ok(Math.abs(c.altitudeFt - IlsNav.altitudeIdeale(c.distanceNm, 150, 0, 3)) < 50, JSON.stringify(c));
   }
+});
+
+test("le plan est capturé progressivement depuis de grands écarts, au-dessus et en dessous", () => {
+  const approche = { capDeg: 180, altitudeSeuilFt: 150, hauteurSeuilFt: 0, penteDeg: 3 };
+  for (const ecart of [-1500, 1500]) {
+    const c = { distanceNm: 12, lateralNm: 0, altitudeFt: IlsNav.altitudeIdeale(12, 150, 0, 3) + ecart,
+      capDeg: 180, taux: IlsNav.tauxDescente(120, 3), vitesse: 120 };
+    for (let i = 0; i < 1800; i++) {
+      Object.assign(c, IlsNav.guidage(c, approche, 0.1));
+      assert.ok(Math.abs(c.taux) <= 2000);
+      c.distanceNm -= c.vitesse / 3600 * 0.1;
+      c.altitudeFt -= c.taux / 60 * 0.1;
+      if (i === 599) assert.ok(Math.abs(c.altitudeFt - IlsNav.altitudeIdeale(c.distanceNm, 150, 0, 3)) < 700);
+    }
+    assert.ok(Math.abs(c.altitudeFt - IlsNav.altitudeIdeale(c.distanceNm, 150, 0, 3)) < 100);
+  }
+});
+
+test("le guidage vertical tient compte de la vitesse réellement dirigée vers le seuil", () => {
+  const approche = { capDeg: 180, altitudeSeuilFt: 150, hauteurSeuilFt: 0, penteDeg: 3 };
+  const c = { distanceNm: 10, lateralNm: 0, altitudeFt: IlsNav.altitudeIdeale(10, 150, 0, 3),
+    capDeg: 270, taux: 0, vitesse: 120 };
+  const resultat = IlsNav.guidage(c, approche, 1);
+  const vitesseAxe = c.vitesse * Math.cos((resultat.capDeg - approche.capDeg) * Math.PI / 180);
+  assert.ok(Math.abs(resultat.taux - IlsNav.tauxDescente(vitesseAxe, 3)) < 1e-8);
 });
 
 test("l'exagération ne modifie que les écarts et se neutralise en facteur un", () => {

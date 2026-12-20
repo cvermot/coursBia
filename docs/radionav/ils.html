@@ -51,17 +51,22 @@
     </div>
     <section class="boite" id="commandes-ils">
       <h2>Commandes de vol</h2>
-      <div class="ligne">
-        <label>Vitesse indiquée <input id="vitesse" type="number" min="1" max="235" step="0.1" value="120"> kt</label>
+      <div class="reglages-vol">
+        <div class="vitesses-liees">
+          <label>Vitesse indiquée <input id="vitesse" type="number" min="1" max="235" step="0.1" value="120"> kt</label>
+          <label>Taux de descente <input id="taux" type="number" min="-2000" max="2000" step="1"> ft/min</label>
+          <label class="liaison" title="Lier vitesse et taux pour conserver la pente">
+            <input id="lier" type="checkbox" checked aria-label="Lier vitesse et taux pour conserver la pente">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8A4 4 0 0 0 12.8 5L11 6.8M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8A4 4 0 0 0 11.2 19l1.8-1.8"/><path class="liaison-barre" d="M3 3l18 18"/></svg>
+          </label>
+        </div>
+        <div class="autres-reglages">
         <label>Cap <input id="cap" type="number" min="0" max="360" step="0.1"> °</label>
         <label>Altitude <input id="altitude" type="number" min="0" max="30000" step="1"> ft</label>
-      </div>
-      <div class="ligne">
         <label>Pente de descente <input id="pente" type="number" min="-15" max="15" step="0.01"> °</label>
-        <label>Taux de descente <input id="taux" type="number" min="-2000" max="2000" step="1"> ft/min</label>
-        <label><input id="lier" type="checkbox" checked> Lier vitesse et taux (pente constante)</label>
-        <span id="erreur-liaison" role="status"></span>
+        </div>
       </div>
+      <span id="erreur-liaison" role="status"></span>
       <div class="ligne">
         <button id="vol" type="button" aria-pressed="false">▶ Avancer</button>
         <label>Facteur de simulation <input id="facteur" type="number" min="0.5" max="10" step="0.5" value="1"> ×</label>
@@ -80,8 +85,7 @@
       <h2>Instruments</h2>
       <div class="instruments-ils">
         <div><div id="inst-ils"></div><div class="legende">ILS <span id="ils-identite"></span> <button id="son-ils" class="son" type="button" aria-pressed="false" aria-label="Activer le morse ILS/DME" title="Activer le morse ILS/DME"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8c2 2 2 6 0 8 M19 5c4 4 4 10 0 14" /><path class="son-barre" d="M2 2l20 20" /></svg></button>
-          <div class="dme" id="ils-dme-boite">DME <output id="ils-dme">---</output> NM</div>
-          <div class="markers" title="Aucun marker configuré pour cette approche">Markers non configurés : <span>OM</span> <span>MM</span> <span>IM</span></div>
+          <div class="dme" id="ils-dme-boite">DME <output id="ils-dme">---</output> NM <span class="markers" aria-label="Markers non configurés" title="Aucun marker configuré pour cette approche"><span>OM</span> <span>MM</span> <span>IM</span></span></div>
         </div></div>
         <div><div id="inst-vsi"></div><div class="legende">Variomètre</div></div>
         <div><div id="inst-asi"></div><div class="legende">Anémomètre</div></div>

@@ -34,11 +34,12 @@ const distanceFafLfbd23 = Math.sqrt(8.9 ** 2 - ((3000 - 207) / 6076.12) ** 2) - 
   profil: {
     largeur: 383.24099,
     hauteur: 124.64453,
-    seuilX: 120,
-    seuilY: 99,
+    seuilX: 137,
+    seuilY: 92,
     altitudeSeuilFt: 151,
-    pxParNm: (275 - 120) / distanceFafLfbd23,
-    pxParFt: (99 - 35) / (3000 - 151),
+    pxParNm: (275 - 137) / distanceFafLfbd23,
+    // L'IAC est schématique : caler le plan calculé sur son tracé dessiné.
+    pxParFt: (92 - 35) / (distanceFafLfbd23 * 6076.12 * Math.tan(3 * Math.PI / 180)),
   },
   depart: {
     distanceNm: 10,

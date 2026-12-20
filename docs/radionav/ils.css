@@ -8,6 +8,15 @@ header a { color: #fff; }
 #carte > .fond { position: absolute; inset: 0; }
 #zone-carte { width: 100%; height: clamp(200px, 32vh, 500px); }
 #commandes-ils { margin-top: 10px; }
+.reglages-vol { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 4px 0; }
+.vitesses-liees { display: grid; grid-template-columns: auto auto; align-items: center; gap: 4px 6px; }
+.vitesses-liees > label:not(.liaison) { grid-column: 1; }
+.liaison { grid-column: 2; grid-row: 1 / 3; position: relative; display: flex; cursor: pointer; border: 1px solid #8797aa; border-radius: 4px; padding: 3px; }
+.liaison input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.liaison:focus-within { outline: 2px solid #1f3a5f; outline-offset: 2px; }
+.liaison svg { width: 20px; height: 20px; fill: none; stroke: #1f3a5f; stroke-width: 2; stroke-linecap: round; }
+.liaison input:checked + svg .liaison-barre { display: none; }
+.autres-reglages { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .instruments-ils { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; }
 .instruments-ils > div { width: 240px; max-width: 100%; }
 .instruments-ils .instrument { overflow: hidden; }
@@ -18,7 +27,7 @@ header a { color: #fff; }
 .son { vertical-align: middle; padding: 0; width: 25px; height: 25px; }
 .son svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .son[aria-pressed="true"] .son-barre { display: none; }
-.markers { color: #667; }
+.markers { color: #667; white-space: nowrap; margin-left: 4px; }
 .markers span { background: #d7dbe0; color: #667; border-radius: 3px; padding: 1px 3px; }
 #erreur-liaison { color: #9c1c1c; }
 @media (min-width: 1200px) {
