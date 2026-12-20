@@ -4,6 +4,12 @@ const calageLfbg23 = window.IlsNav.calageDeuxPoints(
   { x: 864, y: 993 }, { x: 1598, y: 993 },
 );
 const pxParNmLfbg23 = calageLfbg23.a * 24.3;
+// Le trait IAC est schématique : privilégier son alignement entre l'OM et le FAF.
+const profilSeuilXLfbg23 = 122;
+const profilSeuilYLfbg23 = 114.5;
+const profilPxParNmLfbg23 = (249 - profilSeuilXLfbg23) / 4;
+const profilFafXLfbg23 = profilSeuilXLfbg23 + 6.1 * profilPxParNmLfbg23;
+const profilFafYLfbg23 = 106 - (profilFafXLfbg23 - 132) * 65 / 194;
 
 (window.ILS_APPROCHES = window.ILS_APPROCHES || []).push({
   id: "lfbg-23",
@@ -37,11 +43,12 @@ const pxParNmLfbg23 = calageLfbg23.a * 24.3;
   profil: {
     largeur: 413.12356,
     hauteur: 146.29295,
-    seuilX: 122,
-    seuilY: 122.5,
+    seuilX: profilSeuilXLfbg23,
+    seuilY: profilSeuilYLfbg23,
     altitudeSeuilFt: 100,
-    pxParNm: (249 - 122) / 4,
-    pxParFt: (122.5 - 41) / (51 + 6.1 * 6076.12 * Math.tan(3 * Math.PI / 180)),
+    pxParNm: profilPxParNmLfbg23,
+    pxParFt: (profilSeuilYLfbg23 - profilFafYLfbg23) /
+      (51 + 6.1 * 6076.12 * Math.tan(3 * Math.PI / 180)),
   },
   depart: {
     distanceNm: 6.1,

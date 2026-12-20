@@ -99,6 +99,16 @@ test("LFBG 23 utilise les markers publiés et le DME CNA sans DME ILS", () => {
   assert.equal(approche.capDeg, 229);
   assert.equal(approche.hauteurSeuilFt, 51);
   assert.deepEqual(Array.from(approche.markers, (m) => [m.type, m.distanceNm]), [["OM", 4], ["MM", 0.6]]);
+  // Trait du plan IAC : du point (132, 106) au point (326, 41), en unités SVG.
+  for (const distance of [2, 4, 6.1]) {
+    const altitude = IlsNav.altitudeIdeale(distance, 100, 51, 3);
+    const point = IlsNav.positionProfil(distance, altitude, approche.profil);
+    const yIac = 106 - (point.x - 132) * 65 / 194;
+    assert.ok(Math.abs(point.y - yIac) < 3, `${distance} NM : écart ${point.y - yIac}`);
+    const inverse = IlsNav.depuisProfil(point, approche.profil);
+    assert.ok(Math.abs(inverse.distanceNm - distance) < 1e-10);
+    assert.ok(Math.abs(inverse.altitudeFt - altitude) < 1e-10);
+  }
   const dme = (distance) => {
     const p = IlsNav.position(distance, 0, approche.capDeg);
     const altitude = IlsNav.altitudeIdeale(distance, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
