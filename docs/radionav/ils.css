@@ -17,7 +17,7 @@ header a { color: #fff; }
 .liaison svg { width: 20px; height: 20px; fill: none; stroke: #1f3a5f; stroke-width: 2; stroke-linecap: round; }
 .liaison input:checked + svg .liaison-barre { display: none; }
 .autres-reglages { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.ecoute-morse { display: grid; gap: 4px; margin-left: auto; }
+.ecoute-morse label:has(input:disabled) { color: #88919e; }
 .instruments-ils { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; }
 .instruments-ils > div { width: 240px; max-width: 100%; }
 .instruments-ils .instrument { overflow: hidden; }
@@ -40,5 +40,4 @@ header a { color: #fff; }
 @media (max-width: 600px) {
   .zoom-controles { position: relative; top: auto; left: auto; }
   #zone-carte { height: 45vh; }
-  .ecoute-morse { margin-left: 0; }
 }
