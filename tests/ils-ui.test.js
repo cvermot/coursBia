@@ -278,7 +278,7 @@ test("LFBD 23 passe le FAF, le SDF et le MAPT avec les distances et altitudes at
   element("vol").listeners.click();
   element.frame(0);
   for (const [index, bd, bmc, altitude] of [
-    [3, "8.9", "9.9", 2978], [2, "4.0", "5.0", 1420], [1, "0.6", "1.6", 339],
+    [4, "8.9", "9.9", 2978], [3, "4.0", "5.0", 1420], [2, "0.6", "1.6", 339],
   ]) {
     const repere = a.profil.reperes[index];
     element.frame((a.depart.distanceNm - repere.distanceNm) * 30000);
@@ -325,17 +325,48 @@ test("LFBD 29 suit le plan et atterrit avec les deux DME", () => {
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) * window.ILS_APPROCHES[0].profil.hauteur / 100 - 115.953) < 0.01);
   element.frame(270000);
   assert.match(element("etat-vol").textContent, /Roulage/);
-  assert.equal(element("avion-profil").classList.contains("roues-au-sol"), true);
+  assert.equal(element("avion-profil").classList.contains("ancrage-roues"), true);
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) *
     window.ILS_APPROCHES[0].profil.hauteur / 100 - 116.953) < 0.01);
   element.frame(300000);
   assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
   assert.equal(element("vitesse").value, 0);
-  assert.equal(element("avion-profil").classList.contains("roues-au-sol"), true);
+  assert.equal(element("avion-profil").classList.contains("ancrage-roues"), true);
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) *
     window.ILS_APPROCHES[0].profil.hauteur / 100 - 116.953) < 0.01);
   element("reinitialiser").listeners.click();
-  assert.equal(element("avion-profil").classList.contains("roues-au-sol"), false);
+  assert.equal(element("avion-profil").classList.contains("ancrage-roues"), true);
+  element.window.ILS_APPROCHES.push({ ...window.ILS_APPROCHES[0], id: "sans-ancrage",
+    profil: { ...window.ILS_APPROCHES[0].profil, ancrageRoues: false } });
+  element("approche").value = "sans-ancrage";
+  element("approche").listeners.change();
+  assert.equal(element("avion-profil").classList.contains("ancrage-roues"), false);
+});
+
+test("les approches LFBD restent continues en descente, au toucher et au roulage", () => {
+  for (const piste of ["23", "29"]) {
+    const window = { IlsNav };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, `../docs/radionav/scenarios/ils-lfbd-${piste}.js`), "utf8"), { window });
+    const a = window.ILS_APPROCHES[0];
+    const element = demarrer(2, undefined, a);
+    const avion = element("avion-profil");
+    assert.equal(avion.classList.contains("ancrage-roues"), true);
+    element("vol").listeners.click();
+    element.frame(0);
+    const debut = (a.depart.distanceNm - 0.7) * 30000;
+    element.frame(debut);
+    let precedent = parseFloat(avion.style.top);
+    for (let instant = debut + 100; instant <= debut + 60000; instant += 100) {
+      element.frame(instant);
+      const actuel = parseFloat(avion.style.top);
+      assert.ok(actuel >= precedent - 1e-7, `${piste}, ${instant} : ${precedent} → ${actuel}`);
+      assert.equal(avion.classList.contains("ancrage-roues"), true);
+      precedent = actuel;
+      if (element("etat-vol").textContent === "Avion arrêté sur la piste") break;
+    }
+    assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+    assert.ok(Math.abs(precedent * a.profil.hauteur / 100 - a.profil.seuilY) < 1e-8);
+  }
 });
 
 test("LFBD 29 : déplacer l'avion sur le profil conserve les distances et l'altitude", () => {

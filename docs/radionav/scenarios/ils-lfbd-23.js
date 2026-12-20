@@ -29,6 +29,7 @@ const profilSeuilXLfbd23 = 118.11568 + reculBdLfbd23 / 0.6 * (136.937 - 118.1156
 const profilSeuilYLfbd23 = 98.5909;
 const profilPlanLfbd23 = (x) => 66.16157 + (195.90633 - x) * (66.16157 - 34.5) / (275.11166 - 195.90633);
 const profilPxParFtLfbd23 = (profilSeuilYLfbd23 - profilPlanLfbd23(profilSeuilXLfbd23)) / hauteurSeuilLfbd23;
+const longueurPisteLfbd23 = 3100 / 1852;
 
 (window.ILS_APPROCHES = window.ILS_APPROCHES || []).push({
   id: "lfbd-23",
@@ -38,7 +39,7 @@ const profilPxParFtLfbd23 = (profilSeuilYLfbd23 - profilPlanLfbd23(profilSeuilXL
   penteDeg: 3,
   altitudeSeuilFt: 151,
   hauteurSeuilFt: hauteurSeuilLfbd23,
-  piste: { longueurNm: 3100 / 1852, largeurNm: 45 / 1852, decelerationKtParSec: 5.8 },
+  piste: { longueurNm: longueurPisteLfbd23, largeurNm: 45 / 1852, decelerationKtParSec: 5.8 },
   ilsDme: { indicatif: "BD", frequence: 110.30, distanceNm: -reculBdLfbd23, altitudeFt: 207 },
   vorDme: { indicatif: "BMC", frequence: 113.75, ...bmcLfbd23, altitudeFt: 161, obsDeg: 225 },
   carte: {
@@ -64,12 +65,19 @@ const profilPxParFtLfbd23 = (profilSeuilYLfbd23 - profilPlanLfbd23(profilSeuilXL
     hauteurSeuilFt: hauteurSeuilLfbd23,
     penteDeg: 3,
     pxParFt: profilPxParFtLfbd23,
+    ancrageRoues: true,
     reperes: [
-      { distanceNm: 0, x: profilSeuilXLfbd23 },
-      { distanceNm: distancePlanLfbd23(0.6), x: 136.937 },
-      { distanceNm: distanceSdfLfbd23, x: 195.90633 },
-      { distanceNm: distanceFafLfbd23, x: 275.11166 },
-    ].map((repere) => ({ ...repere, y: profilPlanLfbd23(repere.x) })),
+      // Garder le sol horizontal de l'autre côté du seuil malgré l'échelle schématique.
+      { distanceNm: -longueurPisteLfbd23, x: 85.7,
+        y: profilSeuilYLfbd23 - (hauteurSeuilLfbd23 -
+          longueurPisteLfbd23 * 6076.12 * penteLfbd23) * profilPxParFtLfbd23 },
+      ...[
+        { distanceNm: 0, x: profilSeuilXLfbd23 },
+        { distanceNm: distancePlanLfbd23(0.6), x: 136.937 },
+        { distanceNm: distanceSdfLfbd23, x: 195.90633 },
+        { distanceNm: distanceFafLfbd23, x: 275.11166 },
+      ].map((repere) => ({ ...repere, y: profilPlanLfbd23(repere.x) })),
+    ],
   },
   depart: {
     distanceNm: 10,

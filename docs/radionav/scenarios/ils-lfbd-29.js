@@ -63,7 +63,7 @@ const longueurPisteLfbd29 = 2415 / 1852;
     hauteurSeuilFt: hauteurSeuilLfbd29,
     penteDeg: 3,
     pxParFt: 1 / hauteurSeuilLfbd29,
-    alignerRouesSol: true,
+    ancrageRoues: true,
     reperes: [
       // Garder le sol horizontal de l'autre côté du seuil malgré l'échelle schématique.
       { distanceNm: -longueurPisteLfbd29, x: 82,

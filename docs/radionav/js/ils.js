@@ -111,7 +111,6 @@
     $("avion").style.transform = `translate(${affichage.x}px, ${affichage.y}px) rotate(${capCarte(etat.capDeg)}deg)`;
     const profil = approche.profil;
     const pointProfil = IlsNav.positionProfil(c.distanceNm, exagere.altitudeFt + decalageProfilFt, profil);
-    $("avion-profil").classList.toggle("roues-au-sol", !!etat.auSol && !!profil.alignerRouesSol);
     $("avion-profil").style.top = `${100 * pointProfil.y / profil.hauteur}%`;
     $("avion-profil").style.left = `${100 * pointProfil.x / profil.largeur}%`;
     const indication = IlsNav.indication({
@@ -208,6 +207,7 @@
     }
     approche = sc;
     $("avion-profil").classList.toggle("vers-droite", sc.profil.pxParNm < 0);
+    $("avion-profil").classList.toggle("ancrage-roues", !!sc.profil.ancrageRoues);
     decalageProfilFt = 0;
     for (const id of ["vitesse", "altitude", "lier", "magnetique"]) $(id).disabled = false;
     for (const id of ["cap", "pente", "taux"]) $(id).disabled = $("magnetique").checked;

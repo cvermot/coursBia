@@ -78,13 +78,18 @@ test("LFBD 23 cale les repères DME et le profil sur le plan", () => {
     assert.ok(Math.abs(point.y - repere.y) < 1e-8);
   }
   for (const [source, distance] of [
-    [{ x: 395.557, y: 368.49 }, a.profil.reperes[2].distanceNm],
-    [{ x: 441, y: 322 }, a.profil.reperes[3].distanceNm],
+    [{ x: 395.557, y: 368.49 }, a.profil.reperes[3].distanceNm],
+    [{ x: 441, y: 322 }, a.profil.reperes[4].distanceNm],
   ]) {
     const point = IlsNav.appliquerCalage(source, a.surimpression);
     const cible = IlsNav.position(distance, 0, a.capDeg);
     assert.ok(Math.hypot(point.x - a.carte.seuilX - cible.estNm * a.carte.pxParNm,
       point.y - a.carte.seuilY + cible.nordNm * a.carte.pxParNm) < 1e-8);
+  }
+  for (const distance of [-a.piste.longueurNm, -0.5, 0]) {
+    const positionSol = IlsNav.positionProfil(distance, a.altitudeSeuilFt, a.profil);
+    assert.ok(Math.abs(positionSol.y - a.profil.seuilY) < 1e-8);
+    assert.ok(positionSol.x >= 85.7 && positionSol.x <= a.profil.seuilX);
   }
   for (const distance of [-0.2, 0, 0.2, 2, 6, 10]) {
     const altitude = IlsNav.altitudeIdeale(distance, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg) + 200;
