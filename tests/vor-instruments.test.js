@@ -62,6 +62,7 @@ test("l'ADF affiche le gisement et la rose selon le mode sélectionné", () => {
     setPointerCapture() {},
     getBoundingClientRect() { return { width: 240 }; },
   });
+
   const window = {}, document = { createElement: element };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
   const valeurs = [];
@@ -83,4 +84,43 @@ test("l'ADF affiche le gisement et la rose selon le mode sélectionné", () => {
   assert.equal(instrument.rose.style.transform, "rotate(-120deg)");
   assert.equal(instrument.aiguille.style.visibility, "hidden");
   assert.ok(conteneur.children.some((child) => child.src === "img/adf/adf_fond.svg"));
+});
+
+test("l'ILS indique la correction et masque ses aiguilles sans réception", () => {
+  const element = () => ({
+    style: {}, classList: { add() {} }, children: [],
+    appendChild(child) { this.children.push(child); },
+  });
+  const window = {}, document = { createElement: element };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  const conteneur = element();
+  const instrument = new window.Instruments.InstrumentIls(conteneur);
+  const couches = conteneur.children.map((child) => child.src);
+  assert.ok(couches.includes("img/ils/ils_case_fixed.svg"));
+  assert.ok(couches.includes("img/ils/ils_hand_nav.svg"));
+  assert.ok(couches.includes("img/ils/ils_hand_gs.svg"));
+  assert.ok(couches.indexOf("img/ils/ils_case_fixed.svg") < couches.indexOf("img/ils/ils_hand_nav.svg"));
+  assert.ok(couches.indexOf("img/ils/ils_case_fixed.svg") < couches.indexOf("img/ils/ils_hand_gs.svg"));
+  instrument.maj({ disponible: true, localizerDeg: 1, glideDeg: -0.3 });
+  assert.ok(instrument.nav.style.transform.startsWith("translateX(-"));
+  assert.ok(instrument.gs.style.transform.startsWith("translateY(-"));
+  assert.equal(instrument.flagNav.style.visibility, "hidden");
+  instrument.maj({ disponible: false, localizerDeg: 0, glideDeg: 0 });
+  assert.equal(instrument.flagNav.style.visibility, "visible");
+  assert.equal(instrument.nav.style.visibility, "hidden");
+});
+
+test("les aiguilles de vitesse indiquée et de vitesse verticale suivent leurs échelles", () => {
+  const element = () => ({
+    style: {}, classList: { add() {} }, children: [],
+    appendChild(child) { this.children.push(child); },
+  });
+  const window = {}, document = { createElement: element };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  const asi = new window.Instruments.InstrumentAsi(element());
+  asi.maj({ vitesseKt: 120 });
+  assert.equal(asi.aiguille.style.transform, "rotate(190deg)");
+  const vsi = new window.Instruments.InstrumentVsi(element());
+  vsi.maj({ tauxFtMin: -1000 });
+  assert.equal(vsi.aiguille.style.transform, "rotate(-86deg)");
 });

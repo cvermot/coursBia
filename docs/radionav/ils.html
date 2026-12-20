@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur d'approche ILS — Cours BIA</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ils.css">
+</head>
+<body>
+<header>
+  <h1>Simulateur d'approche ILS</h1>
+  <label>Approche <select id="approche"></select></label>
+  <details class="aide">
+    <summary>Aide et sources</summary>
+    <div class="aide-contenu">
+      <p>Déplacez l'avion sur la carte ou sur le profil. Le vol sans vent utilise une vitesse sol égale à la vitesse indiquée. La pente est positive en descente ; le variomètre affiche une vitesse verticale négative en descente.</p>
+      <p>Le modèle est simplifié et ne doit pas être utilisé pour la navigation réelle. Le relief et les masques radio ne sont pas simulés.</p>
+      <p>Le guidage automatique est pédagogique : il ajuste progressivement cap et taux de descente. L'exagération amplifie uniquement l'affichage des écarts, sans modifier la position réelle ni les instruments.</p>
+      <p>Cartes : IGN OACI 1/500 000, édition 2026 ; extraits IAC du SIA, cycle AIRAC du 26 novembre 2026. Instruments : SVG adaptés de <a href="https://github.com/marek-cel/QFlightinstruments">QFlightInstruments</a>, licence MIT.</p>
+    </div>
+  </details>
+</header>
+<p id="calibration-manquante" class="boite" role="alert" hidden>Simulation indisponible : le calage des cartes et des profils reste à établir.</p>
+<main class="ils-page">
+  <div class="espace-carte">
+    <div class="boite" id="profil-cadre">
+      <h2>Profil de l'approche</h2>
+      <div id="profil">
+        <img id="profil-image" alt="Profil de l'approche">
+        <img id="avion-profil" src="img/vueLateraleAvion.svg" alt="Déplacer l'avion sur le profil" draggable="false">
+      </div>
+    </div>
+    <div class="cadre-carte">
+      <div class="ligne zoom-controles">
+        <button id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
+        <output id="zoom-valeur">100 %</output>
+        <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
+        <button id="zoom-reset" type="button">Vue entière</button>
+        <button id="masquer-carte" type="button" aria-pressed="false">Masquer la carte VFR</button>
+      </div>
+      <section id="zone-carte" aria-label="Carte de l'approche">
+        <div id="carte-etendue"><div id="carte">
+          <img class="fond" id="fond-carte" alt="">
+          <img class="approche-surimpression" id="carte-approche" alt="">
+          <div id="avion"><img src="img/silhouetteAvion.svg" alt="Déplacer l'avion sur la carte" draggable="false"></div>
+        </div></div>
+      </section>
+    </div>
+    <section class="boite" id="commandes-ils">
+      <h2>Commandes de vol</h2>
+      <div class="reglages-vol">
+        <div class="vitesses-liees">
+          <label>Vitesse indiquée <input id="vitesse" type="number" min="1" max="235" step="0.1" value="120"> kt</label>
+          <label>Taux de descente <input id="taux" type="number" min="-2000" max="2000" step="1"> ft/min</label>
+          <label class="liaison" title="Lier vitesse et taux pour conserver la pente">
+            <input id="lier" type="checkbox" checked aria-label="Lier vitesse et taux pour conserver la pente">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8A4 4 0 0 0 12.8 5L11 6.8M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8A4 4 0 0 0 11.2 19l1.8-1.8"/><path class="liaison-barre" d="M3 3l18 18"/></svg>
+          </label>
+        </div>
+        <div class="ecoute-morse">
+          <div>ILS <button id="son-ils" class="son" type="button" aria-pressed="false" aria-label="Activer le morse ILS/DME" title="Activer le morse ILS/DME"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8c2 2 2 6 0 8 M19 5c4 4 4 10 0 14" /><path class="son-barre" d="M2 2l20 20" /></svg></button></div>
+          <div>VOR <button id="son-vor" class="son" type="button" aria-pressed="false" aria-label="Activer le morse VOR/DME" title="Activer le morse VOR/DME"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 8c2 2 2 6 0 8 M19 5c4 4 4 10 0 14" /><path class="son-barre" d="M2 2l20 20" /></svg></button></div>
+        </div>
+        <div class="autres-reglages">
+        <label>Cap <input id="cap" type="number" min="0" max="360" step="0.1"> °</label>
+        <label>Altitude <input id="altitude" type="number" min="0" max="30000" step="1"> ft</label>
+        <label>Pente de descente <input id="pente" type="number" min="-15" max="15" step="0.01"> °</label>
+        </div>
+      </div>
+      <span id="erreur-liaison" role="status"></span>
+      <div class="ligne">
+        <button id="vol" type="button" aria-pressed="false">▶ Avancer</button>
+        <button id="reinitialiser" type="button">Réinitialiser</button>
+        <label>Facteur de simulation <input id="facteur" type="number" min="0.5" max="10" step="0.5" value="1"> ×</label>
+        <span id="etat-vol" aria-live="polite">En pause</span>
+      </div>
+      <div class="ligne">
+        <label><input id="magnetique" type="checkbox"> Guidage automatique vers l'axe et le plan</label>
+        <label><input id="exagerer" type="checkbox"> Exagérer les écarts des silhouettes ×3</label>
+      </div>
+      <p class="petit">Simulation pédagogique simplifiée : ne pas utiliser pour la navigation réelle.</p>
+      <p class="petit" id="erreur-audio" role="status"></p>
+    </section>
+  </div>
+  <aside>
+    <section class="boite">
+      <h2>Instruments</h2>
+      <div class="instruments-ils">
+        <div><div id="inst-ils"></div><div class="legende">ILS <span id="ils-identite"></span>
+          <div class="dme" id="ils-dme-boite">DME <output id="ils-dme">---</output> NM <span class="markers" aria-label="Markers non configurés" title="Aucun marker configuré pour cette approche"><span>OM</span> <span>MM</span> <span>IM</span></span></div>
+        </div></div>
+        <div><div id="inst-vsi"></div><div class="legende">Variomètre</div></div>
+        <div><div id="inst-asi"></div><div class="legende">Anémomètre</div></div>
+        <div id="ensemble-vor" hidden>
+          <div id="inst-vor"></div>
+          <div class="legende">
+            <span id="vor-identite"></span> · OBS <input id="vor-obs" type="number" min="0" max="359" step="1" aria-label="OBS VOR"> °
+            <div class="dme">DME <output id="vor-dme">---</output> NM</div>
+          </div>
+        </div>
+        <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
+        <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
+      </div>
+    </section>
+  </aside>
+</main>
+<script src="js/nav.js"></script>
+<script src="js/instruments.js"></script>
+<script src="js/ils-nav.js"></script>
+<script src="js/morse.js"></script>
+<script src="scenarios/ils-lfbd-23.js"></script>
+<script src="js/ils.js"></script>
+</body>
+</html>

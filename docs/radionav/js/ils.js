@@ -1,0 +1,383 @@
+(function () {
+  const { Nav, IlsNav, Instruments, ILS_APPROCHES, Morse } = window;
+  const $ = (id) => document.getElementById(id);
+  if (!ILS_APPROCHES?.length) {
+    $("calibration-manquante").hidden = false;
+    document.querySelectorAll("main input, main select, main button, #approche").forEach((el) => { el.disabled = true; });
+    return;
+  }
+  const borne = (v, min, max) => Math.max(min, Math.min(max, v));
+  const arrondi = (v, n = 0) => Math.round(v * 10 ** n) / 10 ** n;
+  const select = $("approche");
+  let approche, etat, animation = null, dernierInstant = null;
+  let zoom = 1, echelle = 1, carteMasquee = false, obsDeg = 0, decalageProfilFt = 0;
+  const sons = { ils: { actif: false, arret: null, indicatif: null }, vor: { actif: false, arret: null, indicatif: null } };
+  function majBoutonSon(type) {
+    const bouton = $("son-" + type);
+    const libelle = `${sons[type].actif ? "Désactiver" : "Activer"} le morse ${type === "ils" ? "ILS/DME" : "VOR/DME"}`;
+    bouton.setAttribute("aria-pressed", String(sons[type].actif));
+    bouton.setAttribute("aria-label", libelle);
+    bouton.title = libelle;
+  }
+  const instruments = {
+    ils: new Instruments.InstrumentIls($("inst-ils")),
+    vsi: new Instruments.InstrumentVsi($("inst-vsi")),
+    asi: new Instruments.InstrumentAsi($("inst-asi")),
+    hi: new Instruments.InstrumentHi($("inst-hi")),
+    alt: new Instruments.InstrumentAlt($("inst-alt")),
+  };
+  instruments.vor = new Instruments.InstrumentVor($("inst-vor"), {
+    onObs: (valeur) => { obsDeg = Nav.norm360(valeur); rendre(); },
+  });
+
+  function coordonnees() {
+    return IlsNav.coordonnees((etat.x - approche.carte.seuilX) / approche.carte.pxParNm,
+      (approche.carte.seuilY - etat.y) / approche.carte.pxParNm, approche.capDeg);
+  }
+  function positionCarte(distanceNm, lateralNm) {
+    const p = IlsNav.position(distanceNm, lateralNm, approche.capDeg);
+    return {
+      x: approche.carte.seuilX + p.estNm * approche.carte.pxParNm,
+      y: approche.carte.seuilY - p.nordNm * approche.carte.pxParNm,
+    };
+  }
+  function pause(message = "En pause") {
+    if (animation !== null) cancelAnimationFrame(animation);
+    animation = null;
+    dernierInstant = null;
+    $("vol").textContent = "▶ Avancer";
+    $("vol").setAttribute("aria-pressed", "false");
+    $("etat-vol").textContent = message;
+  }
+  function champ(id, valeur) {
+    if (document.activeElement !== $(id)) $(id).value = valeur;
+  }
+  function actualiserSon(type, indicatif) {
+    const son = sons[type];
+    const voulu = son.actif ? indicatif : null;
+    if (son.indicatif === voulu) return;
+    if (son.arret) son.arret();
+    son.arret = null;
+    son.indicatif = voulu;
+    if (voulu) {
+      try {
+        const arret = Morse.jouerIdentifications(voulu, { dme: true });
+        son.arret = arret;
+        arret.pret.catch(() => {
+          if (son.arret !== arret) return;
+          arret();
+          son.arret = null;
+          son.indicatif = null;
+          son.actif = false;
+          majBoutonSon(type);
+          $("erreur-audio").textContent = "Lecture audio impossible : vérifiez les autorisations du navigateur.";
+        });
+      } catch (erreur) {
+        son.indicatif = null;
+        son.actif = false;
+        majBoutonSon(type);
+        $("erreur-audio").textContent = `Lecture audio impossible : ${erreur.message}`;
+      }
+    }
+  }
+  function rendre() {
+    const c = coordonnees();
+    const facteurAffichage = $("exagerer").checked ? 3 : 1;
+    const exagere = IlsNav.positionExageree(c.distanceNm, c.lateralNm, etat.altitudeFt, approche, facteurAffichage);
+    const affichage = positionCarte(c.distanceNm, exagere.lateralNm);
+    $("avion").style.transform = `translate(${affichage.x}px, ${affichage.y}px) rotate(${etat.capDeg}deg)`;
+    const profil = approche.profil;
+    const pointProfil = IlsNav.positionProfil(c.distanceNm, exagere.altitudeFt + decalageProfilFt, profil);
+    $("avion-profil").style.top = `${100 * pointProfil.y / profil.hauteur}%`;
+    $("avion-profil").style.left = `${100 * pointProfil.x / profil.largeur}%`;
+    const indication = IlsNav.indication({
+      ...c, altitudeFt: etat.altitudeFt, altitudeSeuilFt: approche.altitudeSeuilFt,
+      hauteurSeuilFt: approche.hauteurSeuilFt, penteDeg: approche.penteDeg,
+    });
+    instruments.ils.maj(indication);
+    actualiserSon("ils", indication.disponible && approche.ilsDme ? approche.ilsDme.indicatif : null);
+    instruments.vsi.maj({ tauxFtMin: -etat.taux });
+    instruments.asi.maj({ vitesseKt: etat.vitesse });
+    instruments.hi.maj({ capDeg: etat.capDeg });
+    instruments.alt.maj({ altitudeFt: etat.altitudeFt });
+    if (approche.ilsDme) {
+      const bal = approche.ilsDme;
+      const position = positionCarte(bal.distanceNm, 0);
+      const sol = Nav.distanceSolKm(position, etat, Nav.KM_PAR_NM / approche.carte.pxParNm);
+      const portee = Nav.porteeNm(etat.altitudeFt - approche.altitudeSeuilFt)
+        + Nav.porteeNm(bal.altitudeFt - approche.altitudeSeuilFt);
+      $("ils-dme").textContent = Nav.kmVersNm(sol) <= portee
+        ? Nav.kmVersNm(Nav.distanceObliqueKm(sol, Nav.ftVersM(etat.altitudeFt), Nav.ftVersM(bal.altitudeFt))).toFixed(1)
+        : "---";
+    }
+    if (approche.vorDme) {
+      const bal = approche.vorDme, carte = approche.carte;
+      const position = { x: carte.seuilX + bal.estNm * carte.pxParNm,
+        y: carte.seuilY - bal.nordNm * carte.pxParNm };
+      const sol = Nav.distanceSolKm(position, etat, Nav.KM_PAR_NM / carte.pxParNm);
+      const hauteurM = Nav.ftVersM(etat.altitudeFt - bal.altitudeFt);
+      const porteeMaxNm = Nav.porteeNm(etat.altitudeFt - approche.altitudeSeuilFt)
+        + Nav.porteeNm(bal.altitudeFt - approche.altitudeSeuilFt);
+      const indicationVor = Nav.indicationVor({
+        radialeDeg: Nav.radiale(position, etat), obsDeg, frequenceOk: true, distSolKm: sol, hauteurM, porteeMaxNm,
+      });
+      instruments.vor.maj({ obsDeg, indication: indicationVor });
+      const enPortee = porteeMaxNm >= Nav.kmVersNm(sol);
+      actualiserSon("vor", enPortee ? bal.indicatif : null);
+      $("vor-dme").textContent = enPortee
+        ? Nav.kmVersNm(Nav.distanceObliqueKm(sol, Nav.ftVersM(etat.altitudeFt), Nav.ftVersM(bal.altitudeFt))).toFixed(1)
+        : "---";
+      champ("vor-obs", Math.round(obsDeg) % 360);
+    } else actualiserSon("vor", null);
+    champ("vitesse", arrondi(etat.vitesse, 1));
+    champ("cap", arrondi(etat.capDeg, 1));
+    champ("altitude", arrondi(etat.altitudeFt));
+    champ("pente", arrondi(etat.pente, 2));
+    champ("taux", arrondi(etat.taux));
+  }
+  function agrandir(centre) {
+    const carte = approche.carte;
+    const zone = $("zone-carte");
+    centre ??= {
+      x: (zone.scrollLeft + zone.clientWidth / 2) / echelle,
+      y: (zone.scrollTop + zone.clientHeight / 2) / echelle,
+    };
+    const base = Math.min(zone.clientWidth / carte.largeur, zone.clientHeight / carte.hauteur);
+    echelle = base * zoom;
+    $("carte").style.width = `${carte.largeur}px`;
+    $("carte").style.height = `${carte.hauteur}px`;
+    $("carte").style.transform = `scale(${echelle})`;
+    $("carte-etendue").style.width = `${carte.largeur * echelle}px`;
+    $("carte-etendue").style.height = `${carte.hauteur * echelle}px`;
+    zone.scrollLeft = centre.x * echelle - zone.clientWidth / 2;
+    zone.scrollTop = centre.y * echelle - zone.clientHeight / 2;
+    $("zoom-valeur").textContent = `${Math.round(zoom * 100)} %`;
+    $("zoom-moins").disabled = zoom <= 1;
+    $("zoom-plus").disabled = zoom >= 4;
+  }
+  function charger(sc) {
+    pause();
+    approche = sc;
+    decalageProfilFt = 0;
+    const carte = sc.carte, overlay = sc.surimpression;
+    $("ils-dme-boite").hidden = !sc.ilsDme;
+    $("son-ils").disabled = !sc.ilsDme;
+    $("ils-identite").textContent = sc.ilsDme ? `${sc.ilsDme.indicatif} ${sc.ilsDme.frequence.toFixed(2)} MHz` : "";
+    $("ensemble-vor").hidden = !sc.vorDme;
+    $("son-vor").disabled = !sc.vorDme;
+    if (sc.vorDme) {
+      obsDeg = Nav.norm360(sc.vorDme.obsDeg ?? sc.capDeg);
+      $("vor-identite").textContent = `VOR ${sc.vorDme.indicatif} ${sc.vorDme.frequence.toFixed(2)} MHz`;
+    }
+    etat = { ...positionCarte(sc.depart.distanceNm, 0), altitudeFt: IlsNav.altitudeIdeale(
+      sc.depart.distanceNm, sc.altitudeSeuilFt, sc.hauteurSeuilFt, sc.penteDeg),
+      capDeg: sc.capDeg, vitesse: sc.depart.vitesseKt, pente: sc.penteDeg,
+      taux: IlsNav.tauxDescente(sc.depart.vitesseKt, sc.penteDeg) };
+    $("fond-carte").src = carte.image;
+    $("carte-approche").src = `img/${sc.image}-${carteMasquee ? "axe" : "traj"}.svg`;
+    Object.assign($("carte-approche").style, {
+      left: "0", top: "0", width: `${overlay.largeur}px`, height: `${overlay.hauteur}px`,
+      transform: `matrix(${overlay.a}, ${overlay.b}, ${-overlay.b}, ${overlay.a}, ${overlay.x}, ${overlay.y})`,
+    });
+    $("profil-image").src = `img/${sc.image}-plan.svg`;
+    zoom = carte.zoomInitial ?? 1;
+    if (!Number.isFinite(zoom) || zoom < 1 || zoom > 4) {
+      throw new RangeError("Le zoom initial de la carte doit être compris entre 1 et 4.");
+    }
+    agrandir({ x: (etat.x + carte.seuilX) / 2, y: (etat.y + carte.seuilY) / 2 });
+    rendre();
+  }
+  function avancer(instant) {
+    if (dernierInstant !== null) {
+      let reste = (instant - dernierInstant) / 1000 * Number($("facteur").value);
+      decalageProfilFt *= Math.exp(-reste / 10);
+      while (reste > 0) {
+        const secondes = Math.min(reste, 0.1);
+        const c = coordonnees();
+        if ($("magnetique").checked && c.distanceNm > 0) {
+          Object.assign(etat, IlsNav.guidage({ ...c, ...etat }, approche, secondes));
+          etat.pente = IlsNav.penteDescente(etat.vitesse, etat.taux);
+        }
+        const distance = etat.vitesse * secondes / 3600;
+        etat.x += distance * approche.carte.pxParNm * Math.sin(etat.capDeg * Math.PI / 180);
+        etat.y -= distance * approche.carte.pxParNm * Math.cos(etat.capDeg * Math.PI / 180);
+        etat.altitudeFt -= etat.taux * secondes / 60;
+        reste -= secondes;
+      }
+      if (etat.altitudeFt <= approche.altitudeSeuilFt || etat.x < 0 || etat.y < 0 ||
+          etat.x > approche.carte.largeur || etat.y > approche.carte.hauteur) {
+        etat.altitudeFt = Math.max(approche.altitudeSeuilFt, etat.altitudeFt);
+        etat.x = borne(etat.x, 0, approche.carte.largeur);
+        etat.y = borne(etat.y, 0, approche.carte.hauteur);
+        rendre();
+        pause("Fin de simulation : limite atteinte");
+        return;
+      }
+      rendre();
+    }
+    dernierInstant = instant;
+    animation = requestAnimationFrame(avancer);
+  }
+  function glisser(element, convertir) {
+    let active = false;
+    element.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      pause();
+      active = true;
+      element.setPointerCapture(e.pointerId);
+    });
+    element.addEventListener("pointermove", (e) => {
+      if (!active) return;
+      convertir(e);
+      rendre();
+    });
+    for (const nom of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      element.addEventListener(nom, () => { active = false; });
+    }
+  }
+  glisser($("avion").querySelector("img"), (e) => {
+    const precedent = coordonnees();
+    const ancienAffichage = IlsNav.positionExageree(precedent.distanceNm, precedent.lateralNm,
+      etat.altitudeFt, approche, $("exagerer").checked ? 3 : 1).altitudeFt + decalageProfilFt;
+    const r = $("carte").getBoundingClientRect();
+    const x = (e.clientX - r.left) / echelle, y = (e.clientY - r.top) / echelle;
+    const c = IlsNav.coordonnees((x - approche.carte.seuilX) / approche.carte.pxParNm,
+      (approche.carte.seuilY - y) / approche.carte.pxParNm, approche.capDeg);
+    const pos = positionCarte(c.distanceNm, c.lateralNm / ($("exagerer").checked ? 3 : 1));
+    etat.x = borne(pos.x, 0, approche.carte.largeur);
+    etat.y = borne(pos.y, 0, approche.carte.hauteur);
+    const nouveau = coordonnees();
+    decalageProfilFt = ancienAffichage - IlsNav.positionExageree(nouveau.distanceNm, nouveau.lateralNm,
+      etat.altitudeFt, approche, $("exagerer").checked ? 3 : 1).altitudeFt;
+  });
+  glisser($("avion-profil"), (e) => {
+    decalageProfilFt = 0;
+    const r = $("profil").getBoundingClientRect(), p = approche.profil;
+    const x = (e.clientX - r.left) / r.width * p.largeur;
+    const y = (e.clientY - r.top) / r.height * p.hauteur;
+    const point = IlsNav.depuisProfil({ x, y }, p);
+    const pos = positionCarte(point.distanceNm, coordonnees().lateralNm);
+    etat.x = borne(pos.x, 0, approche.carte.largeur);
+    etat.y = borne(pos.y, 0, approche.carte.hauteur);
+    const ideal = IlsNav.altitudeIdeale(point.distanceNm, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
+    etat.altitudeFt = borne(ideal + (point.altitudeFt - ideal) / ($("exagerer").checked ? 3 : 1), 0, 30000);
+  });
+
+  for (const sc of ILS_APPROCHES) select.add(new Option(sc.nom, sc.id));
+  select.addEventListener("change", () => charger(ILS_APPROCHES.find((s) => s.id === select.value)));
+  function majCarte() {
+    $("fond-carte").style.visibility = carteMasquee ? "hidden" : "visible";
+    $("carte-approche").src = `img/${approche.image}-${carteMasquee ? "axe" : "traj"}.svg`;
+    $("masquer-carte").textContent = carteMasquee ? "Afficher la carte VFR" : "Masquer la carte VFR";
+    $("masquer-carte").setAttribute("aria-pressed", String(carteMasquee));
+  }
+  $("masquer-carte").addEventListener("click", () => {
+    carteMasquee = !carteMasquee;
+    majCarte();
+  });
+  for (const [id, delta] of [["zoom-moins", -0.5], ["zoom-plus", 0.5], ["zoom-reset", 0]]) {
+    $(id).addEventListener("click", () => { zoom = delta ? borne(zoom + delta, 1, 4) : 1; agrandir(); });
+  }
+  window.addEventListener("resize", () => agrandir());
+  $("exagerer").addEventListener("change", () => { decalageProfilFt = 0; rendre(); });
+  $("magnetique").addEventListener("change", () => {
+    for (const id of ["cap", "pente", "taux"]) $(id).disabled = $("magnetique").checked;
+    $("erreur-liaison").textContent = "";
+    $("taux").setCustomValidity("");
+  });
+  $("lier").addEventListener("change", () => {
+    $("taux").setCustomValidity("");
+    $("erreur-liaison").textContent = "";
+    rendre();
+  });
+  $("vor-obs").addEventListener("input", (e) => {
+    if (e.target.validity.valid && Number.isFinite(e.target.valueAsNumber)) {
+      obsDeg = Nav.norm360(e.target.valueAsNumber);
+      rendre();
+    }
+  });
+  for (const type of ["ils", "vor"]) {
+    $("son-" + type).addEventListener("click", () => {
+      sons[type].actif = !sons[type].actif;
+      majBoutonSon(type);
+      $("erreur-audio").textContent = "";
+      rendre();
+    });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (animation !== null) pause("Onglet masqué : vol en pause");
+      for (const type of ["ils", "vor"]) {
+        sons[type].actif = false;
+        actualiserSon(type, null);
+        majBoutonSon(type);
+      }
+    }
+  });
+  for (const [id, key] of [["vitesse", "vitesse"], ["cap", "capDeg"], ["altitude", "altitudeFt"], ["pente", "pente"], ["taux", "taux"]]) {
+    $(id).addEventListener("input", (e) => {
+      $("taux").setCustomValidity("");
+      $("erreur-liaison").textContent = "";
+      if (!e.target.validity.valid || !Number.isFinite(e.target.valueAsNumber)) {
+        if (animation !== null) pause("Corriger la valeur saisie");
+        return;
+      }
+      if (id === "taux" && $("lier").checked) {
+        const vitesse = IlsNav.vitessePourTaux(e.target.valueAsNumber, etat.pente);
+        if (vitesse === null || vitesse < 1 || vitesse > 235) {
+          const message = "À pente constante, ce taux ne permet pas une vitesse comprise entre 1 et 235 kt.";
+          e.target.setCustomValidity(message);
+          $("erreur-liaison").textContent = message;
+          if (animation !== null) pause("Corriger le taux de descente");
+          return;
+        }
+        etat.vitesse = vitesse;
+      }
+      etat[key] = e.target.valueAsNumber;
+      if (id === "altitude") decalageProfilFt = 0;
+      if (id === "cap") etat.capDeg = Nav.norm360(etat.capDeg);
+      if (id === "pente" || (id === "vitesse" && $("lier").checked && !$("magnetique").checked)) {
+        etat.taux = IlsNav.tauxDescente(etat.vitesse, etat.pente);
+      } else if ((id === "taux" && !$("lier").checked) || id === "vitesse") {
+        etat.pente = IlsNav.penteDescente(etat.vitesse, etat.taux);
+      }
+      rendre();
+    });
+  }
+  $("facteur").addEventListener("input", (e) => {
+    if (!e.target.validity.valid && animation !== null) pause("Corriger le facteur de simulation");
+  });
+  $("vol").addEventListener("click", () => {
+    if (animation !== null) return pause();
+    if (!["vitesse", "cap", "altitude", "pente", "taux", "facteur"].every((id) => $(id).reportValidity())) return;
+    $("vol").textContent = "⏸ Pause";
+    $("vol").setAttribute("aria-pressed", "true");
+    $("etat-vol").textContent = "Vol sans vent";
+    animation = requestAnimationFrame(avancer);
+  });
+  function reinitialiser(sc) {
+    for (const type of ["ils", "vor"]) {
+      sons[type].actif = false;
+      actualiserSon(type, null);
+      majBoutonSon(type);
+    }
+    carteMasquee = false;
+    decalageProfilFt = 0;
+    $("lier").checked = true;
+    $("magnetique").checked = false;
+    $("exagerer").checked = false;
+    $("facteur").value = 1;
+    for (const id of ["cap", "pente", "taux"]) $(id).disabled = false;
+    $("taux").setCustomValidity("");
+    $("erreur-liaison").textContent = "";
+    $("erreur-audio").textContent = "";
+    charger(sc);
+    majCarte();
+    for (const [id, valeur] of [["vitesse", etat.vitesse], ["cap", etat.capDeg], ["altitude", arrondi(etat.altitudeFt)],
+      ["pente", etat.pente], ["taux", arrondi(etat.taux)], ["vor-obs", Math.round(obsDeg) % 360]]) $(id).value = valeur;
+  }
+  $("reinitialiser").addEventListener("click", () => reinitialiser(approche));
+  select.value = ILS_APPROCHES[0].id;
+  reinitialiser(ILS_APPROCHES[0]);
+})();

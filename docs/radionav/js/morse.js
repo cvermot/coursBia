@@ -63,5 +63,80 @@
     };
   }
 
-  root.Morse = { jouerEnBoucle, segments };
+  // Le tampon bouclé garantit les départs à 10 s sur l'horloge audio,
+  // sans dépendre de la précision des timers JavaScript.
+  function jouerIdentifications(indicatif, { dme = false } = {}) {
+    if (typeof indicatif !== "string" || !/^[a-z0-9]+$/i.test(indicatif)) {
+      throw new TypeError("Indicatif morse invalide");
+    }
+    if (typeof dme !== "boolean") throw new TypeError("L'option dme doit être un booléen");
+    const sequence = segments(indicatif);
+    const duree = sequence.reduce((total, [unites]) => total + unites, 0) * UNITE_S;
+    if (duree > 10) throw new RangeError("L'indicatif dépasse 10 secondes");
+
+    const audio = new (window.AudioContext || window.webkitAudioContext)();
+    let source = null;
+    let actif = true;
+
+    const arreter = () => {
+      if (!actif) return;
+      actif = false;
+      if (source) {
+        source.stop();
+        source.disconnect();
+        source = null;
+      }
+      const fermeture = audio.close();
+      if (fermeture && typeof fermeture.catch === "function") {
+        fermeture.catch((erreur) => console.error("Impossible de fermer le contexte audio.", erreur));
+      }
+    };
+
+    const demarrer = () => {
+      if (!actif) return false;
+      if (audio.state !== "running") throw new Error("Contexte audio bloqué");
+      const taux = audio.sampleRate;
+      const repetitions = dme ? 4 : 1;
+      const tampon = audio.createBuffer(1, taux * 10 * repetitions, taux);
+      const echantillons = tampon.getChannelData(0);
+      for (let repetition = 0; repetition < repetitions; repetition++) {
+        const frequence = dme && repetition === 3 ? 1350 : FREQUENCE_HZ;
+        let unitesEcoulees = 0;
+        sequence.forEach(([unites, son]) => {
+          if (son) {
+            const debut = Math.round(unitesEcoulees * UNITE_S * taux);
+            const fin = Math.round((unitesEcoulees + unites) * UNITE_S * taux);
+            for (let i = debut; i < fin; i++) {
+              const enveloppe = Math.min(1, (i - debut) / (0.005 * taux), (fin - i) / (0.005 * taux));
+              echantillons[repetition * 10 * taux + i] =
+                0.25 * enveloppe * Math.sin(2 * Math.PI * frequence * (i - debut) / taux);
+            }
+          }
+          unitesEcoulees += unites;
+        });
+      }
+      source = audio.createBufferSource();
+      source.buffer = tampon;
+      source.loop = true;
+      source.connect(audio.destination);
+      source.start();
+      return true;
+    };
+
+    // L'appel à resume reste synchrone avec le geste utilisateur.
+    let reprise;
+    try {
+      reprise = audio.state === "running" ? Promise.resolve() : audio.resume();
+    } catch (erreur) {
+      reprise = Promise.reject(erreur);
+    }
+    arreter.pret = Promise.resolve(reprise).then(demarrer).catch((erreur) => {
+      if (!actif) return false;
+      arreter();
+      throw erreur;
+    });
+    return arreter;
+  }
+
+  root.Morse = { jouerEnBoucle, segments, jouerIdentifications };
 })(window);

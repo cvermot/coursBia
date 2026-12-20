@@ -66,12 +66,12 @@
     },
 
     // Indications du VOR : { flag, versus: 'TO'|'FROM'|null, deviationDeg (positif = aiguille à droite) }
-    indicationVor({ radialeDeg, obsDeg, frequenceOk, distSolKm, hauteurM }) {
+    indicationVor({ radialeDeg, obsDeg, frequenceOk, distSolKm, hauteurM, porteeMaxNm }) {
       const hors = { flag: true, versus: null, deviationDeg: 0 };
       if (!frequenceOk) return hors;
       const hauteurKm = Math.max(0, hauteurM) / 1000;
       if (hauteurKm > 0 && (Math.atan2(hauteurKm, distSolKm) * 180) / Math.PI > CONE_SILENCE_DEG) return hors;
-      if (Nav.porteeNm(Nav.mVersFt(hauteurM)) < Nav.kmVersNm(distSolKm)) return hors;
+      if ((porteeMaxNm ?? Nav.porteeNm(Nav.mVersFt(hauteurM))) < Nav.kmVersNm(distSolKm)) return hors;
 
       const psi = ecart(radialeDeg, obsDeg); // écart entre radiale et route sélectionnée
       if (Math.abs(Math.abs(psi) - 90) < ZONE_AMBIGUE_DEG) return hors;
