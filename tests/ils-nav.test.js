@@ -143,7 +143,16 @@ test("LFLB 18 cale le FAF et le profil inversé sur l'approche à forte pente", 
   assert.equal(a.vorDme.indicatif, "CBY");
   assert.ok(Math.abs(IlsNav.altitudeIdeale(12, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg) - 6500) < 10);
   const faf = IlsNav.positionProfil(12, IlsNav.altitudeIdeale(12, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg), a.profil);
-  assert.ok(Math.abs(faf.x - 138.3) < 0.1 && Math.abs(faf.y - 28.3) < 0.1);
+  assert.ok(Math.abs(faf.x - 138.3) < 0.1);
+  for (const distance of [12, 8.8, 6, 2.4, 1, 0]) {
+    const altitude = IlsNav.altitudeIdeale(distance, a.altitudeSeuilFt, a.hauteurSeuilFt, a.penteDeg);
+    const point = IlsNav.positionProfil(distance, altitude, a.profil);
+    const yIac = 28.42017 + (point.x - 144.53543) * 79.94266 / 262.38;
+    assert.ok(Math.abs(point.y - yIac) < 0.1, `${distance} NM : écart ${point.y - yIac}`);
+    const inverse = IlsNav.depuisProfil(point, a.profil);
+    assert.ok(Math.abs(inverse.distanceNm - distance) < 1e-8);
+    assert.ok(Math.abs(inverse.altitudeFt - altitude) < 1e-8);
+  }
   const retour = IlsNav.depuisProfil(faf, a.profil);
   assert.ok(Math.abs(retour.distanceNm - 12) < 1e-8);
   const fafCarte = IlsNav.appliquerCalage({ x: 440.67, y: 146.67 }, a.surimpression);

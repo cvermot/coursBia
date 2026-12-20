@@ -302,6 +302,7 @@ test("LFLB 18 conserve le cap magnétique et atterrit sur la piste", () => {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/scenarios/ils-lflb-18.js"), "utf8"), { window });
   const a = window.ILS_APPROCHES[0];
   const element = demarrer(2, undefined, a);
+  assert.equal(element("avion-profil").classList.contains("vers-droite"), true);
   assert.equal(element("ils-identite").textContent, "CY 109.50 MHz");
   assert.equal(element("ils-dme").textContent, "12.1");
   assert.equal(element("vor-identite").textContent, "VOR CBY 115.40 MHz");
@@ -319,6 +320,10 @@ test("LFLB 18 conserve le cap magnétique et atterrit sur la piste", () => {
   element.frame(400000);
   assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
   assert.equal(element("vitesse").value, 0);
+  element.window.ILS_APPROCHES.push({ ...a, id: "profil-inverse", profil: { ...a.profil, pxParNm: 1 } });
+  element("approche").value = "profil-inverse";
+  element("approche").listeners.change();
+  assert.equal(element("avion-profil").classList.contains("vers-droite"), false);
 });
 
 test("la déclinaison s'applique aux radiales VOR et au contact avant le seuil", () => {

@@ -8,6 +8,12 @@ const penteLflb18 = 4.46;
 const hauteurLflb18 = 46;
 const distanceFafLflb18 = 12;
 const altitudeFafLflb18 = window.IlsNav.altitudeIdeale(distanceFafLflb18, 769, hauteurLflb18, penteLflb18);
+// Le trait IAC est schématique et ne rejoint pas la piste dessinée.
+const profilPlanLflb18 = (x) => 28.42017 + (x - 144.53543) * 79.94266 / 262.38;
+const profilSeuilXLflb18 = 417.7;
+const profilFafXLflb18 = 138.3;
+const profilPxParFtLflb18 = (profilPlanLflb18(profilSeuilXLflb18) - profilPlanLflb18(profilFafXLflb18)) /
+  (altitudeFafLflb18 - 769 - hauteurLflb18);
 
 (window.ILS_APPROCHES = window.ILS_APPROCHES || []).push({
   id: "lflb-18",
@@ -38,11 +44,11 @@ const altitudeFafLflb18 = window.IlsNav.altitudeIdeale(distanceFafLflb18, 769, h
   profil: {
     largeur: 449.14474,
     hauteur: 145.73828,
-    seuilX: 417.7,
-    seuilY: 123.5,
+    seuilX: profilSeuilXLflb18,
+    seuilY: profilPlanLflb18(profilSeuilXLflb18) + hauteurLflb18 * profilPxParFtLflb18,
     altitudeSeuilFt: 769,
-    pxParNm: (138.3 - 417.7) / distanceFafLflb18,
-    pxParFt: (123.5 - 28.3) / (altitudeFafLflb18 - 769),
+    pxParNm: (profilFafXLflb18 - profilSeuilXLflb18) / distanceFafLflb18,
+    pxParFt: profilPxParFtLflb18,
   },
   depart: {
     distanceNm: distanceFafLflb18,

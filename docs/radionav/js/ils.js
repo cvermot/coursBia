@@ -206,6 +206,7 @@
       typesMarkers.add(marker.type);
     }
     approche = sc;
+    $("avion-profil").classList.toggle("vers-droite", sc.profil.pxParNm < 0);
     decalageProfilFt = 0;
     for (const id of ["vitesse", "altitude", "lier", "magnetique"]) $(id).disabled = false;
     for (const id of ["cap", "pente", "taux"]) $(id).disabled = $("magnetique").checked;
