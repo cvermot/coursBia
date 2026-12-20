@@ -131,6 +131,21 @@ test("le guidage vertical tient compte de la vitesse réellement dirigée vers l
   assert.ok(Math.abs(resultat.taux - IlsNav.tauxDescente(vitesseAxe, 3)) < 1e-8);
 });
 
+test("sous le plan le guidage stabilise rapidement et récupère le plan sans montée", () => {
+  const approche = { capDeg: 180, altitudeSeuilFt: 150, hauteurSeuilFt: 0, penteDeg: 3 };
+  const c = { distanceNm: 5, lateralNm: 0, altitudeFt: IlsNav.altitudeIdeale(5, 150, 0, 3) - 200,
+    capDeg: 180, taux: IlsNav.tauxDescente(120, 3), vitesse: 120 };
+  for (let i = 0; i < 350; i++) {
+    Object.assign(c, IlsNav.guidage(c, approche, 0.1));
+    assert.ok(c.taux >= 0);
+    c.distanceNm -= c.vitesse / 3600 * 0.1;
+    c.altitudeFt -= c.taux / 60 * 0.1;
+    if (i === 100) assert.ok(c.taux < 100);
+  }
+  const ecart = c.altitudeFt - IlsNav.altitudeIdeale(c.distanceNm, 150, 0, 3);
+  assert.ok(Math.abs(ecart) < 40, `écart restant : ${ecart}`);
+});
+
 test("l'exagération ne modifie que les écarts et se neutralise en facteur un", () => {
   const approche = { altitudeSeuilFt: 151, hauteurSeuilFt: 0, penteDeg: 3 };
   const ideal = IlsNav.altitudeIdeale(5, 151, 0, 3);

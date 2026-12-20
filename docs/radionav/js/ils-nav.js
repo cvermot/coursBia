@@ -84,7 +84,11 @@
       const nouveauCap = (capDeg + limite(ecartCap(capCible, capDeg), 3 * secondes) + 360) % 360;
       const altitudeCible = IlsNav.altitudeIdeale(distanceNm, approche.altitudeSeuilFt, approche.hauteurSeuilFt, approche.penteDeg);
       const vitesseAxe = vitesse * Math.cos(radians(ecartCap(nouveauCap, approche.capDeg)));
-      const tauxCible = limite(IlsNav.tauxDescente(vitesseAxe, approche.penteDeg) + (altitudeFt - altitudeCible), 2000);
+      const tauxPlan = IlsNav.tauxDescente(vitesseAxe, approche.penteDeg);
+      const ecartAltitude = altitudeFt - altitudeCible;
+      const tauxCible = limite(ecartAltitude < -500
+        ? Math.max(-1000, 2 * (ecartAltitude + 500))
+        : Math.max(0, tauxPlan + 4 * ecartAltitude), 2000);
       return { capDeg: nouveauCap, taux: taux + limite(tauxCible - taux, 80 * secondes) };
     },
     positionExageree(distanceNm, lateralNm, altitudeFt, approche, facteur) {

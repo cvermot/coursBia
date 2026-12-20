@@ -104,8 +104,24 @@ test("le VOR-DME est masqué sans balise, et suit l'altitude et l'OBS avec une b
   element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 10000 } });
   assert.equal(element("vor-dme").textContent, "10.1");
   element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 0 } });
-  assert.equal(element("vor-dme").textContent, "---");
+  assert.equal(element("vor-dme").textContent, "*");
   assert.equal(element.instruments["inst-vor"].valeur.indication.flag, true);
+});
+
+test("sans DME ILS ou sans réception, la distance affiche une étoile", () => {
+  const element = demarrer(1);
+  assert.equal(element("ils-dme-boite").hidden, undefined);
+  assert.equal(element("ils-dme").textContent, "*");
+  const balise = { indicatif: "BD", frequence: 110.3, distanceNm: -0.6, altitudeFt: 0 };
+  element.window.ILS_APPROCHES.push({ ...element.window.ILS_APPROCHES[0], id: "avec-dme", ilsDme: balise });
+  element("approche").value = "avec-dme";
+  element("approche").listeners.change();
+  assert.notEqual(element("ils-dme").textContent, "*");
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 0 } });
+  assert.equal(element("ils-dme").textContent, "*");
+  element("approche").value = "test";
+  element("approche").listeners.change();
+  assert.equal(element("ils-dme").textContent, "*");
 });
 
 test("au seuil 23 le DME BMC indique 1,6 NM", () => {
@@ -233,7 +249,7 @@ test("LFBD 23 freine plus rapidement après le toucher", () => {
 
 test("un contact avant le seuil ou en dehors de la piste interrompt le vol", () => {
   for (const { cap, distance, altitude } of [
-    { cap: 180, distance: 0.1, altitude: 1 },
+    { cap: 180, distance: 0.5, altitude: 1 },
     { cap: 90, distance: -0.5, altitude: 8 },
   ]) {
     const element = demarrer(1, undefined, { depart: { distanceNm: distance, vitesseKt: 120 } });
@@ -244,6 +260,44 @@ test("un contact avant le seuil ou en dehors de la piste interrompt le vol", () 
     element.frame(1000);
     assert.match(element("etat-vol").textContent, /hors piste/);
   }
+});
+
+test("un toucher légèrement avant le seuil dans l'axe continue jusqu'à la piste", () => {
+  const element = demarrer(1, undefined, { depart: { distanceNm: 0.05, vitesseKt: 120 } });
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 1 } });
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(1000);
+  assert.match(element("etat-vol").textContent, /Approche du seuil/);
+  assert.equal(element("altitude").value, 0);
+  element.frame(3000);
+  assert.match(element("etat-vol").textContent, /Roulage/);
+  element.frame(50000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+});
+
+test("le guidage récupère un léger écart sous le plan avant l'atterrissage", () => {
+  const element = demarrer(1, undefined, { depart: { distanceNm: 2, vitesseKt: 120 } });
+  const altitude = IlsNav.altitudeIdeale(2, 0, 0, 3) - 100;
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: altitude } });
+  element("magnetique").checked = true;
+  element("magnetique").listeners.change();
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(10000);
+  assert.ok(element("taux").value < 500);
+  element.frame(110000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+});
+
+test("un toucher légèrement avant le seuil mais hors de l'axe reste hors piste", () => {
+  const element = demarrer(1, undefined, { depart: { distanceNm: 0.05, vitesseKt: 120 } });
+  element("cap").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 90 } });
+  element("altitude").listeners.input({ target: { validity: { valid: true }, valueAsNumber: 8 } });
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(2000);
+  assert.match(element("etat-vol").textContent, /hors piste/);
 });
 
 test("signale une sortie de piste pendant le ralentissement", () => {
