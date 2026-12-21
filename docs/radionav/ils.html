@@ -3,49 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulateur d'approche ILS — Cours BIA</title>
+<title data-i18n="pageTitle">Simulateur d'approche ILS — Cours BIA</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="ils.css">
 </head>
 <body>
 <header>
-  <h1>Simulateur d'approche ILS</h1>
-  <label>Approche <select id="approche"></select></label>
+  <h1 data-i18n="title">Simulateur d'approche ILS</h1>
+  <label><span data-i18n="approach">Approche</span> <select id="approche"></select></label>
   <details class="aide">
-    <summary>Aide et sources</summary>
+    <summary data-i18n="help">Aide et sources</summary>
     <div class="aide-contenu">
-      <p>Déplacez l'avion sur la carte ou sur le profil. Le vol sans vent utilise une vitesse sol égale à la vitesse indiquée. La pente est positive en descente ; le variomètre affiche une vitesse verticale négative en descente.</p>
-      <p>Le modèle est simplifié et ne doit pas être utilisé pour la navigation réelle. Le relief et les masques radio ne sont pas simulés.</p>
-      <p>Le guidage automatique est pédagogique : il ajuste progressivement cap et taux de descente. L'exagération amplifie uniquement l'affichage des écarts, sans modifier la position réelle ni les instruments.</p>
-      <p>Au contact de la piste, l'avion ralentit automatiquement jusqu'à l'arrêt ; un contact hors piste interrompt la simulation. Les markers éventuellement configurés allument leurs voyants ; leur son est facultatif.</p>
-      <p>Cartes : IGN OACI 1/500 000, édition 2026 ; extraits IAC du SIA, cycle AIRAC du 26 novembre 2026. Instruments : SVG adaptés de <a href="https://github.com/marek-cel/QFlightinstruments">QFlightInstruments</a>, licence MIT.</p>
+      <strong data-i18n="usage">Utilisation</strong>
+      <p data-i18n="helpPlane">Déplacez l'avion sur la carte ou sur le profil. Le vol sans vent utilise une vitesse sol égale à la vitesse indiquée. La pente est positive en descente ; le variomètre affiche une vitesse verticale négative en descente.</p>
+      <p data-i18n="helpModel">Le modèle est simplifié et ne doit pas être utilisé pour la navigation réelle. Le relief et les masques radio ne sont pas simulés.</p>
+      <p data-i18n="helpGuidance">Le guidage automatique est pédagogique : il ajuste progressivement cap et taux de descente. L'exagération amplifie uniquement l'affichage des écarts, sans modifier la position réelle ni les instruments.</p>
+      <p data-i18n="helpLanding">Au contact de la piste, l'avion ralentit automatiquement jusqu'à l'arrêt ; un contact hors piste interrompt la simulation. Les markers éventuellement configurés allument leurs voyants ; leur son est facultatif.</p>
+      <strong data-i18n="courses">Cours</strong>
+      <p data-i18n-html="courseLinks"><a href="../cours/">Supports du cours BIA</a></p>
+      <strong data-i18n="sources">Sources graphiques</strong>
+      <div data-i18n-html="sourceLinks"></div>
     </div>
   </details>
+  <label class="choix-langue">🌐 <select id="langue" aria-label="Language / Langue"><option value="fr">Français</option><option value="en">English</option></select></label>
 </header>
-<p id="conseil-plein-ecran" role="status" hidden>Pour agrandir la simulation, appuyez sur F11 pour passer en plein écran.</p>
-<p id="calibration-manquante" class="boite" role="alert" hidden>Simulation indisponible : le calage des cartes et des profils reste à établir.</p>
+<p id="conseil-plein-ecran" role="status" hidden data-i18n="fullscreen">Pour agrandir la simulation, appuyez sur F11 pour passer en plein écran.</p>
+<p id="calibration-manquante" class="boite" role="alert" hidden data-i18n="calibrationMissing">Simulation indisponible : le calage des cartes et des profils reste à établir.</p>
 <main class="ils-page">
   <div class="espace-carte">
     <div class="boite" id="profil-cadre">
-      <h2>Profil de l'approche</h2>
+      <h2 data-i18n="profile">Profil de l'approche</h2>
       <div id="profil">
-        <img id="profil-image" alt="Profil de l'approche">
-        <img id="avion-profil" src="img/vueLateraleAvion.svg" alt="Déplacer l'avion sur le profil" draggable="false">
+        <img id="profil-image" alt="Profil de l'approche" data-i18n-alt="profile">
+        <img id="avion-profil" src="img/vueLateraleAvion.svg" alt="Déplacer l'avion sur le profil" data-i18n-alt="moveProfile" draggable="false">
       </div>
     </div>
     <div class="cadre-carte">
       <div class="ligne zoom-controles">
-        <button id="zoom-moins" type="button" aria-label="Dézoomer">−</button>
+        <button id="zoom-moins" type="button" aria-label="Dézoomer" data-i18n-aria-label="zoomOut">−</button>
         <output id="zoom-valeur">100 %</output>
-        <button id="zoom-plus" type="button" aria-label="Zoomer">+</button>
-        <button id="zoom-reset" type="button">Vue entière</button>
+        <button id="zoom-plus" type="button" aria-label="Zoomer" data-i18n-aria-label="zoomIn">+</button>
+        <button id="zoom-reset" type="button" data-i18n="fullView">Vue entière</button>
         <button id="masquer-carte" type="button" aria-pressed="false">Masquer la carte VFR</button>
       </div>
-      <section id="zone-carte" aria-label="Carte de l'approche">
+      <section id="zone-carte" aria-label="Carte de l'approche" data-i18n-aria-label="map">
         <div id="carte-etendue"><div id="carte">
           <img class="fond" id="fond-carte" alt="">
           <img class="approche-surimpression" id="carte-approche" alt="">
-          <div id="avion"><img src="img/silhouetteAvion.svg" alt="Déplacer l'avion sur la carte" draggable="false"></div>
+          <div id="avion"><img src="img/silhouetteAvion.svg" alt="Déplacer l'avion sur la carte" data-i18n-alt="moveMap" draggable="false"></div>
         </div></div>
       </section>
     </div>
@@ -53,13 +58,13 @@
       <h2>Simulation</h2>
       <div class="ligne">
         <button id="vol" type="button" aria-pressed="false">▶ Avancer</button>
-        <button id="reinitialiser" type="button">Réinitialiser</button>
-        <label>Facteur de simulation <input id="facteur" type="number" min="0.5" max="10" step="0.5" value="1"> ×</label>
+        <button id="reinitialiser" type="button" data-i18n="reset">Réinitialiser</button>
+        <label><span data-i18n="factor">Facteur de simulation</span> <input id="facteur" type="number" min="0.5" max="10" step="0.5" value="1"> ×</label>
         <span id="etat-vol" aria-live="polite">En pause</span>
       </div>
       <div class="ligne">
-        <label><input id="magnetique" type="checkbox"> Guidage automatique vers l'axe et le plan</label>
-        <label><input id="exagerer" type="checkbox"> Exagérer les écarts des silhouettes ×3</label>
+        <label><input id="magnetique" type="checkbox"> <span data-i18n="guidance">Guidage automatique vers l'axe et le plan</span></label>
+        <label><input id="exagerer" type="checkbox"> <span data-i18n="exaggerate">Exagérer les écarts des silhouettes ×3</span></label>
       </div>
     </section>
   </div>
@@ -68,10 +73,10 @@
       <h2>Instruments</h2>
       <div class="instruments-ils">
         <div><div id="inst-ils"></div><div class="legende">ILS <span id="ils-identite"></span>
-          <div class="dme"><span id="ils-dme-boite">DME <output id="ils-dme">---</output> NM</span> <span class="markers" aria-label="Voyants des markers"><span id="marker-OM">OM</span> <span id="marker-MM">MM</span> <span id="marker-IM">IM</span></span></div>
+          <div class="dme"><span id="ils-dme-boite">DME <output id="ils-dme">---</output> NM</span> <span class="markers" aria-label="Voyants des markers" data-i18n-aria-label="markerLights"><span id="marker-OM">OM</span> <span id="marker-MM">MM</span> <span id="marker-IM">IM</span></span></div>
         </div></div>
-        <div><div id="inst-vsi"></div><div class="legende">Variomètre</div></div>
-        <div><div id="inst-asi"></div><div class="legende">Anémomètre</div></div>
+        <div><div id="inst-vsi"></div><div class="legende" data-i18n="vsi">Variomètre</div></div>
+        <div><div id="inst-asi"></div><div class="legende" data-i18n="asi">Anémomètre</div></div>
         <div id="ensemble-vor" hidden>
           <div id="inst-vor"></div>
           <div class="legende">
@@ -79,31 +84,31 @@
             <div class="dme">DME <output id="vor-dme">---</output> NM</div>
           </div>
         </div>
-        <div><div id="inst-hi"></div><div class="legende">Conservateur de cap</div></div>
-        <div><div id="inst-alt"></div><div class="legende">Altimètre</div></div>
+        <div><div id="inst-hi"></div><div class="legende" data-i18n="hi">Conservateur de cap</div></div>
+        <div><div id="inst-alt"></div><div class="legende" data-i18n="altimeter">Altimètre</div></div>
       </div>
     </section>
     <section class="boite" id="commandes-ils">
-      <h2>Commandes de vol</h2>
+      <h2 data-i18n="flightControls">Commandes de vol</h2>
       <div class="reglages-vol">
         <div class="vitesses-liees">
-          <label>Vitesse indiquée <input id="vitesse" type="number" min="1" max="235" step="0.1" value="120"> kt</label>
-          <label>Taux de descente <input id="taux" type="number" min="-2000" max="2000" step="1"> ft/min</label>
-          <label class="liaison" title="Lier vitesse et taux pour conserver la pente">
-            <input id="lier" type="checkbox" checked aria-label="Lier vitesse et taux pour conserver la pente">
+          <label><span data-i18n="airspeed">Vitesse indiquée</span> <input id="vitesse" type="number" min="1" max="235" step="0.1" value="120"> kt</label>
+          <label><span data-i18n="descentRate">Taux de descente</span> <input id="taux" type="number" min="-2000" max="2000" step="1"> ft/min</label>
+          <label class="liaison" title="Lier vitesse et taux pour conserver la pente" data-i18n-title="linkHint">
+            <input id="lier" type="checkbox" checked aria-label="Lier vitesse et taux pour conserver la pente" data-i18n-aria-label="linkHint">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8A4 4 0 0 0 12.8 5L11 6.8M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8A4 4 0 0 0 11.2 19l1.8-1.8"/><path class="liaison-barre" d="M3 3l18 18"/></svg>
           </label>
         </div>
         <div class="autres-reglages">
-          <label>Cap <input id="cap" type="number" min="0" max="360" step="0.1"> °</label>
-          <label>Altitude <input id="altitude" type="number" min="0" max="30000" step="1"> ft</label>
-          <label>Pente de descente <input id="pente" type="number" min="-15" max="15" step="0.01"> °</label>
+          <label><span data-i18n="heading">Cap</span> <input id="cap" type="number" min="0" max="360" step="0.1"> °</label>
+          <label><span data-i18n="altitude">Altitude</span> <input id="altitude" type="number" min="0" max="30000" step="1"> ft</label>
+          <label><span data-i18n="descentAngle">Pente de descente</span> <input id="pente" type="number" min="-15" max="15" step="0.01"> °</label>
         </div>
       </div>
       <span id="erreur-liaison" role="status"></span>
-      <div class="ligne ecoute-morse" role="group" aria-label="Écoute des balises">
-        <label><input id="son-ils" type="checkbox"> Indicatif ILS</label>
-        <label><input id="son-vor" type="checkbox"> Indicatif VOR</label>
+      <div class="ligne ecoute-morse" role="group" aria-label="Écoute des balises" data-i18n-aria-label="beaconAudio">
+        <label><input id="son-ils" type="checkbox"> <span data-i18n="ilsIdent">Indicatif ILS</span></label>
+        <label><input id="son-vor" type="checkbox"> <span data-i18n="vorIdent">Indicatif VOR</span></label>
         <label><input id="son-markers" type="checkbox" aria-describedby="markers-statut"> Marker</label>
         <span id="markers-statut" class="texte-cache"></span>
       </div>
@@ -121,6 +126,7 @@
 <script src="scenarios/ils-lflb-18.js"></script>
 <script src="scenarios/ils-kmci-19r.js"></script>
 <script src="js/plein-ecran.js"></script>
+<script src="js/ils-translations.js"></script>
 <script src="js/ils.js"></script>
 </body>
 </html>

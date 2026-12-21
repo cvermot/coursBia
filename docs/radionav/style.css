@@ -8,6 +8,7 @@ header a { color: #fff; }
 .aide { position: relative; font-size: 14px; }
 .aide summary { cursor: pointer; }
 .aide-contenu { position: absolute; z-index: 10; right: 0; width: min(440px, 90vw); max-height: 75vh; overflow: auto; padding: 12px; background: #fff; color: #223; border: 1px solid #8797aa; border-radius: 6px; box-shadow: 0 3px 12px #0005; }
+.aide-contenu a { color: #164b8b; }
 .aide-contenu p { margin: 4px 0 10px; }
 main { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; align-items: flex-start; }
 .espace-carte { flex: 1 1 350px; min-width: 0; }

@@ -35,6 +35,36 @@ test("l'HTML ne contient pas de texte de repli français pour les éléments tra
   }
 });
 
+test("l'interface ILS et ses états sont traduits dans les deux langues", () => {
+  const dir = path.join(__dirname, "../docs/radionav");
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(path.join(dir, "js/ils-translations.js"), "utf8"), { window });
+  const sources = ["ils.html", "js/ils.js"].map((file) => fs.readFileSync(path.join(dir, file), "utf8")).join("\n");
+  const keys = new Set([
+    ...Array.from(sources.matchAll(/data-i18n(?:-html|-title|-aria-label|-alt)?="([^"]+)"/g), (match) => match[1]),
+    ...Array.from(sources.matchAll(/\bt\("(\w+)"/g), (match) => match[1]),
+    "fly", "pause", "paused", "mapBoundary", "stopped", "rollout", "offRunway", "runwayExit",
+    "tabHidden", "markerReceived", "markerOff", "noMarkers", "showMap", "hideMap", "linkImpossible",
+    "audioUnavailable", "audioError", "flying", "groundApproach", "invalidInput", "invalidRate", "invalidFactor",
+  ]);
+  for (const key of keys) {
+    const params = { type: "{type}", message: "{message}" };
+    window.IlsI18n.definir("fr");
+    const french = window.IlsI18n.t(key, params);
+    window.IlsI18n.definir("en");
+    const english = window.IlsI18n.t(key, params);
+    assert.ok(french && english, key);
+    assert.deepEqual([...french.matchAll(/\{(\w+)\}/g)].map((m) => m[1]),
+      [...english.matchAll(/\{(\w+)\}/g)].map((m) => m[1]), key);
+  }
+  for (const langue of ["fr", "en"]) {
+    window.IlsI18n.definir(langue);
+    const sources = window.IlsI18n.t("sourceLinks");
+    for (const fournisseur of ["DIRCAM", "SIA", "FAA"]) assert.match(sources, new RegExp(fournisseur));
+    assert.doesNotMatch(sources, /enaire/i);
+  }
+});
+
 test("le scénario Bilbao expose HIG en NDB-DME et configure un OBS initial", () => {
   const window = { VOR_SCENARIOS: [] };
   const file = path.join(__dirname, "../docs/radionav/scenarios/bilbao-pampelune.js");

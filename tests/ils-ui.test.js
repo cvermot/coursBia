@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const IlsNav = require("../docs/radionav/js/ils-nav.js");
 const Nav = require("../docs/radionav/js/nav.js");
 
-function demarrer(zoomInitial, vorDme, overrides = {}) {
+function demarrer(zoomInitial, vorDme, overrides = {}, langueNavigateur = "fr-FR") {
   const elements = new Map();
   let prochainFrame;
   function element(id) {
@@ -29,7 +29,7 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
   }
   const instruments = {};
   const Instrument = class {
-    constructor(el, options) { this.options = options; instruments[el.id] = this; }
+    constructor(el, options) { this.options = options; this.cible = {}; instruments[el.id] = this; }
     maj(valeur) { this.valeur = valeur; }
   };
   const approche = {
@@ -41,7 +41,7 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
     piste: { longueurNm: 1.67, largeurNm: 0.024, decelerationKtParSec: 2.9 }, ...overrides,
   };
   const window = {
-    IlsNav, Nav, ILS_APPROCHES: [approche],
+    IlsNav, Nav, ILS_APPROCHES: [approche], navigator: { language: langueNavigateur },
     Instruments: Object.fromEntries(["Ils", "Vsi", "Asi", "Hi", "Alt", "Vor"].map((nom) => [`Instrument${nom}`, Instrument])),
     addEventListener() {},
   };
@@ -58,7 +58,10 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
     lecteurs.push(lecteur);
     return lecteur;
   } };
-  const document = { getElementById: element, listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; } };
+  const document = { documentElement: {}, querySelectorAll() { return []; }, getElementById: element,
+    listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; } };
+  const translations = fs.readFileSync(path.join(__dirname, "../docs/radionav/js/ils-translations.js"), "utf8");
+  vm.runInNewContext(translations, { window, document });
   const script = fs.readFileSync(path.join(__dirname, "../docs/radionav/js/ils.js"), "utf8");
   vm.runInNewContext(script, { window, document, Option: class {}, cancelAnimationFrame() { prochainFrame = null; },
     requestAnimationFrame(fn) { prochainFrame = fn; return 1; } });
@@ -70,6 +73,52 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
   element.frame = (instant) => { assert.ok(prochainFrame); const fn = prochainFrame; prochainFrame = null; fn(instant); };
   return element;
 }
+
+test("la langue suit le navigateur puis le sélecteur conserve l'état du vol", () => {
+  for (const [locale, attendue] of [["fr-CA", "fr"], ["en-US", "en"], ["de-DE", "en"]]) {
+    const element = demarrer(2, undefined, {}, locale);
+    assert.equal(element("langue").value, attendue);
+    assert.equal(element.document.documentElement.lang, attendue);
+  }
+  const element = demarrer(2);
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(1000);
+  const altitude = element("altitude").value;
+  element("langue").value = "en";
+  element("langue").listeners.change();
+  assert.equal(element.document.documentElement.lang, "en");
+  assert.equal(element("vol").textContent, "⏸ Pause");
+  assert.equal(element("altitude").value, altitude);
+  assert.equal(element("vol").attributes["aria-pressed"], "true");
+  assert.equal(element("etat-vol").textContent, element.window.IlsI18n.t("flying"));
+  assert.equal(element("marker-IM").attributes["aria-label"], element.window.IlsI18n.t("markerOff", { type: "IM" }));
+  element.frame(2000);
+  assert.ok(element("altitude").value < altitude);
+  element("vol").listeners.click();
+  assert.equal(element("etat-vol").textContent, element.window.IlsI18n.t("paused"));
+});
+
+test("changer de langue conserve les markers et traduit une erreur de liaison", () => {
+  const element = demarrer(1, undefined, {
+    depart: { distanceNm: 3, vitesseKt: 120 },
+    markers: [{ type: "MM", distanceNm: 3, altitudeFt: 0 }],
+  });
+  assert.equal(element("marker-MM").classList.contains("actif"), true);
+  element("lier").checked = true;
+  element("taux").listeners.input({ target: {
+    validity: { valid: true }, valueAsNumber: 0,
+    setCustomValidity: (message) => element("taux").setCustomValidity(message),
+  } });
+  assert.ok(element("erreur-liaison").textContent);
+  element("langue").value = "en";
+  element("langue").listeners.change();
+  assert.equal(element("marker-MM").classList.contains("actif"), true);
+  assert.equal(element("marker-MM").attributes["aria-label"],
+    element.window.IlsI18n.t("markerReceived", { type: "MM" }));
+  assert.equal(element("erreur-liaison").textContent, element.window.IlsI18n.t("linkImpossible"));
+  assert.equal(element("taux").validationMessage, element("erreur-liaison").textContent);
+});
 
 test("le zoom initial cadre l'approche et les commandes conservent le centre visible", () => {
   const element = demarrer(2);
