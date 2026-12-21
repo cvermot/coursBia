@@ -110,7 +110,17 @@
     const affichage = positionCarte(c.distanceNm, exagere.lateralNm);
     $("avion").style.transform = `translate(${affichage.x}px, ${affichage.y}px) rotate(${capCarte(etat.capDeg)}deg)`;
     const profil = approche.profil;
-    const pointProfil = IlsNav.positionProfil(c.distanceNm, exagere.altitudeFt + decalageProfilFt, profil);
+    const altitudeProfil = exagere.altitudeFt + decalageProfilFt;
+    const pointProfil = IlsNav.positionProfil(c.distanceNm, altitudeProfil, profil);
+    const avionProfil = $("avion-profil");
+    if (profil.ancrageRoues) {
+      const hauteurProfil = $("profil").getBoundingClientRect().height;
+      // Une transition suffisamment longue évite une remontée visuelle au toucher.
+      const hauteurAvion = hauteurProfil ? avionProfil.offsetHeight * profil.hauteur / hauteurProfil : 0;
+      const transitionFt = Math.max(600, hauteurAvion / profil.pxParFt);
+      const fraction = borne((altitudeProfil - profil.altitudeSeuilFt) / transitionFt, 0, 1);
+      avionProfil.style.transform = `translate(-50%, ${-100 + 50 * fraction}%)${profil.pxParNm < 0 ? " scaleX(-1)" : ""}`;
+    } else avionProfil.style.transform = "";
     $("avion-profil").style.top = `${100 * pointProfil.y / profil.hauteur}%`;
     $("avion-profil").style.left = `${100 * pointProfil.x / profil.largeur}%`;
     const indication = IlsNav.indication({
@@ -207,7 +217,6 @@
     }
     approche = sc;
     $("avion-profil").classList.toggle("vers-droite", sc.profil.pxParNm < 0);
-    $("avion-profil").classList.toggle("ancrage-roues", !!sc.profil.ancrageRoues);
     decalageProfilFt = 0;
     for (const id of ["vitesse", "altitude", "lier", "magnetique"]) $(id).disabled = false;
     for (const id of ["cap", "pente", "taux"]) $(id).disabled = $("magnetique").checked;
@@ -408,7 +417,7 @@
   for (const [id, delta] of [["zoom-moins", -0.5], ["zoom-plus", 0.5], ["zoom-reset", 0]]) {
     $(id).addEventListener("click", () => { zoom = delta ? borne(zoom + delta, 1, 4) : 1; agrandir(); });
   }
-  window.addEventListener("resize", () => agrandir());
+  window.addEventListener("resize", () => { agrandir(); rendre(); });
   $("exagerer").addEventListener("change", () => { decalageProfilFt = 0; rendre(); });
   $("magnetique").addEventListener("change", () => {
     for (const id of ["cap", "pente", "taux"]) $(id).disabled = $("magnetique").checked;

@@ -18,7 +18,7 @@ function demarrer(zoomInitial, vorDme, overrides = {}) {
           toggle(nom, actif) { if (actif) this.valeurs.add(nom); else this.valeurs.delete(nom); },
           contains(nom) { return this.valeurs.has(nom); },
         },
-        clientWidth: 400, clientHeight: 300, listeners: {}, attributes: {},
+        clientWidth: 400, clientHeight: 300, offsetHeight: 20, listeners: {}, attributes: {},
         addEventListener(type, fn) { this.listeners[type] = fn; },
         setAttribute(name, value) { this.attributes[name] = value; }, setCustomValidity(message) { this.validationMessage = message; },
         add() {}, setPointerCapture() {}, reportValidity() { return true; }, getBoundingClientRect() { return { left: 0, top: 0, width: 400, height: 300 }; },
@@ -287,6 +287,7 @@ test("LFBD 23 passe le FAF, le SDF et le MAPT avec les distances et altitudes at
     assert.equal(element("altitude").value, altitude);
     assert.ok(Math.abs(parseFloat(element("avion-profil").style.left) * a.profil.largeur / 100 - repere.x) < 0.01);
     assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) * a.profil.hauteur / 100 - repere.y) < 0.01);
+    if (index >= 3) assert.equal(element("avion-profil").style.transform, "translate(-50%, -50%)");
   }
   element.frame(400000);
   assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
@@ -312,6 +313,7 @@ test("LFBD 29 suit le plan et atterrit avec les deux DME", () => {
   assert.equal(element("ils-dme").textContent, "4.0");
   assert.equal(element("vor-dme").textContent, "4.8");
   assert.equal(element("altitude").value, 1440);
+  assert.equal(element("avion-profil").style.transform, "translate(-50%, -50%)");
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.left) * window.ILS_APPROCHES[0].profil.largeur / 100 - 206.2) < 0.01);
   element.frame((window.ILS_APPROCHES[0].depart.distanceNm -
     window.ILS_APPROCHES[0].profil.reperes[2].distanceNm) * 30000);
@@ -325,22 +327,22 @@ test("LFBD 29 suit le plan et atterrit avec les deux DME", () => {
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) * window.ILS_APPROCHES[0].profil.hauteur / 100 - 115.953) < 0.01);
   element.frame(270000);
   assert.match(element("etat-vol").textContent, /Roulage/);
-  assert.equal(element("avion-profil").classList.contains("ancrage-roues"), true);
+  assert.equal(element("avion-profil").style.transform, "translate(-50%, -100%)");
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) *
     window.ILS_APPROCHES[0].profil.hauteur / 100 - 116.953) < 0.01);
   element.frame(300000);
   assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
   assert.equal(element("vitesse").value, 0);
-  assert.equal(element("avion-profil").classList.contains("ancrage-roues"), true);
+  assert.equal(element("avion-profil").style.transform, "translate(-50%, -100%)");
   assert.ok(Math.abs(parseFloat(element("avion-profil").style.top) *
     window.ILS_APPROCHES[0].profil.hauteur / 100 - 116.953) < 0.01);
   element("reinitialiser").listeners.click();
-  assert.equal(element("avion-profil").classList.contains("ancrage-roues"), true);
+  assert.equal(element("avion-profil").style.transform, "translate(-50%, -50%)");
   element.window.ILS_APPROCHES.push({ ...window.ILS_APPROCHES[0], id: "sans-ancrage",
     profil: { ...window.ILS_APPROCHES[0].profil, ancrageRoues: false } });
   element("approche").value = "sans-ancrage";
   element("approche").listeners.change();
-  assert.equal(element("avion-profil").classList.contains("ancrage-roues"), false);
+  assert.equal(element("avion-profil").style.transform, "");
 });
 
 test("les approches LFBD restent continues en descente, au toucher et au roulage", () => {
@@ -350,22 +352,24 @@ test("les approches LFBD restent continues en descente, au toucher et au roulage
     const a = window.ILS_APPROCHES[0];
     const element = demarrer(2, undefined, a);
     const avion = element("avion-profil");
-    assert.equal(avion.classList.contains("ancrage-roues"), true);
+    assert.equal(avion.style.transform, "translate(-50%, -50%)");
     element("vol").listeners.click();
     element.frame(0);
     const debut = (a.depart.distanceNm - 0.7) * 30000;
     element.frame(debut);
-    let precedent = parseFloat(avion.style.top);
+    const hauteurVisible = () => parseFloat(avion.style.top) * 3 +
+      avion.offsetHeight * (1 + parseFloat(avion.style.transform.split(",")[1]) / 100);
+    let precedent = hauteurVisible();
     for (let instant = debut + 100; instant <= debut + 60000; instant += 100) {
       element.frame(instant);
-      const actuel = parseFloat(avion.style.top);
+      const actuel = hauteurVisible();
       assert.ok(actuel >= precedent - 1e-7, `${piste}, ${instant} : ${precedent} → ${actuel}`);
-      assert.equal(avion.classList.contains("ancrage-roues"), true);
       precedent = actuel;
       if (element("etat-vol").textContent === "Avion arrêté sur la piste") break;
     }
     assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
-    assert.ok(Math.abs(precedent * a.profil.hauteur / 100 - a.profil.seuilY) < 1e-8);
+    assert.equal(avion.style.transform, "translate(-50%, -100%)");
+    assert.ok(Math.abs(precedent * a.profil.hauteur / 300 - a.profil.seuilY) < 1e-8);
   }
 });
 

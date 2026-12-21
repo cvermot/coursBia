@@ -5,8 +5,6 @@ header a { color: #fff; }
 #profil-image { display: block; width: 100%; }
 #avion-profil { position: absolute; width: 8%; min-width: 24px; transform: translate(-50%, -50%); cursor: move; touch-action: none; filter: drop-shadow(0 0 2px #fff); }
 #avion-profil.vers-droite { transform: translate(-50%, -50%) scaleX(-1); }
-#avion-profil.ancrage-roues { transform: translate(-50%, -100%); }
-#avion-profil.ancrage-roues.vers-droite { transform: translate(-50%, -100%) scaleX(-1); }
 #conseil-plein-ecran { position: fixed; z-index: 20; top: 55px; left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 4px; background: #1f3a5f; color: white; text-align: center; pointer-events: none; }
 .approche-surimpression { position: absolute; pointer-events: none; transform-origin: 0 0; }
 #carte > .fond { position: absolute; inset: 0; }
