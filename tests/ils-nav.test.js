@@ -51,6 +51,47 @@ test("indications centrées sur l'axe et le plan, signes opposés de part et d'a
   assert.equal(IlsNav.indication({ ...ref, distanceNm: -1, altitudeFt }).disponible, false);
 });
 
+test("KMCI 19R cale les DME et les markers sur le profil schématique", () => {
+  const window = { IlsNav };
+  const file = require("node:path").join(__dirname, "../docs/radionav/scenarios/ils-kmci-19r.js");
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(file, "utf8"), { window });
+  const a = window.ILS_APPROCHES[0];
+  assert.equal(a.ilsDme.frequence, 109.1);
+  assert.equal(a.vorDme.frequence, 113.25);
+  for (const [distance, x, dme, altitudeAttendue] of [
+    [0.15, 67.753333, 2.1, 1094],
+    [0.5, 81.74, 2.5, 1205],
+    [4.3, 184.99333, 6.3, 2415],
+    [5.3, 269.56666, 7.3, 2734],
+  ]) {
+    const altitude = IlsNav.altitudeIdeale(distance, 991, 55, 3);
+    const point = IlsNav.positionProfil(distance, altitude, a.profil);
+    assert.ok(Math.abs(point.x - x) < 1e-8);
+    assert.ok(Math.abs(point.y - (85.199996 - (x - 67.926667) * 26.28 / 148.96)) < 1e-8);
+    assert.ok(Math.abs(altitude - altitudeAttendue) < 2);
+    assert.ok(Math.abs(Math.hypot(distance - a.ilsDme.distanceNm,
+      (altitude - a.ilsDme.altitudeFt) / 6076.12) - dme) < 0.06);
+    const retour = IlsNav.depuisProfil(point, a.profil);
+    assert.ok(Math.abs(retour.distanceNm - distance) < 1e-8);
+    assert.ok(Math.abs(retour.altitudeFt - altitude) < 1e-8);
+  }
+  for (const [type, distance] of [["MM", 0.5], ["IM", 0.15]]) {
+    const marker = a.markers.find((m) => m.type === type);
+    assert.equal(marker.distanceNm, distance);
+    assert.equal(IlsNav.markerRecu({ distanceNm: distance, lateralNm: 0,
+      altitudeFt: IlsNav.altitudeIdeale(distance, 991, 55, 3) }, marker), true);
+  }
+  for (const distance of [-a.piste.longueurNm, -0.5, 0]) {
+    assert.ok(Math.abs(IlsNav.positionProfil(distance, 991, a.profil).y - 92.973336) < 1e-8);
+  }
+  const peaka = IlsNav.appliquerCalage({ x: 211.9, y: 190.5 }, a.surimpression);
+  const peakaSol = IlsNav.position(4.3, 0, 193);
+  assert.ok(Math.hypot(peaka.x - 704 - peakaSol.estNm * 46.5,
+    peaka.y - 732 + peakaSol.nordNm * 46.5) < 1e-8);
+  assert.ok(Math.abs(a.carte.seuilX + a.vorDme.estNm * a.carte.pxParNm - 666) < 4);
+  assert.ok(Math.abs(a.carte.seuilY - a.vorDme.nordNm * a.carte.pxParNm - 835) < 2);
+});
+
 test("LFBD 23 cale les repères DME et le profil sur le plan", () => {
   const window = { ILS_APPROCHES: [], IlsNav };
   const file = require("node:path").join(__dirname, "../docs/radionav/scenarios/ils-lfbd-23.js");

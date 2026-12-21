@@ -345,10 +345,10 @@ test("LFBD 29 suit le plan et atterrit avec les deux DME", () => {
   assert.equal(element("avion-profil").style.transform, "");
 });
 
-test("les approches LFBD restent continues en descente, au toucher et au roulage", () => {
-  for (const piste of ["23", "29"]) {
+test("les approches LFBD et KMCI restent continues en descente, au toucher et au roulage", () => {
+  for (const piste of ["lfbd-23", "lfbd-29", "kmci-19r"]) {
     const window = { IlsNav };
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, `../docs/radionav/scenarios/ils-lfbd-${piste}.js`), "utf8"), { window });
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, `../docs/radionav/scenarios/ils-${piste}.js`), "utf8"), { window });
     const a = window.ILS_APPROCHES[0];
     const element = demarrer(2, undefined, a);
     const avion = element("avion-profil");
@@ -414,6 +414,32 @@ test("LFBG 23 passe les deux markers puis s'arrête sur la piste", () => {
   assert.equal(element("vor-dme").textContent, "1.0");
   assert.equal(element.lecteurs[0].selections.at(-1), "MM");
   element.frame(210000);
+  assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
+  assert.equal(element("vitesse").value, 0);
+  assert.equal(element.lecteurs[0].selections.at(-1), null);
+});
+
+test("KMCI 19R reçoit MM puis IM et s'arrête sur la piste", () => {
+  const window = { IlsNav };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/scenarios/ils-kmci-19r.js"), "utf8"), { window });
+  const element = demarrer(2, undefined, window.ILS_APPROCHES[0]);
+  assert.equal(element("ils-identite").textContent, "IPAJ 109.10 MHz");
+  assert.equal(element("vor-identite").textContent, "VOR MCI 113.25 MHz");
+  assert.equal(element("ils-dme").textContent, "7.3");
+  assert.equal(element("son-markers").disabled, false);
+  element("son-markers").checked = true;
+  element("son-markers").listeners.change();
+  element("vol").listeners.click();
+  element.frame(0);
+  element.frame(144000);
+  assert.equal(element("marker-MM").classList.contains("actif"), true);
+  assert.equal(element("marker-IM").classList.contains("actif"), false);
+  assert.equal(element.lecteurs[0].selections.at(-1), "MM");
+  element.frame(154500);
+  assert.equal(element("marker-MM").classList.contains("actif"), false);
+  assert.equal(element("marker-IM").classList.contains("actif"), true);
+  assert.equal(element.lecteurs[0].selections.at(-1), "IM");
+  element.frame(190000);
   assert.equal(element("etat-vol").textContent, "Avion arrêté sur la piste");
   assert.equal(element("vitesse").value, 0);
   assert.equal(element.lecteurs[0].selections.at(-1), null);
