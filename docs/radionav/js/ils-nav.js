@@ -4,6 +4,13 @@
   const radians = (deg) => deg * Math.PI / 180;
   const degres = (rad) => rad * 180 / Math.PI;
 
+  function interpolerProfil(valeur, points, entree, sortie) {
+    let i = 0;
+    while (i < points.length - 2 && valeur > points[i + 1][entree]) i++;
+    const a = points[i], b = points[i + 1];
+    return a[sortie] + (valeur - a[entree]) * (b[sortie] - a[sortie]) / (b[entree] - a[entree]);
+  }
+
   const IlsNav = {
     calageDeuxPoints(source1, source2, cible1, cible2) {
       const sx = source2.x - source1.x, sy = source2.y - source1.y;
@@ -20,10 +27,24 @@
         y: calage.b * point.x + calage.a * point.y + calage.y };
     },
     positionProfil(distanceNm, altitudeFt, profil) {
+      if (profil.reperes) {
+        const x = interpolerProfil(distanceNm, profil.reperes, "distanceNm", "x");
+        const yPlan = interpolerProfil(distanceNm, profil.reperes, "distanceNm", "y");
+        const altitudePlan = IlsNav.altitudeIdeale(distanceNm, profil.altitudeSeuilFt,
+          profil.hauteurSeuilFt, profil.penteDeg);
+        return { x, y: yPlan - (altitudeFt - altitudePlan) * profil.pxParFt };
+      }
       return { x: profil.seuilX + distanceNm * profil.pxParNm,
         y: profil.seuilY - (altitudeFt - profil.altitudeSeuilFt) * profil.pxParFt };
     },
     depuisProfil(point, profil) {
+      if (profil.reperes) {
+        const distanceNm = interpolerProfil(point.x, profil.reperes, "x", "distanceNm");
+        const yPlan = interpolerProfil(distanceNm, profil.reperes, "distanceNm", "y");
+        const altitudePlan = IlsNav.altitudeIdeale(distanceNm, profil.altitudeSeuilFt,
+          profil.hauteurSeuilFt, profil.penteDeg);
+        return { distanceNm, altitudeFt: altitudePlan + (yPlan - point.y) / profil.pxParFt };
+      }
       return { distanceNm: (point.x - profil.seuilX) / profil.pxParNm,
         altitudeFt: profil.altitudeSeuilFt + (profil.seuilY - point.y) / profil.pxParFt };
     },

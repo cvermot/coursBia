@@ -1,6 +1,19 @@
 (function () {
-  const { Nav, IlsNav, Instruments, ILS_APPROCHES, Morse } = window;
+  const { Nav, IlsNav, Instruments, ILS_APPROCHES, Morse, IlsI18n } = window;
   const $ = (id) => document.getElementById(id);
+  const t = (key, params) => IlsI18n.t(key, params);
+  const langue = $("langue");
+  function traduirePage() {
+    IlsI18n.definir(langue.value);
+    document.documentElement.lang = IlsI18n.langue();
+    IlsI18n.appliquer();
+  }
+  langue.value = /^fr(?:-|$)/i.test(window.navigator.language) ? "fr" : "en";
+  traduirePage();
+  langue.addEventListener("change", () => {
+    traduirePage();
+    if (ILS_APPROCHES?.length) actualiserLangue();
+  });
   if (!ILS_APPROCHES?.length) {
     $("calibration-manquante").hidden = false;
     document.querySelectorAll("main input, main select, main button, #approche").forEach((el) => { el.disabled = true; });
@@ -12,6 +25,15 @@
   const select = $("approche");
   let approche, etat, animation = null, dernierInstant = null;
   let zoom = 1, echelle = 1, carteMasquee = false, obsDeg = 0, decalageProfilFt = 0;
+  let statutVol = "paused", erreurAudio = null;
+  function afficherStatut(key) {
+    statutVol = key;
+    $("etat-vol").textContent = t(key);
+  }
+  function afficherErreurAudio(key, params) {
+    erreurAudio = key ? { key, params } : null;
+    $("erreur-audio").textContent = key ? t(key, params) : "";
+  }
   let lecteurMarkers = null;
   const sons = { ils: { actif: false, arret: null, indicatif: null, dme: false },
     vor: { actif: false, arret: null, indicatif: null, dme: false } };
@@ -29,7 +51,7 @@
     for (const type of ["OM", "MM", "IM"]) {
       const recu = recus.some((marker) => marker.type === type);
       $("marker-" + type).classList.toggle("actif", recu);
-      $("marker-" + type).setAttribute("aria-label", `${type} ${recu ? "reçu" : "éteint"}`);
+      $("marker-" + type).setAttribute("aria-label", t(recu ? "markerReceived" : "markerOff", { type }));
     }
     if (lecteurMarkers) {
       try {
@@ -37,7 +59,7 @@
           recus.some((marker) => marker.type === type)) || null);
       } catch (erreur) {
         arreterMarkers();
-        $("erreur-audio").textContent = `Lecture audio impossible : ${erreur.message}`;
+        afficherErreurAudio("audioError", { message: erreur.message });
       }
     }
   }
@@ -51,6 +73,7 @@
   instruments.vor = new Instruments.InstrumentVor($("inst-vor"), {
     onObs: (valeur) => { obsDeg = Nav.norm360(valeur); rendre(); },
   });
+  instruments.vor.cible.title = t("obsHint");
 
   function coordonnees() {
     return IlsNav.coordonnees((etat.x - approche.carte.seuilX) / approche.carte.pxParNm,
@@ -63,13 +86,13 @@
       y: approche.carte.seuilY - p.nordNm * approche.carte.pxParNm,
     };
   }
-  function pause(message = "En pause") {
+  function pause(message = "paused") {
     if (animation !== null) cancelAnimationFrame(animation);
     animation = null;
     dernierInstant = null;
-    $("vol").textContent = "▶ Avancer";
+    $("vol").textContent = t("fly");
     $("vol").setAttribute("aria-pressed", "false");
-    $("etat-vol").textContent = message;
+    afficherStatut(message);
   }
   function champ(id, valeur) {
     if (document.activeElement !== $(id)) $(id).value = valeur;
@@ -93,13 +116,13 @@
           son.indicatif = null;
           son.actif = false;
           majBoutonSon(type);
-          $("erreur-audio").textContent = "Lecture audio impossible : vérifiez les autorisations du navigateur.";
+          afficherErreurAudio("audioUnavailable");
         });
       } catch (erreur) {
         son.indicatif = null;
         son.actif = false;
         majBoutonSon(type);
-        $("erreur-audio").textContent = `Lecture audio impossible : ${erreur.message}`;
+        afficherErreurAudio("audioError", { message: erreur.message });
       }
     }
   }
@@ -110,7 +133,17 @@
     const affichage = positionCarte(c.distanceNm, exagere.lateralNm);
     $("avion").style.transform = `translate(${affichage.x}px, ${affichage.y}px) rotate(${capCarte(etat.capDeg)}deg)`;
     const profil = approche.profil;
-    const pointProfil = IlsNav.positionProfil(c.distanceNm, exagere.altitudeFt + decalageProfilFt, profil);
+    const altitudeProfil = exagere.altitudeFt + decalageProfilFt;
+    const pointProfil = IlsNav.positionProfil(c.distanceNm, altitudeProfil, profil);
+    const avionProfil = $("avion-profil");
+    if (profil.ancrageRoues) {
+      const hauteurProfil = $("profil").getBoundingClientRect().height;
+      // Une transition suffisamment longue évite une remontée visuelle au toucher.
+      const hauteurAvion = hauteurProfil ? avionProfil.offsetHeight * profil.hauteur / hauteurProfil : 0;
+      const transitionFt = Math.max(600, hauteurAvion / profil.pxParFt);
+      const fraction = borne((altitudeProfil - profil.altitudeSeuilFt) / transitionFt, 0, 1);
+      avionProfil.style.transform = `translate(-50%, ${-100 + 50 * fraction}%)${profil.pxParNm < 0 ? " scaleX(-1)" : ""}`;
+    } else avionProfil.style.transform = "";
     $("avion-profil").style.top = `${100 * pointProfil.y / profil.hauteur}%`;
     $("avion-profil").style.left = `${100 * pointProfil.x / profil.largeur}%`;
     const indication = IlsNav.indication({
@@ -217,7 +250,7 @@
     $("ensemble-vor").hidden = !sc.vorDme;
     $("son-vor").disabled = !sc.vorDme;
     $("son-markers").disabled = !typesMarkers.size;
-    $("markers-statut").textContent = typesMarkers.size ? "" : "Aucun marker pour cette approche.";
+    $("markers-statut").textContent = typesMarkers.size ? "" : t("noMarkers");
     if (sc.vorDme) {
       obsDeg = Nav.norm360(sc.vorDme.obsDeg ?? sc.capDeg);
       $("vor-identite").textContent = `VOR ${sc.vorDme.indicatif} ${sc.vorDme.frequence.toFixed(2)} MHz`;
@@ -262,14 +295,14 @@
           const position = coordonnees();
           if (Math.abs(position.lateralNm) > approche.piste.largeurNm / 2 || prochain.distanceNm >= c.distanceNm) {
             rendre();
-            pause("Fin de simulation : atterrissage hors piste");
+            pause("offRunway");
             return;
           }
           if (fraction < 1 || position.distanceNm <= 1e-8) {
             etat.avantPiste = false;
             etat.auSol = true;
             for (const id of ["vitesse", "cap", "altitude", "pente", "taux", "lier", "magnetique"]) $(id).disabled = true;
-            $("etat-vol").textContent = "Roulage : décélération automatique";
+            afficherStatut("rollout");
           }
           continue;
         }
@@ -283,12 +316,12 @@
           const position = coordonnees();
           if (!IlsNav.surPiste(position.distanceNm, position.lateralNm, approche.piste)) {
             rendre();
-            pause("Fin de simulation : sortie de piste");
+            pause("runwayExit");
             return;
           }
           if (etat.vitesse === 0) {
             rendre();
-            pause("Avion arrêté sur la piste");
+            pause("stopped");
             return;
           }
           reste -= secondes;
@@ -311,7 +344,7 @@
           etat.x = borne(etat.x, 0, approche.carte.largeur);
           etat.y = borne(etat.y, 0, approche.carte.hauteur);
           rendre();
-          pause("Fin de simulation : limite atteinte");
+          pause("mapBoundary");
           return;
         }
         if (touche) {
@@ -326,11 +359,11 @@
               etat.pente = 0;
               decalageProfilFt = 0;
               for (const id of ["vitesse", "cap", "altitude", "pente", "taux", "lier", "magnetique"]) $(id).disabled = true;
-              $("etat-vol").textContent = "Approche du seuil à hauteur du sol";
+              afficherStatut("groundApproach");
               continue;
             }
             rendre();
-            pause("Fin de simulation : atterrissage hors piste");
+            pause("offRunway");
             return;
           }
           etat.auSol = true;
@@ -338,7 +371,7 @@
           etat.taux = 0;
           etat.pente = 0;
           for (const id of ["vitesse", "cap", "altitude", "pente", "taux", "lier", "magnetique"]) $(id).disabled = true;
-          $("etat-vol").textContent = "Roulage : décélération automatique";
+          afficherStatut("rollout");
         }
       }
       rendre();
@@ -397,7 +430,7 @@
   function majCarte() {
     $("fond-carte").style.visibility = carteMasquee ? "hidden" : "visible";
     $("carte-approche").src = `img/${approche.image}-${carteMasquee ? "axe" : "traj"}.svg`;
-    $("masquer-carte").textContent = carteMasquee ? "Afficher la carte VFR" : "Masquer la carte VFR";
+    $("masquer-carte").textContent = t(carteMasquee ? "showMap" : "hideMap");
     $("masquer-carte").setAttribute("aria-pressed", String(carteMasquee));
   }
   $("masquer-carte").addEventListener("click", () => {
@@ -407,7 +440,7 @@
   for (const [id, delta] of [["zoom-moins", -0.5], ["zoom-plus", 0.5], ["zoom-reset", 0]]) {
     $(id).addEventListener("click", () => { zoom = delta ? borne(zoom + delta, 1, 4) : 1; agrandir(); });
   }
-  window.addEventListener("resize", () => agrandir());
+  window.addEventListener("resize", () => { agrandir(); rendre(); });
   $("exagerer").addEventListener("change", () => { decalageProfilFt = 0; rendre(); });
   $("magnetique").addEventListener("change", () => {
     for (const id of ["cap", "pente", "taux"]) $(id).disabled = $("magnetique").checked;
@@ -429,12 +462,12 @@
     $("son-" + type).addEventListener("change", () => {
       sons[type].actif = $("son-" + type).checked;
       majBoutonSon(type);
-      $("erreur-audio").textContent = "";
+      afficherErreurAudio(null);
       rendre();
     });
   }
   $("son-markers").addEventListener("change", () => {
-    $("erreur-audio").textContent = "";
+    afficherErreurAudio(null);
     if (!$("son-markers").checked) return arreterMarkers();
     try {
       const lecteur = Morse.creerLecteurMarkers();
@@ -442,17 +475,17 @@
       lecteur.pret.catch((erreur) => {
         if (lecteurMarkers !== lecteur) return;
         arreterMarkers();
-        $("erreur-audio").textContent = `Lecture audio impossible : ${erreur.message}`;
+        afficherErreurAudio("audioError", { message: erreur.message });
       });
       rendre();
     } catch (erreur) {
       arreterMarkers();
-      $("erreur-audio").textContent = `Lecture audio impossible : ${erreur.message}`;
+      afficherErreurAudio("audioError", { message: erreur.message });
     }
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      if (animation !== null) pause("Onglet masqué : vol en pause");
+      if (animation !== null) pause("tabHidden");
       for (const type of ["ils", "vor"]) {
         sons[type].actif = false;
         actualiserSon(type, null);
@@ -466,16 +499,16 @@
       $("taux").setCustomValidity("");
       $("erreur-liaison").textContent = "";
       if (!e.target.validity.valid || !Number.isFinite(e.target.valueAsNumber)) {
-        if (animation !== null) pause("Corriger la valeur saisie");
+        if (animation !== null) pause("invalidInput");
         return;
       }
       if (id === "taux" && $("lier").checked) {
         const vitesse = IlsNav.vitessePourTaux(e.target.valueAsNumber, etat.pente);
         if (vitesse === null || vitesse < 1 || vitesse > 235) {
-          const message = "À pente constante, ce taux ne permet pas une vitesse comprise entre 1 et 235 kt.";
+          const message = t("linkImpossible");
           e.target.setCustomValidity(message);
           $("erreur-liaison").textContent = message;
-          if (animation !== null) pause("Corriger le taux de descente");
+          if (animation !== null) pause("invalidRate");
           return;
         }
         etat.vitesse = vitesse;
@@ -492,16 +525,15 @@
     });
   }
   $("facteur").addEventListener("input", (e) => {
-    if (!e.target.validity.valid && animation !== null) pause("Corriger le facteur de simulation");
+    if (!e.target.validity.valid && animation !== null) pause("invalidFactor");
   });
   $("vol").addEventListener("click", () => {
     if (animation !== null) return pause();
     if (etat.auSol && etat.vitesse === 0) return;
     if (!["vitesse", "cap", "altitude", "pente", "taux", "facteur"].every((id) => $(id).reportValidity())) return;
-    $("vol").textContent = "⏸ Pause";
+    $("vol").textContent = t("pause");
     $("vol").setAttribute("aria-pressed", "true");
-    $("etat-vol").textContent = etat.auSol ? "Roulage : décélération automatique"
-      : etat.avantPiste ? "Approche du seuil à hauteur du sol" : "Vol sans vent";
+    afficherStatut(etat.auSol ? "rollout" : etat.avantPiste ? "groundApproach" : "flying");
     animation = requestAnimationFrame(avancer);
   });
   function reinitialiser(sc) {
@@ -520,13 +552,30 @@
     for (const id of ["vitesse", "cap", "altitude", "pente", "taux", "lier", "magnetique"]) $(id).disabled = false;
     $("taux").setCustomValidity("");
     $("erreur-liaison").textContent = "";
-    $("erreur-audio").textContent = "";
+    afficherErreurAudio(null);
     charger(sc);
     majCarte();
     for (const [id, valeur] of [["vitesse", etat.vitesse], ["cap", etat.capDeg], ["altitude", arrondi(etat.altitudeFt)],
       ["pente", etat.pente], ["taux", arrondi(etat.taux)], ["vor-obs", Math.round(obsDeg) % 360]]) $(id).value = valeur;
   }
   $("reinitialiser").addEventListener("click", () => reinitialiser(approche));
+  function actualiserLangue() {
+    instruments.vor.cible.title = t("obsHint");
+    $("vol").textContent = t(animation === null ? "fly" : "pause");
+    afficherStatut(statutVol);
+    if (erreurAudio) afficherErreurAudio(erreurAudio.key, erreurAudio.params);
+    if ($("erreur-liaison").textContent) {
+      const message = t("linkImpossible");
+      $("taux").setCustomValidity(message);
+      $("erreur-liaison").textContent = message;
+    }
+    $("markers-statut").textContent = approche.markers?.length ? "" : t("noMarkers");
+    majCarte();
+    for (const type of ["OM", "MM", "IM"]) {
+      const recu = $("marker-" + type).classList.contains("actif");
+      $("marker-" + type).setAttribute("aria-label", t(recu ? "markerReceived" : "markerOff", { type }));
+    }
+  }
   select.value = ILS_APPROCHES[0].id;
   reinitialiser(ILS_APPROCHES[0]);
 })();

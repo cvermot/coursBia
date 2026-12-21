@@ -17,7 +17,7 @@ const profilPxParFtLflb18 = (profilPlanLflb18(profilSeuilXLflb18) - profilPlanLf
 
 (window.ILS_APPROCHES = window.ILS_APPROCHES || []).push({
   id: "lflb-18",
-  nom: "LFLB ILS Z 18",
+  nom: "LFLB ILS 18",
   image: "ils-lflb-18",
   capDeg: 175,
   declinaisonDeg: 1.7,
