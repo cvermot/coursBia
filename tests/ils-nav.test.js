@@ -81,13 +81,31 @@ test("KMCI 19R cale les DME et les markers sur le profil schématique", () => {
     assert.equal(IlsNav.markerRecu({ distanceNm: distance, lateralNm: 0,
       altitudeFt: IlsNav.altitudeIdeale(distance, 991, 55, 3) }, marker), true);
   }
-  for (const distance of [-a.piste.longueurNm, -0.5, 0]) {
+  for (const distance of [-a.piste.longueurNm, -0.5, -0.17, -0.1, 0]) {
     assert.ok(Math.abs(IlsNav.positionProfil(distance, 991, a.profil).y - 92.973336) < 1e-8);
   }
-  const peaka = IlsNav.appliquerCalage({ x: 211.9, y: 190.5 }, a.surimpression);
-  const peakaSol = IlsNav.position(4.3, 0, 193);
-  assert.ok(Math.hypot(peaka.x - 704 - peakaSol.estNm * 46.5,
-    peaka.y - 732 + peakaSol.nordNm * 46.5) < 1e-8);
+  const toucher = -55 / (6076.12 * Math.tan(3 * Math.PI / 180));
+  for (const distance of [0.15, 0.1, 0, -0.1, toucher]) {
+    const altitude = IlsNav.altitudeIdeale(distance, 991, 55, 3);
+    const point = IlsNav.positionProfil(distance, altitude, a.profil);
+    assert.ok(Math.abs(point.y - (85.199996 - (point.x - 67.926667) * 26.28 / 148.96)) < 1e-8);
+    const inverse = IlsNav.depuisProfil(point, a.profil);
+    assert.ok(Math.abs(inverse.distanceNm - distance) < 1e-8);
+    assert.ok(Math.abs(inverse.altitudeFt - altitude) < 1e-8);
+  }
+  const pointToucher = IlsNav.positionProfil(toucher, 991, a.profil);
+  assert.ok(pointToucher.x > 20 && pointToucher.x < 30);
+  for (const [source, distance, tolerance] of [
+    [{ x: 196.3, y: 267.5 }, 0.5, 0.01],
+    [{ x: 195.5, y: 271.5 }, 0.15, 0.16],
+    [{ x: 213.2, y: 191.5 }, 4.3, 0.01],
+    [{ x: 217.5, y: 171.5 }, 5.3, 0.02],
+  ]) {
+    const point = IlsNav.appliquerCalage(source, a.surimpression);
+    const sol = IlsNav.position(distance, 0, 193);
+    assert.ok(Math.hypot(point.x - 704 - sol.estNm * 46.5,
+      point.y - 732 + sol.nordNm * 46.5) / 46.5 < tolerance);
+  }
   assert.ok(Math.abs(a.carte.seuilX + a.vorDme.estNm * a.carte.pxParNm - 666) < 4);
   assert.ok(Math.abs(a.carte.seuilY - a.vorDme.nordNm * a.carte.pxParNm - 835) < 2);
 });

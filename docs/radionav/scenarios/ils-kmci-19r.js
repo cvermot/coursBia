@@ -4,7 +4,7 @@ const pxParNmKmci19r = 46.5;
 const mmKmci19r = window.IlsNav.position(0.5, 0, 193);
 const peakaKmci19r = window.IlsNav.position(4.3, 0, 193);
 const calageKmci19r = window.IlsNav.calageDeuxPoints(
-  { x: 196.7, y: 263 }, { x: 211.9, y: 190.5 },
+  { x: 196.3, y: 267.5 }, { x: 213.2, y: 191.5 },
   { x: seuilKmci19r.x + mmKmci19r.estNm * pxParNmKmci19r,
     y: seuilKmci19r.y - mmKmci19r.nordNm * pxParNmKmci19r },
   { x: seuilKmci19r.x + peakaKmci19r.estNm * pxParNmKmci19r,
@@ -16,6 +16,9 @@ const profilSeuilYKmci19r = 92.973336;
 const profilPlanKmci19r = (x) => 85.199996 - (x - 67.926667) * 26.28 / 148.96;
 const profilPxParFtKmci19r = (profilSeuilYKmci19r - profilPlanKmci19r(profilSeuilXKmci19r)) / 55;
 const penteKmci19r = Math.tan(3 * Math.PI / 180);
+const distanceToucherKmci19r = -55 / (6076.12 * penteKmci19r);
+const profilToucherXKmci19r = 67.926667 +
+  (85.199996 - profilSeuilYKmci19r) * 148.96 / 26.28;
 // PEAKA est à 4,3 NM du seuil et à 6,3 NM obliques du DME sur le plan.
 const altitudePeakaKmci19r = 991 + 55 + 4.3 * 6076.12 * penteKmci19r;
 const reculDmeKmci19r = Math.sqrt(6.3 ** 2 - ((altitudePeakaKmci19r - 991) / 6076.12) ** 2) - 4.3;
@@ -60,6 +63,7 @@ const reculDmeKmci19r = Math.sqrt(6.3 ** 2 - ((altitudePeakaKmci19r - 991) / 607
       { distanceNm: -longueurPisteKmci19r, x: 0.26,
         y: profilSeuilYKmci19r - (55 - longueurPisteKmci19r * 6076.12 * penteKmci19r) * profilPxParFtKmci19r },
       ...[
+        { distanceNm: distanceToucherKmci19r, x: profilToucherXKmci19r },
         { distanceNm: 0, x: profilSeuilXKmci19r },
         { distanceNm: 0.15, x: 67.753333 },
         { distanceNm: 0.5, x: 81.74 },
