@@ -2,8 +2,8 @@
   const Aero = root.Aero || (typeof require !== "undefined" ? require("./aero.js") : null);
   const LARGEUR = 1300;
   const HAUTEUR = 360;
-  const ECHELLE = 240; // pixels par corde
-  const X_MIN = -1.8;
+  const ECHELLE = 330; // pixels par corde
+  const X_MIN = -1.3;
   const X_MAX = LARGEUR / ECHELLE + X_MIN;
     const PIVOT = 0.5; // abscisse (corde) du centre de rotation, dans le repère du profil
   const LENT = [30, 90, 230];
@@ -301,7 +301,9 @@
       ctx.fillStyle = "#445";
       ctx.font = "bold 15px system-ui, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(`${this.libelles.windFlow}`, 10, 20);
+      ctx.textAlign = "right";
+      ctx.fillText(`${this.libelles.windFlow}`, LARGEUR - 10, this.H - 10);
+      ctx.textAlign = "left";
       ctx.fillText(`${this.libelles.attacked} ${this.alpha.toFixed(1)}°`, 10, this.H - 10);
       if (this.options.zones) this.dessinerEtiquettes(ctx);
     }

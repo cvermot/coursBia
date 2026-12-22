@@ -60,19 +60,19 @@
     el.className = "boite soufflerie";
     el.style.setProperty("--couleur", couleur);
     el.innerHTML = `
-      <div class="cadre-souffl" role="img"><canvas></canvas></div>
-      <div class="commandes">
+      <div class="cadre-souffl" role="img"><canvas></canvas>
       <div class="entete-souffl">
         <span class="pastille"></span>
         <label><span data-t="airfoil"></span> <select class="sel-profil"></select></label>
         <span class="etat-ecoulement" aria-live="polite"></span>
       </div>
+      </div>
+      <div class="commandes">
       <div class="reglages">
         ${champ("incidence", "alpha", "°", 0.1)}
         ${champ("speed", "vitesse", "km/h", 1, ' <span class="ms petit"></span>')}
         ${champ("area", "surface", "m²", 0.5)}
         <label class="fige"><input type="checkbox" class="chk-fige"> <span data-t="freeze"></span></label>
-        <span class="avert petit" role="status"></span>
       </div>
       <div class="resultats">
         <div><span class="petit" data-t="lift"></span> <strong class="r-portance"></strong><div class="petit r-masse"></div></div>
@@ -80,13 +80,14 @@
         <div><span class="petit">Cz</span> <strong class="r-cz"></strong> · <span class="petit">Cx</span> <strong class="r-cx"></strong></div>
         <div><span class="petit" data-t="glide"></span> <strong class="r-finesse"></strong></div>
         <div><span class="petit" data-t="separation"></span> <strong class="r-sep"></strong></div>
+        <span class="avert petit" role="status"></span>
       </div>
       </div>`;
     const select = el.querySelector(".sel-profil");
     construireSelectProfil(select);
     select.value = aile.profil;
     const canvas = el.querySelector("canvas");
-    const hauteur = { 1: 520, 2: 340 }[tunnelsPrevus()] || 240;
+    const hauteur = { 1: 520, 2: 340 }[tunnelsPrevus()] || 270;
     const tn = {
       index,
       couleur,
@@ -98,7 +99,7 @@
       fige: false,
       forceFigee: 0,
       avert: null,
-      soufflerie: new EcoulementFlow.Soufflerie(canvas, hauteur === 240 ? 450 : 650, hauteur),
+      soufflerie: new EcoulementFlow.Soufflerie(canvas, hauteur === 270 ? 450 : 650, hauteur),
     };
     tn.soufflerie.couleur = couleur + "cc";
     tn.soufflerie.libelles = libelles();

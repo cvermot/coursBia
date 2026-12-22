@@ -5,8 +5,11 @@
 .soufflerie { border-left: 8px solid var(--couleur); }
 .entete-souffl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 6px; }
 .pastille { width: 14px; height: 14px; border-radius: 50%; background: var(--couleur); }
+.cadre-souffl { position: relative; }
+.cadre-souffl .entete-souffl { position: absolute; top: 6px; left: 8px; right: 8px; margin: 0; pointer-events: none; background: none; }
+.cadre-souffl .entete-souffl > * { pointer-events: auto; }
 .cadre-souffl canvas { display: block; width: 100%; height: auto; border: 1px solid #b9c3d3; background: #f7fafd; }
-.etat-ecoulement { font-weight: bold; margin-left: auto; }
+.etat-ecoulement { font-weight: bold; margin-left: auto; background: #fffc; padding: 0 6px; border-radius: 4px; }
 .etat-ecoulement.ok { color: #1c6b3b; }
 .etat-ecoulement.limite { color: #a35d00; }
 .etat-ecoulement.decroche { color: #9c1c1c; }
@@ -41,7 +44,8 @@
   .cadre-souffl { flex: 1 1 0; min-height: 0; min-width: 0; }
   .cadre-souffl canvas { width: 100%; height: 100%; object-fit: contain; }
   .commandes { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding-top: 3px; font-size: 13px; }
-  .commandes .entete-souffl, .commandes .reglages, .commandes .resultats { display: contents; }
+  .commandes .reglages { display: contents; }
+  .commandes .resultats { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 0; padding: 0; border: 0; }
   .commandes .etat-ecoulement { margin-left: 0; font-size: 12px; }
   .commandes .reglage input[type=range] { width: 110px; }
   .commandes .resultats .petit { font-size: 11px; }
