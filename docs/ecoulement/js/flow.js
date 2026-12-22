@@ -12,6 +12,7 @@
   const COULEURS_ZONE = { laminaire: "#2e9e5b", turbulent: "#f08a24", decolle: "#8e44ad" };
 
   const borne = (v, min, max) => Math.max(min, Math.min(max, v));
+  const DENSITE = 1.4; // particules par pixel de hauteur
   const aleatoire = () => Math.random() - 0.5;
 
   function pointDansContour(poly, x, y) {
@@ -68,6 +69,20 @@
       this.xTransitionIntrados = Math.min(0.9, this.profil.transition + 0.2);
     }
 
+    // Adapte la hauteur logique du canvas au rapport largeur/hauteur de la zone d'affichage.
+    redimensionner(hauteur) {
+      hauteur = Math.round(borne(hauteur, 200, 1000));
+      if (Math.abs(hauteur - this.H) < 6) return;
+      this.H = hauteur;
+      this.yMax = hauteur / ECHELLE / 2;
+      this.canvas.height = hauteur;
+      this.traces.height = hauteur;
+      const n = Math.round(hauteur * DENSITE);
+      while (this.particules.length < n) this.particules.push(this.nouvelle(true));
+      this.particules.length = Math.min(this.particules.length, n);
+      this.particules.forEach((p) => this.reinitialiser(p, true));
+    }
+
     nouvelle(initiale = false) {
       const p = { x: 0, y: 0, ux: 0, uy: 0, px: 0, py: 0, etat: "libre", vit: 1 };
       this.reinitialiser(p, initiale);
@@ -77,8 +92,8 @@
     reinitialiser(p, initiale) {
       const tirage = Math.random();
       p.x = initiale ? X_MIN + Math.random() * (X_MAX - X_MIN) : X_MIN;
-      if (tirage < 0.25) p.y = 0.5 * (this.sin || 0) - 0.03 + aleatoire() * 0.1;
-      else if (tirage < 0.7) p.y = aleatoire() * 0.5;
+      if (tirage < 0.2) p.y = 0.5 * (this.sin || 0) - 0.03 + aleatoire() * 0.1;
+      else if (tirage < 0.5) p.y = aleatoire() * 0.5;
       else p.y = aleatoire() * 2 * this.yMax * 0.98;
       p.px = p.x;
       p.py = p.y;
@@ -363,7 +378,8 @@
         ctx.fillText(texte, ox + dx + (Math.abs(dx) > Math.abs(dy) ? 8 : 0), oy + dy + (dy < 0 ? -8 : 16));
       };
       const ref = 16000;
-      const lift = borne((f.portance / ref) * 110, -140, 140);
+      const longueurMax = (0.45 * this.H) / this.zoom;
+      const lift = borne((f.portance / 20000) * longueurMax, -longueurMax, longueurMax);
       const drag = borne((f.trainee / ref) * 110 * 5, 0, 200);
       fleche(0, -lift, "#0a7d38", `${this.libelles.liftArrow} ${(f.portance / 1000).toFixed(1)} kN`);
       fleche(drag, 0, "#b0261a", `${this.libelles.dragScaled} ${(f.trainee / 1000).toFixed(2)} kN`);

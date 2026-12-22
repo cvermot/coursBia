@@ -8,7 +8,7 @@
         en: "Typical light-aircraft airfoil. Increase the angle of attack to about 14° and watch the boundary layer separate from the upper surface.",
       },
       liens: [],
-      zoom: 2,
+      zoom: 1.5,
       ailes: [{ profil: "naca2412", alpha: 4, vitesse: 150, surface: 16 }],
     },
     {
@@ -19,7 +19,7 @@
         en: "Symmetrical airfoil: zero lift at zero angle of attack. Try negative angles too.",
       },
       liens: [],
-      zoom: 2,
+      zoom: 1.5,
       ailes: [{ profil: "naca0012", alpha: 4, vitesse: 150, surface: 16 }],
     },
     {
@@ -30,7 +30,7 @@
         en: "A thin flat plate stalls early and abruptly: separation starts at the leading edge.",
       },
       liens: [],
-      zoom: 2,
+      zoom: 1.5,
       ailes: [{ profil: "plaque", alpha: 3, vitesse: 150, surface: 16 }],
     },
     {

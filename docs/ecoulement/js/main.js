@@ -101,6 +101,12 @@
       avert: null,
       soufflerie: new EcoulementFlow.Soufflerie(canvas, hauteur === 270 ? 450 : 650, hauteur),
     };
+    new ResizeObserver(() => {
+      const r = canvas.parentElement.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && window.matchMedia("(min-width: 1100px) and (min-height: 700px)").matches) {
+        tn.soufflerie.redimensionner((EcoulementFlow.LARGEUR * r.height) / r.width);
+      }
+    }).observe(canvas.parentElement);
     tn.soufflerie.couleur = couleur + "cc";
     tn.soufflerie.libelles = libelles();
     tn.soufflerie.definirProfil(tn.profil);
