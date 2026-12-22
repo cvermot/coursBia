@@ -366,6 +366,7 @@
     tunnels.forEach((tn) => {
       tn.soufflerie.options.traces = $("chk-traces").checked;
       tn.soufflerie.options.zones = $("chk-zones").checked;
+      tn.soufflerie.options.pressions = $("chk-pressions").checked;
     });
   }
 
@@ -377,6 +378,7 @@
   $("zoom").addEventListener("input", appliquerZoom);
   $("chk-traces").addEventListener("change", appliquerOptions);
   $("chk-zones").addEventListener("change", appliquerOptions);
+  $("chk-pressions").addEventListener("change", appliquerOptions);
   $("chk-liens").addEventListener("change", (e) => {
     liens = e.target.checked ? new Set(scenario.liens) : new Set();
     if (e.target.checked) {

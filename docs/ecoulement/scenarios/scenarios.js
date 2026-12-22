@@ -35,10 +35,10 @@
     },
     {
       id: "planche",
-      nom: { fr: "Une planche épaisse (profil très mauvais)", en: "A thick board (a very poor airfoil)" },
+      nom: { fr: "Un panneau plat (profil très mauvais)", en: "A flat panel (a very poor airfoil)" },
       description: {
-        fr: "Une simple planche épaisse aux bords arrondis : elle décroche presque tout de suite, porte peu et traîne énormément. La forme du profil compte !",
-        en: "A plain thick board with rounded edges: it stalls almost immediately, lifts poorly and drags enormously. Airfoil shape matters!",
+        fr: "Un simple panneau plat, mince et aux arêtes vives : il décroche presque tout de suite, porte peu et traîne énormément. La forme du profil compte !",
+        en: "A plain thin flat panel with sharp edges: it stalls almost immediately, lifts poorly and drags enormously. Airfoil shape matters!",
       },
       liens: [],
       zoom: 1.5,

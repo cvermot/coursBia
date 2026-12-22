@@ -40,7 +40,7 @@
       this.particules = Array.from({ length: nombre }, () => this.nouvelle(true));
       this.vitesseVisuelle = 1;
       this.zoom = 1;
-      this.options = { traces: true, zones: true };
+      this.options = { traces: true, zones: true, pressions: false };
       this.tmp = [0, 0];
       this.etat = null;
     }
@@ -248,6 +248,62 @@
       ctx.closePath();
     }
 
+    // Répartition des pressions sur l'extrados : flèches dirigées vers l'extérieur pour une dépression
+    // (Cp < 0), vers la paroi pour une surpression. Après le point de décollement, la pression reste
+    // à peu près constante (plateau).
+    dessinerPressions(ctx) {
+      const pan = this.champ.panneaux;
+      const cp = this.flux.cp;
+      const z = this.zoom;
+      const K = 26;
+      const MAX = 150;
+      const demi = pan.length / 2;
+      let cpSep = null;
+      const pts = [];
+      for (let i = demi; i < pan.length; i++) {
+        const q = pan[i];
+        let c = cp[i];
+        if (this.decolle && this.coteDecolle === 1 && q.mx > this.xSep) {
+          if (cpSep === null) cpSep = c;
+          c = cpSep;
+        }
+        pts.push({ q, c, l: borne(Math.abs(c) * K, 0, MAX) });
+      }
+      ctx.lineWidth = 1.6 / z;
+      const tete = 6 / z;
+      const env = [];
+      pts.forEach(({ q, c, l }) => {
+        const dx = q.nx;
+        const dy = -q.ny;
+        const s = (c < 0 ? 1 : -1) * (l / z);
+        const sx = (q.mx - PIVOT) * ECHELLE;
+        const sy = -q.my * ECHELLE;
+        const ex = sx + dx * s;
+        const ey = sy + dy * s;
+        env.push([ex, ey]);
+        if (l < 1.5) return;
+        const [tx, ty, hx, hy] = c < 0 ? [sx, sy, ex, ey] : [ex, ey, sx, sy];
+        const ux = (hx - tx) / Math.abs(s);
+        const uy = (hy - ty) / Math.abs(s);
+        ctx.strokeStyle = ctx.fillStyle = c < 0 ? "#1565c0" : "#c62828";
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(hx - ux * tete * 1.6 + uy * tete * 0.6, hy - uy * tete * 1.6 - ux * tete * 0.6);
+        ctx.lineTo(hx - ux * tete * 1.6 - uy * tete * 0.6, hy - uy * tete * 1.6 + ux * tete * 0.6);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.strokeStyle = "rgba(60,60,60,0.7)";
+      ctx.lineWidth = 1.2 / z;
+      ctx.beginPath();
+      env.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.stroke();
+    }
+
     dessinerZones(ctx) {
       const { haut, bas } = this.contourCache || (this.contourCache = Aero.contour(this.profil, 28));
       const poser = (pts, x0, x1, couleur, epaisseur, cote) => {
@@ -334,6 +390,13 @@
       ctx.strokeStyle = "#102030";
       ctx.stroke();
       ctx.restore();
+      if (this.options.pressions) {
+        ctx.save();
+        ctx.translate(this.px(0), this.py(0));
+        ctx.rotate(this.rad);
+        this.dessinerPressions(ctx);
+        ctx.restore();
+      }
       if (this.options.zones) this.dessinerEtiquettes(ctx);
       ctx.restore();
       if (forces) this.dessinerForces(ctx, forces);
