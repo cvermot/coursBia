@@ -48,6 +48,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 
 - [Simulation : la polaire](./polaireAile.html) ([Source](https://pedagogie.ac-montpellier.fr/activite-geogebra-comprendre-la-polaire-dun-avion))
 - [Simulation : construction de la polaire à partir du Cx et du Cz](./polaireCxCz.html) ([Source](https://pedagogie.ac-montpellier.fr/activite-geogebra-comprendre-la-construction-de-la-polaire))
+- [Simulation : écoulement de l'air autour d'un profil (incidence, décollement, portance et traînée)](./soufflerie/index.html)
 - [Vidéo : la sustentation](https://www.youtube.com/watch?v=0b9NqYUM0M4&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=52&pp=iAQB)
 - [Vidéo : étude de l'air en mouvement autour d'un objet](https://www.youtube.com/watch?v=hJaDxiKBEk0&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=51&pp=iAQB)
 - [Vidéo : profil de l'aile](https://www.youtube.com/watch?v=W-fp0Vj62RU&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=50&pp=iAQB0gcJCYcKAYcqIYzv)
