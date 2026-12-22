@@ -1,8 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const Aero = require("../docs/ecoulement/js/aero.js");
-const I18n = require("../docs/ecoulement/js/translations.js");
-const SCENARIOS = require("../docs/ecoulement/scenarios/scenarios.js");
+const Aero = require("../docs/soufflerie/js/aero.js");
+const I18n = require("../docs/soufflerie/js/translations.js");
+const SCENARIOS = require("../docs/soufflerie/scenarios/scenarios.js");
 
 test("la portance est nulle à l'incidence de portance nulle et croît avant le décrochage", () => {
   const p = Aero.PROFILS.naca2412;
