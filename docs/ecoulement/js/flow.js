@@ -38,6 +38,7 @@
       this.ctxTraces = this.traces.getContext("2d");
       this.particules = Array.from({ length: nombre }, () => this.nouvelle(true));
       this.vitesseVisuelle = 1;
+      this.zoom = 1;
       this.options = { traces: true, zones: true };
       this.tmp = [0, 0];
       this.etat = null;
@@ -280,6 +281,14 @@
         tr.lineTo(this.px(p.x), this.py(p.y));
         tr.stroke();
       }
+      // Zoom centré sur le profil ; le profil glisse vers le centre de la vue quand on zoome.
+      const z = this.zoom;
+      const cx = this.px(0);
+      const ax = cx + (LARGEUR / 2 - cx) * Math.min(1, (z - 1) / 2);
+      ctx.save();
+      ctx.translate(ax, this.H / 2);
+      ctx.scale(z, z);
+      ctx.translate(-cx, -this.H / 2);
       // Repère du profil : origine au pivot, rotation visuelle nez vers le haut.
       ctx.save();
       ctx.translate(this.px(0), this.py(0));
@@ -298,18 +307,18 @@
       ctx.stroke();
       ctx.restore();
       if (forces) this.dessinerForces(ctx, forces);
+      if (this.options.zones) this.dessinerEtiquettes(ctx);
+      ctx.restore();
       ctx.fillStyle = "#445";
       ctx.font = "bold 15px system-ui, sans-serif";
-      ctx.textAlign = "left";
       ctx.textAlign = "right";
       ctx.fillText(`${this.libelles.windFlow}`, LARGEUR - 10, this.H - 10);
       ctx.textAlign = "left";
       ctx.fillText(`${this.libelles.attacked} ${this.alpha.toFixed(1)}°`, 10, this.H - 10);
-      if (this.options.zones) this.dessinerEtiquettes(ctx);
     }
 
     dessinerEtiquettes(ctx) {
-      ctx.font = "13px system-ui, sans-serif";
+      ctx.font = `${13 / this.zoom}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       const centre = this.coteDecolle === 1 ? 1 : -1;
       const place = (txt, xs, couleur, cote, decalage) => {
@@ -349,7 +358,7 @@
         ctx.lineTo(ox + dx - 12 * Math.cos(a + 0.4), oy + dy - 12 * Math.sin(a + 0.4));
         ctx.closePath();
         ctx.fill();
-        ctx.font = "bold 13px system-ui, sans-serif";
+        ctx.font = `bold ${13 / this.zoom}px system-ui, sans-serif`;
         ctx.textAlign = dx > 0 && Math.abs(dx) > Math.abs(dy) ? "left" : "center";
         ctx.fillText(texte, ox + dx + (Math.abs(dx) > Math.abs(dy) ? 8 : 0), oy + dy + (dy < 0 ? -8 : 16));
       };

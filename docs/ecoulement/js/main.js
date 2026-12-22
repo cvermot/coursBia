@@ -349,6 +349,8 @@
       tn.el.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
       tn.el.querySelector(".pastille").title = t("profileColor");
     });
+    $("zoom").value = scenario.zoom ?? 1;
+    appliquerZoom();
     appliquerOptions();
     actualiserTout();
     history.replaceState(null, "", `#${scenario.id}`);
@@ -361,6 +363,12 @@
     });
   }
 
+  function appliquerZoom() {
+    const z = Number($("zoom").value);
+    $("zoom-val").textContent = `${z.toFixed(1).replace(".", EcoI18n.langue() === "fr" ? "," : ".")}×`;
+    tunnels.forEach((tn) => { tn.soufflerie.zoom = z; });
+  }
+  $("zoom").addEventListener("input", appliquerZoom);
   $("chk-traces").addEventListener("change", appliquerOptions);
   $("chk-zones").addEventListener("change", appliquerOptions);
   $("chk-liens").addEventListener("change", (e) => {

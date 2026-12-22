@@ -58,3 +58,7 @@
   #graph-cz { flex: 0.7 1 0; }
   .legende-liste li { margin: 0; font-size: 12px; }
 }
+
+.zoom-reglage { display: flex; align-items: center; gap: 8px; }
+.zoom-reglage input[type=range] { width: 140px; }
+.zoom-reglage output { min-width: 3em; font-variant-numeric: tabular-nums; }
