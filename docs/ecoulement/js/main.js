@@ -372,7 +372,7 @@
   function appliquerZoom() {
     const z = Number($("zoom").value);
     $("zoom-val").textContent = `${z.toFixed(1).replace(".", EcoI18n.langue() === "fr" ? "," : ".")}×`;
-    tunnels.forEach((tn) => { tn.soufflerie.zoom = z; });
+    tunnels.forEach((tn) => { tn.soufflerie.zoom = z; tn.soufflerie.ctxTraces.clearRect(0, 0, 4000, 4000); });
   }
   $("zoom").addEventListener("input", appliquerZoom);
   $("chk-traces").addEventListener("change", appliquerOptions);

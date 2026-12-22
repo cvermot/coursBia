@@ -223,6 +223,16 @@
       }
     }
 
+    // Position à l'écran après zoom centré sur le profil (le profil glisse vers le centre en zoomant).
+    ancrageX() {
+      const cx = this.px(0);
+      return cx + (LARGEUR / 2 - cx) * Math.min(1, (this.zoom - 1) / 2);
+    }
+
+    ecranX(x) { return this.ancrageX() + (this.px(x) - this.px(0)) * this.zoom; }
+
+    ecranY(y) { return this.H / 2 + (this.py(y) - this.H / 2) * this.zoom; }
+
     px(x) { return (x - X_MIN) * ECHELLE; }
     py(y) { return this.H / 2 - y * ECHELLE; }
 
@@ -292,14 +302,14 @@
       for (const p of this.particules) {
         tr.strokeStyle = this.couleurParticule(p);
         tr.beginPath();
-        tr.moveTo(this.px(p.px), this.py(p.py));
-        tr.lineTo(this.px(p.x), this.py(p.y));
+        tr.moveTo(this.ecranX(p.px), this.ecranY(p.py));
+        tr.lineTo(this.ecranX(p.x), this.ecranY(p.y));
         tr.stroke();
       }
       // Zoom centré sur le profil ; le profil glisse vers le centre de la vue quand on zoome.
       const z = this.zoom;
       const cx = this.px(0);
-      const ax = cx + (LARGEUR / 2 - cx) * Math.min(1, (z - 1) / 2);
+      const ax = this.ancrageX();
       ctx.save();
       ctx.translate(ax, this.H / 2);
       ctx.scale(z, z);
@@ -310,7 +320,10 @@
       ctx.rotate(this.rad);
       if (this.options.zones) this.dessinerZones(ctx);
       ctx.restore();
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(this.traces, 0, 0);
+      ctx.restore();
       ctx.save();
       ctx.translate(this.px(0), this.py(0));
       ctx.rotate(this.rad);
@@ -321,9 +334,9 @@
       ctx.strokeStyle = "#102030";
       ctx.stroke();
       ctx.restore();
-      if (forces) this.dessinerForces(ctx, forces);
       if (this.options.zones) this.dessinerEtiquettes(ctx);
       ctx.restore();
+      if (forces) this.dessinerForces(ctx, forces);
       ctx.fillStyle = "#445";
       ctx.font = "bold 15px system-ui, sans-serif";
       ctx.textAlign = "right";
@@ -351,36 +364,40 @@
       if (this.decolle && centre === 1) place(this.libelles.separatedLabel, (this.xSep + 1) / 2 + 0.1, COULEURS_ZONE.decolle, 1, this.epaisseurDecollement(1) + off);
     }
 
+    // Flèches dessinées à l'écran (hors zoom) pour garder des proportions constantes.
     dessinerForces(ctx, f) {
       const origine = [0, 0];
       this.versMonde(0.25 - PIVOT, 0, origine);
-      const ox = this.px(origine[0]);
-      const oy = this.py(origine[1]);
+      const ox = this.ecranX(origine[0]);
+      const oy = this.ecranY(origine[1]);
       const fleche = (dx, dy, couleur, texte) => {
         const lon = Math.hypot(dx, dy);
         if (lon < 3) return;
+        const a = Math.atan2(dy, dx);
+        const tete = Math.min(20, lon * 0.6);
+        const bx = ox + (dx / lon) * (lon - tete * 0.8);
+        const by = oy + (dy / lon) * (lon - tete * 0.8);
         ctx.strokeStyle = couleur;
         ctx.fillStyle = couleur;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3;
+        ctx.lineCap = "butt";
         ctx.beginPath();
         ctx.moveTo(ox, oy);
-        ctx.lineTo(ox + dx, oy + dy);
+        ctx.lineTo(bx, by);
         ctx.stroke();
-        const a = Math.atan2(dy, dx);
         ctx.beginPath();
         ctx.moveTo(ox + dx, oy + dy);
-        ctx.lineTo(ox + dx - 12 * Math.cos(a - 0.4), oy + dy - 12 * Math.sin(a - 0.4));
-        ctx.lineTo(ox + dx - 12 * Math.cos(a + 0.4), oy + dy - 12 * Math.sin(a + 0.4));
+        ctx.lineTo(ox + dx - tete * Math.cos(a - 0.4), oy + dy - tete * Math.sin(a - 0.4));
+        ctx.lineTo(ox + dx - tete * Math.cos(a + 0.4), oy + dy - tete * Math.sin(a + 0.4));
         ctx.closePath();
         ctx.fill();
-        ctx.font = `bold ${13 / this.zoom}px system-ui, sans-serif`;
+        ctx.font = "bold 13px system-ui, sans-serif";
         ctx.textAlign = dx > 0 && Math.abs(dx) > Math.abs(dy) ? "left" : "center";
-        ctx.fillText(texte, ox + dx + (Math.abs(dx) > Math.abs(dy) ? 8 : 0), oy + dy + (dy < 0 ? -8 : 16));
+        ctx.fillText(texte, ox + dx + (Math.abs(dx) > Math.abs(dy) ? 8 : 0), Math.max(18, oy + dy + (dy < 0 ? -8 : 16)));
       };
-      const ref = 16000;
-      const longueurMax = (0.45 * this.H) / this.zoom;
+      const longueurMax = 0.4 * this.H;
       const lift = borne((f.portance / 20000) * longueurMax, -longueurMax, longueurMax);
-      const drag = borne((f.trainee / ref) * 110 * 5, 0, 200);
+      const drag = borne((f.trainee / 16000) * 110 * 5, 0, 200);
       fleche(0, -lift, "#0a7d38", `${this.libelles.liftArrow} ${(f.portance / 1000).toFixed(1)} kN`);
       fleche(drag, 0, "#b0261a", `${this.libelles.dragScaled} ${(f.trainee / 1000).toFixed(2)} kN`);
     }
