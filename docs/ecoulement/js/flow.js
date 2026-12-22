@@ -1,12 +1,11 @@
 (function (root) {
   const Aero = root.Aero || (typeof require !== "undefined" ? require("./aero.js") : null);
-  const LARGEUR = 960;
+  const LARGEUR = 1300;
   const HAUTEUR = 360;
-  const ECHELLE = 300; // pixels par corde
-  const X_MIN = -1.6;
+  const ECHELLE = 240; // pixels par corde
+  const X_MIN = -1.8;
   const X_MAX = LARGEUR / ECHELLE + X_MIN;
-  const Y_MAX = HAUTEUR / ECHELLE / 2;
-  const PIVOT = 0.5; // abscisse (corde) du centre de rotation, dans le repère du profil
+    const PIVOT = 0.5; // abscisse (corde) du centre de rotation, dans le repère du profil
   const LENT = [30, 90, 230];
   const MOYEN = [130, 150, 175];
   const RAPIDE = [230, 40, 40];
@@ -26,14 +25,16 @@
   }
 
   class Soufflerie {
-    constructor(canvas, nombre = 520) {
+    constructor(canvas, nombre = 520, hauteur = HAUTEUR) {
       this.canvas = canvas;
+      this.H = hauteur;
+      this.yMax = hauteur / ECHELLE / 2;
       canvas.width = LARGEUR;
-      canvas.height = HAUTEUR;
+      canvas.height = this.H;
       this.ctx = canvas.getContext("2d");
       this.traces = document.createElement("canvas");
       this.traces.width = LARGEUR;
-      this.traces.height = HAUTEUR;
+      this.traces.height = this.H;
       this.ctxTraces = this.traces.getContext("2d");
       this.particules = Array.from({ length: nombre }, () => this.nouvelle(true));
       this.vitesseVisuelle = 1;
@@ -77,7 +78,7 @@
       p.x = initiale ? X_MIN + Math.random() * (X_MAX - X_MIN) : X_MIN;
       if (tirage < 0.25) p.y = 0.5 * (this.sin || 0) - 0.03 + aleatoire() * 0.1;
       else if (tirage < 0.7) p.y = aleatoire() * 0.5;
-      else p.y = aleatoire() * 2 * Y_MAX * 0.98;
+      else p.y = aleatoire() * 2 * this.yMax * 0.98;
       p.px = p.x;
       p.py = p.y;
       p.ux = p.uy = 0;
@@ -198,7 +199,7 @@
         p.uy = p.uy * (1 - k) + aleatoire() * amplitude * 2 * k * 2.2;
         p.x += (vx + p.ux) * dt * vitesse;
         p.y += (vy + p.uy) * dt * vitesse;
-        if (p.x > X_MAX || p.x < X_MIN - 0.2 || Math.abs(p.y) > Y_MAX) this.reinitialiser(p, false);
+        if (p.x > X_MAX || p.x < X_MIN - 0.2 || Math.abs(p.y) > this.yMax) this.reinitialiser(p, false);
         else {
           this.versProfil(p.x, p.y, af);
           if (af[0] > -0.01 && af[0] < 1.01 && Math.abs(af[1]) < 0.3 && pointDansContour(this.polygone, af[0], af[1])) this.reinitialiser(p, false);
@@ -207,7 +208,7 @@
     }
 
     px(x) { return (x - X_MIN) * ECHELLE; }
-    py(y) { return HAUTEUR / 2 - y * ECHELLE; }
+    py(y) { return this.H / 2 - y * ECHELLE; }
 
     // Trace le chemin du profil dans le repère canvas courant (corde = 1, pivot = origine).
     chemin(ctx) {
@@ -263,13 +264,13 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#f7fafd";
-      ctx.fillRect(0, 0, LARGEUR, HAUTEUR);
+      ctx.fillRect(0, 0, LARGEUR, this.H);
       if (this.options.traces) {
         tr.globalCompositeOperation = "destination-out";
         tr.fillStyle = "rgba(0,0,0,0.16)";
-        tr.fillRect(0, 0, LARGEUR, HAUTEUR);
+        tr.fillRect(0, 0, LARGEUR, this.H);
         tr.globalCompositeOperation = "source-over";
-      } else tr.clearRect(0, 0, LARGEUR, HAUTEUR);
+      } else tr.clearRect(0, 0, LARGEUR, this.H);
       tr.lineWidth = 2.2;
       tr.lineCap = "round";
       for (const p of this.particules) {
@@ -301,7 +302,7 @@
       ctx.font = "bold 15px system-ui, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText(`${this.libelles.windFlow}`, 10, 20);
-      ctx.fillText(`${this.libelles.attacked} ${this.alpha.toFixed(1)}°`, 10, HAUTEUR - 10);
+      ctx.fillText(`${this.libelles.attacked} ${this.alpha.toFixed(1)}°`, 10, this.H - 10);
       if (this.options.zones) this.dessinerEtiquettes(ctx);
     }
 

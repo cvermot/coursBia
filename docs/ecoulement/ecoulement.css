@@ -34,19 +34,19 @@
   html, body { height: 100%; }
   body { display: flex; flex-direction: column; overflow: hidden; }
   .ecoulement-page { flex: 1 1 auto; min-height: 0; flex-wrap: nowrap; align-items: stretch; gap: 8px; padding: 8px; }
-  #colonne-souffleries { flex: 1 1 0; min-height: 0; gap: 6px; }
+  #colonne-souffleries { flex: 1 1 0; min-width: 0; min-height: 0; gap: 6px; }
   .description { padding: 4px 10px; font-size: 13px; }
   #souffleries { flex: 1 1 0; min-height: 0; gap: 6px; }
-  .soufflerie { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto 1fr; gap: 2px 12px; padding: 4px 8px; }
-  .cadre-souffl { grid-column: 1; grid-row: 1 / 4; min-height: 0; min-width: 0; }
+  .soufflerie { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 4px 8px; }
+  .cadre-souffl { flex: 1 1 0; min-height: 0; min-width: 0; }
   .cadre-souffl canvas { width: 100%; height: 100%; object-fit: contain; }
-  .entete-souffl { grid-column: 2; margin: 0; }
-  .reglages { grid-column: 2; flex-direction: column; align-items: stretch; gap: 1px; margin: 0; }
-  .reglage input[type=range] { flex: 1 1 60px; width: auto; min-width: 40px; }
-  .resultats { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin: 0; padding-top: 2px; font-size: 13px; align-content: start; }
-  .resultats .petit { font-size: 11px; }
-  .etat-ecoulement { margin-left: 0; flex-basis: 100%; font-size: 12px; }
-  .ecoulement-page > aside { flex: 0 0 min(34vw, 520px); width: auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .commandes { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding-top: 3px; font-size: 13px; }
+  .commandes .entete-souffl, .commandes .reglages, .commandes .resultats { display: contents; }
+  .commandes .etat-ecoulement { margin-left: 0; font-size: 12px; }
+  .commandes .reglage input[type=range] { width: 110px; }
+  .commandes .resultats .petit { font-size: 11px; }
+  .commandes .resultats > div { display: flex; gap: 4px; align-items: baseline; }
+  .ecoulement-page > aside { flex: 0 0 min(26vw, 440px); width: auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
   .ecoulement-page > aside > .boite { padding: 6px 8px; }
   .ecoulement-page > aside > .boite:first-child { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
   .ecoulement-page > aside h2 { margin: 0 0 2px; font-size: 14px; }

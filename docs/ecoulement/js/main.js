@@ -60,12 +60,13 @@
     el.className = "boite soufflerie";
     el.style.setProperty("--couleur", couleur);
     el.innerHTML = `
+      <div class="cadre-souffl" role="img"><canvas></canvas></div>
+      <div class="commandes">
       <div class="entete-souffl">
         <span class="pastille"></span>
         <label><span data-t="airfoil"></span> <select class="sel-profil"></select></label>
         <span class="etat-ecoulement" aria-live="polite"></span>
       </div>
-      <div class="cadre-souffl" role="img"><canvas></canvas></div>
       <div class="reglages">
         ${champ("incidence", "alpha", "°", 0.1)}
         ${champ("speed", "vitesse", "km/h", 1, ' <span class="ms petit"></span>')}
@@ -79,11 +80,13 @@
         <div><span class="petit">Cz</span> <strong class="r-cz"></strong> · <span class="petit">Cx</span> <strong class="r-cx"></strong></div>
         <div><span class="petit" data-t="glide"></span> <strong class="r-finesse"></strong></div>
         <div><span class="petit" data-t="separation"></span> <strong class="r-sep"></strong></div>
+      </div>
       </div>`;
     const select = el.querySelector(".sel-profil");
     construireSelectProfil(select);
     select.value = aile.profil;
     const canvas = el.querySelector("canvas");
+    const hauteur = { 1: 520, 2: 340 }[tunnelsPrevus()] || 240;
     const tn = {
       index,
       couleur,
@@ -95,7 +98,7 @@
       fige: false,
       forceFigee: 0,
       avert: null,
-      soufflerie: new EcoulementFlow.Soufflerie(canvas, tunnelsPrevus() > 2 ? 400 : 520),
+      soufflerie: new EcoulementFlow.Soufflerie(canvas, hauteur === 240 ? 450 : 650, hauteur),
     };
     tn.soufflerie.couleur = couleur + "cc";
     tn.soufflerie.libelles = libelles();
