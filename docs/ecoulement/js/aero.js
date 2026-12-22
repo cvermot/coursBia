@@ -17,6 +17,7 @@
     naca0021: { id: "naca0021", nom: "NACA 0021", m: 0, p: 0, t: 0.21, alpha0: 0, cx0: 0.012, seuil: 11, etalement: 6, chute: 0.4, echelle: 9, transition: 0.4 },
     naca2412: { id: "naca2412", nom: "NACA 2412", m: 0.02, p: 0.4, t: 0.12, alpha0: -2, cx0: 0.009, seuil: 13, etalement: 3, chute: 0.6, echelle: 5, transition: 0.5 },
     naca4412: { id: "naca4412", nom: "NACA 4412", m: 0.04, p: 0.4, t: 0.12, alpha0: -4, cx0: 0.011, seuil: 11, etalement: 3, chute: 0.7, echelle: 4, transition: 0.45 },
+    planche: { id: "planche", nom: "Planche épaisse", m: 0, p: 0, t: 0.1, alpha0: 0, cx0: 0.12, seuil: 3, etalement: 2, chute: 0.45, echelle: 7, transition: 0.12, planche: true },
     plaque: { id: "plaque", nom: "Plaque plane", m: 0, p: 0, t: 0.02, alpha0: 0, cx0: 0.018, seuil: 6, etalement: 1.5, chute: 0.25, echelle: 3, transition: 0.9, plaque: true },
   };
 
@@ -29,7 +30,7 @@
     const bas = [];
     for (let k = 0; k <= demiPanneaux; k++) {
       const x = 0.5 * (1 - Math.cos((Math.PI * k) / demiPanneaux));
-      const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4);
+      const yt = profil.planche ? (t / 2) * Math.min(1, Math.sqrt(x / 0.03), Math.sqrt((1 - x) / 0.03)) : 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4);
       let yc = 0;
       let dyc = 0;
       if (m > 0) {
@@ -92,6 +93,7 @@
     for (let a = profil.alpha0; a <= ALPHA_MAX; a += 0.1) {
       const { cz } = coefficients(profil, a);
       if (cz > meilleur.cz) meilleur = { alpha: a, cz };
+      else if (cz < meilleur.cz - 0.05) break; // premier maximum : la portance remonte ensuite mais en décollement total
     }
     return { alpha: Math.round(meilleur.alpha * 10) / 10, czMax: meilleur.cz };
   }

@@ -34,6 +34,17 @@
       ailes: [{ profil: "plaque", alpha: 3, vitesse: 150, surface: 16 }],
     },
     {
+      id: "planche",
+      nom: { fr: "Une planche épaisse (profil très mauvais)", en: "A thick board (a very poor airfoil)" },
+      description: {
+        fr: "Une simple planche épaisse aux bords arrondis : elle décroche presque tout de suite, porte peu et traîne énormément. La forme du profil compte !",
+        en: "A plain thick board with rounded edges: it stalls almost immediately, lifts poorly and drags enormously. Airfoil shape matters!",
+      },
+      liens: [],
+      zoom: 1.5,
+      ailes: [{ profil: "planche", alpha: 3, vitesse: 150, surface: 16 }],
+    },
+    {
       id: "deux-profils",
       nom: { fr: "Comparaison de 2 profils : symétrique et cambré", en: "Compare 2 airfoils: symmetrical and cambered" },
       description: {
