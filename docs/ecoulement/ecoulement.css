@@ -62,3 +62,6 @@
 .zoom-reglage { display: flex; align-items: center; gap: 8px; }
 .zoom-reglage input[type=range] { width: 140px; }
 .zoom-reglage output { min-width: 3em; font-variant-numeric: tabular-nums; }
+
+#conseil-plein-ecran { position: fixed; z-index: 20; top: 55px; left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 4px; background: #1f3a5f; color: white; text-align: center; pointer-events: none; }
+#conseil-plein-ecran[hidden] { display: none; }
