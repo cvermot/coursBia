@@ -249,8 +249,8 @@
     }
 
     // Répartition des pressions sur l'extrados : flèches dirigées vers l'extérieur pour une dépression
-    // (Cp < 0), vers la paroi pour une surpression. Après le point de décollement, la pression reste
-    // à peu près constante (plateau).
+    // (Cp < 0), vers la paroi pour une surpression. Après le point de décollement, la dépression
+    // s'effondre (pression proche de celle de l'air libre) : seule la zone du bord d'attaque aspire.
     dessinerPressions(ctx) {
       const pan = this.champ.panneaux;
       const cp = this.flux.cp;
@@ -265,7 +265,9 @@
         let c = cp[i];
         if (this.decolle && this.coteDecolle === 1 && q.mx > this.xSep) {
           if (cpSep === null) cpSep = c;
-          c = cpSep;
+          // Zone décollée : la dépression s'effondre vers une valeur faible et quasi constante.
+          const palier = borne(0.2 * cpSep, -0.8, 0);
+          c = palier + (cpSep - palier) * Math.max(0, 1 - (q.mx - this.xSep) / 0.06);
         }
         pts.push({ q, c, l: borne(Math.abs(c) * K, 0, MAX) });
       }
