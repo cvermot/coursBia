@@ -18,9 +18,9 @@
       if (!Array.isArray(value)) return null;
       let migrated = false;
       value.forEach((plate, index) => {
-        if (Model.hasLegacyHoles(plate.holes)) {
-          plate.holes = Model.defaultHoles(index);
-          plate.holeSeed = index;
+        if (Model.hasLegacyHoles(plate.holes) || Model.hasFixedHoles(plate.holes, plate.holeSeed)) {
+          plate.holeSeed = plate.holeSeed ?? index;
+          plate.holes = Model.defaultHoles(plate.holeSeed);
           migrated = true;
         }
       });
@@ -146,8 +146,10 @@
     });
   }
   function drawPlate(ctx, plate, index, w, h) {
-    const face = platePolygon(plate, index, w, h);
-    const back = platePolygon(plate, index, w, h, -12);
+    const nearOffset = Math.cos(camera.yaw) >= 0 ? 0 : -12;
+    const farOffset = nearOffset === 0 ? -12 : 0;
+    const face = platePolygon(plate, index, w, h, nearOffset);
+    const back = platePolygon(plate, index, w, h, farOffset);
     platePolygons.push({ plate, poly: face });
     ctx.save();
     ctx.globalAlpha = plate.active ? 1 : .22;
@@ -176,19 +178,43 @@
       ctx.restore();
       return;
     }
-    ctx.fillStyle = "#b9a375";
+    const holes = plate.mode === "passante" ? plate.holes : [];
+    function surface(polygon, offset, shade) {
+      ctx.beginPath();
+      polygonPath(ctx, polygon);
+      holes.forEach((hole) => polygonPath(ctx, holePoints(plate, hole, depthFor(index) + offset, w, h)));
+      ctx.fillStyle = plateColor(index);
+      ctx.fill("evenodd");
+      if (shade) {
+        ctx.fillStyle = `rgba(0,0,0,${shade})`;
+        ctx.fill("evenodd");
+      }
+      ctx.stroke();
+    }
+    surface(back, farOffset, .15);
+    const viewX = Math.sin(camera.yaw) * Math.cos(camera.pitch);
+    const viewZ = Math.sin(camera.pitch);
+    holes.forEach((hole) => {
+      const near = holePoints(plate, hole, depthFor(index) + nearOffset, w, h);
+      const far = holePoints(plate, hole, depthFor(index) + farOffset, w, h);
+      for (let i = 0; i < near.length; i++) {
+        const angle = (i + .5) * 2 * Math.PI / near.length;
+        if (Math.cos(angle) * viewX + Math.sin(angle) * viewZ >= 0) continue;
+        const j = (i + 1) % near.length;
+        ctx.beginPath(); polygonPath(ctx, [near[i], near[j], far[j], far[i]]);
+        ctx.fillStyle = plateColor(index); ctx.fill();
+        ctx.fillStyle = "rgba(0,0,0,.24)"; ctx.fill();
+      }
+    });
+    const sideVisibility = [-viewZ, viewX, viewZ, -viewX];
     for (let i = 0; i < 4; i++) {
+      if (sideVisibility[i] <= 0) continue;
       const j = (i + 1) % 4;
-      ctx.beginPath(); polygonPath(ctx, [face[i], face[j], back[j], back[i]]); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); polygonPath(ctx, [face[i], face[j], back[j], back[i]]);
+      ctx.fillStyle = plateColor(index); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fill(); ctx.stroke();
     }
-    ctx.beginPath();
-    polygonPath(ctx, face);
-    if (plate.mode === "passante") {
-      plate.holes.forEach((hole) => polygonPath(ctx, holePoints(plate, hole, depthFor(index), w, h)));
-    }
-    ctx.fillStyle = plateColor(index);
-    ctx.fill("evenodd");
-    ctx.stroke();
+    surface(face, nearOffset, 0);
     ctx.restore();
   }
   function drawArrow(ctx, path, startY, endY, head, w, h) {

@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 require("../docs/plaques/js/model.js");
 
-const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles, hasLegacyHoles } = globalThis.PlaquesModel;
+const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles, hasLegacyHoles, hasFixedHoles } = globalThis.PlaquesModel;
 const plate = (holes, extra = {}) => ({ active: true, mode: "passante", offsetX: 0, holes, ...extra });
 const hole = (x, y, r = .2) => ({ x, y, r });
 
@@ -73,4 +73,30 @@ test("la migration reconnaît les trous par défaut précédents sans modifier l
   assert.equal(hasLegacyHoles([{ x: -.35, y: -.05, r: .18 }, { x: .42, y: .35, r: .16 }]), true);
   assert.equal(hasLegacyHoles(defaultHoles(0)), false);
   assert.equal(hasLegacyHoles([hole(0, 0)]), false);
+  assert.equal(hasFixedHoles([
+    { x: -.32 - .024, y: .05 + .024, r: .12 },
+    { x: .54 - .09, y: .52 - .1, r: .12 },
+    { x: -.58 - .09, y: -.52 + .1, r: .11 },
+  ], 0), true);
+});
+
+test("la génération aléatoire varie le nombre et la taille sans déplacer les trous au bord ni les superposer", () => {
+  const few = defaultHoles(0, () => .9);
+  const many = defaultHoles(0, () => .1);
+  assert.equal(few.length, 3);
+  assert.equal(many.length, 5);
+  assert.notEqual(few[0].r, many[0].r);
+  for (let run = 1; run <= 20; run++) {
+    let state = run;
+    const random = () => { state = (state * 16807) % 2147483647; return (state - 1) / 2147483646; };
+    const plates = initialPlates("fr", random);
+    assert.equal(pathsFor(plates).paths.filter((path) => path.complete).length, 1);
+    for (const { holes } of plates) {
+      for (let i = 0; i < holes.length; i++) {
+        const a = holes[i];
+        assert.ok(Math.abs(a.x) + a.r < 1 && Math.abs(a.y) + a.r < 1);
+        for (const b of holes.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r);
+      }
+    }
+  }
 });
