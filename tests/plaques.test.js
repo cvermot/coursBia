@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 require("../docs/plaques/js/model.js");
 
-const { pathsFor, palette, uniformPaletteIndex } = globalThis.PlaquesModel;
+const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles, hasLegacyHoles } = globalThis.PlaquesModel;
 const plate = (holes, extra = {}) => ({ active: true, mode: "passante", offsetX: 0, holes, ...extra });
 const hole = (x, y, r = .2) => ({ x, y, r });
 
@@ -44,4 +44,33 @@ test("le dégradé utilise la palette entière et reste réparti", () => {
   assert.equal(palette.length, 100);
   assert.deepEqual([0, 1, 2, 3, 4].map((i) => uniformPaletteIndex(i, 5)), [0, 25, 50, 74, 99]);
   assert.equal(uniformPaletteIndex(0, 1), 49);
+});
+
+test("les plaques initiales ont des trous différents et un seul alignement commun", () => {
+  const plates = initialPlates();
+  assert.equal(new Set(plates.map((p) => JSON.stringify(p.holes))).size, plates.length);
+  assert.equal(new Set(plates.map((p) => p.holes[0].r)).size, plates.length);
+  const paths = pathsFor(plates).paths;
+  assert.equal(paths.filter((path) => path.complete).length, 1);
+  assert.equal(paths.length, plates[0].holes.length);
+  const path = paths.find((p) => p.complete);
+  for (const p of plates) {
+    assert.equal(p.holes.filter((h) => Math.hypot(path.x - h.x, path.y - h.y) < h.r).length, 1);
+    assert.ok(Math.hypot(path.x - p.holes[0].x, path.y - p.holes[0].y) < p.holes[0].r);
+  }
+});
+
+test("les plaques ajoutées gardent un passage commun sans partager tous leurs trous", () => {
+  const plates = initialPlates();
+  for (let i = plates.length; i < 10; i++) plates.push(plate(defaultHoles(i)));
+  assert.equal(new Set(plates.map((p) => JSON.stringify(p.holes))).size, plates.length);
+  assert.equal(new Set(plates.map((p) => p.holes[0].r)).size, plates.length);
+  assert.equal(pathsFor(plates).paths.filter((path) => path.complete).length, 1);
+});
+
+test("la migration reconnaît les trous par défaut précédents sans modifier les trous personnalisés", () => {
+  assert.equal(hasLegacyHoles([{ x: -.32, y: .05, r: .18 }, { x: .5, y: -.2, r: .16 }, { x: -.48, y: .32, r: .15 }]), true);
+  assert.equal(hasLegacyHoles([{ x: -.35, y: -.05, r: .18 }, { x: .42, y: .35, r: .16 }]), true);
+  assert.equal(hasLegacyHoles(defaultHoles(0)), false);
+  assert.equal(hasLegacyHoles([hole(0, 0)]), false);
 });

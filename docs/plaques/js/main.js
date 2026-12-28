@@ -15,7 +15,17 @@
   function load() {
     try {
       const value = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      return Array.isArray(value) ? value : null;
+      if (!Array.isArray(value)) return null;
+      let migrated = false;
+      value.forEach((plate, index) => {
+        if (Model.hasLegacyHoles(plate.holes)) {
+          plate.holes = Model.defaultHoles(index);
+          plate.holeSeed = index;
+          migrated = true;
+        }
+      });
+      if (migrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+      return value;
     } catch (error) {
       console.error("Impossible de lire les plaques enregistrées", error);
       return null;
@@ -280,11 +290,13 @@
   });
   $("ajouter").addEventListener("click", () => {
     const i = plates.length;
+    let holeSeed = 0;
+    while (plates.some((plate) => plate.holeSeed === holeSeed)) holeSeed++;
     plates.push({
       id: `plate-${Date.now()}-${i}`,
       name: I18n.langue() === "fr" ? `Nouvelle plaque ${i + 1}` : `New plate ${i + 1}`,
       active: true, mode: "passante", offsetX: 0,
-      holes: [{ x: -.35 + (i % 3) * .35, y: -.05, r: .18 }, { x: .42, y: .35, r: .16 }],
+      holeSeed, holes: Model.defaultHoles(holeSeed),
     });
     save(); refresh();
   });

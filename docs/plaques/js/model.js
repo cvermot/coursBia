@@ -21,11 +21,31 @@
   }
 
   function defaultHoles(index) {
+    const shift = (index % 5 - 2) * .012;
+    const variation = ((index * 3) % 11 - 5) * .018;
+    const height = ((index * 5) % 9 - 4) * .025;
+    const diagonal = index % 2 === 0;
     return [
-      { x: -.32, y: .05, r: .18 },
-      { x: .42 + (index % 2) * .08, y: -.32 + (index % 3) * .12, r: .16 },
-      { x: -.48, y: .42 - (index % 2) * .10, r: .15 },
+      { x: -.32 + shift, y: .05 - shift, r: .12 + .1 * index / (index + 5) },
+      { x: .54 + variation, y: (diagonal ? .52 : -.52) + height, r: .12 + (index % 3) * .015 },
+      { x: -.58 + variation, y: (diagonal ? -.52 : .52) - height, r: .11 + (index % 4) * .01 },
     ];
+  }
+
+  function hasLegacyHoles(holes) {
+    if (!Array.isArray(holes)) return false;
+    if (holes.length === 3) {
+      const [a, b, c] = holes;
+      return a.x === -.32 && a.y === .05 && a.r === .18 &&
+        [.42, .5].includes(b.x) && [-.32, -.2, -.08].some((y) => Math.abs(b.y - y) < 1e-10) &&
+        b.r === .16 && c.x === -.48 && [.42, .32].some((y) => Math.abs(c.y - y) < 1e-10) && c.r === .15;
+    }
+    if (holes.length === 2) {
+      const [a, b] = holes;
+      return [-.35, 0, .35].some((x) => Math.abs(a.x - x) < 1e-10) && a.y === -.05 && a.r === .18 &&
+        b.x === .42 && b.y === .35 && b.r === .16;
+    }
+    return false;
   }
 
   function initialPlates(language = "fr") {
@@ -38,6 +58,7 @@
       active: true,
       mode: "passante",
       offsetX: 0,
+      holeSeed: i,
       holes: defaultHoles(i),
     }));
   }
@@ -103,6 +124,8 @@
 
   root.PlaquesModel = {
     palette,
+    defaultHoles,
+    hasLegacyHoles,
     initialPlates,
     pathsFor,
     uniformPaletteIndex,
