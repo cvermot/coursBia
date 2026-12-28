@@ -58,7 +58,24 @@
         <h2 data-i18n="plates">Plaques</h2>
         <button type="button" id="ajouter" data-i18n="addPlate">+ Ajouter une plaque</button>
       </div>
-      <div id="liste-plaques" aria-live="polite"></div>
+      <label class="choix-couleurs"><span data-i18n="colors">Couleurs</span>
+        <select id="couleurs">
+          <option value="cheese" data-i18n="defaultColor">Couleur gruyère</option>
+          <option value="gradient" data-i18n="customColor">Dégradé</option>
+        </select>
+      </label>
+      <div class="table-defilement"><table class="table-plaques">
+        <thead><tr>
+          <th scope="col" data-i18n="order">Ordre</th>
+          <th scope="col" data-i18n="active">Active</th>
+          <th scope="col" data-i18n="plateName">Nom de la plaque</th>
+          <th scope="col" data-i18n="blocking">Bloquante</th>
+          <th scope="col" data-i18n="color">Couleur</th>
+          <th scope="col"><span class="texte-cache" data-i18n="delete">Supprimer</span></th>
+        </tr></thead>
+        <tbody id="liste-plaques"></tbody>
+      </table></div>
+      <p id="liste-vide" class="liste-vide" hidden data-i18n="noPlate"></p>
     </section>
   </aside>
 </main>

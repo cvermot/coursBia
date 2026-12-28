@@ -1,9 +1,4 @@
 (function (root) {
-  const defaultPlateNames = {
-    fr: ["Organisation", "Formation", "Procédures", "Maintenance", "Dernier recours"],
-    en: ["Organization", "Training", "Procedures", "Maintenance", "Last resort"],
-  };
-
   const palette = [];
   const stops = [
     [0, [48, 94, 168]],
@@ -41,39 +36,64 @@
       id: `plate-${i + 1}-${Date.now()}`,
       name,
       active: true,
-      mode: i === 4 ? "passante" : "passante",
-      custom: i === 1 || i === 3,
-      paletteIndex: i === 1 ? 0 : i === 3 ? 99 : 0,
+      mode: "passante",
       offsetX: 0,
       holes: defaultHoles(i),
     }));
   }
 
   function pathsFor(plates) {
-    const active = plates.filter((p) => p.active);
+    const active = plates.map((plate, index) => ({ plate, index })).filter(({ plate }) => plate.active);
     if (!active.length) return { paths: [], blocked: true };
-    const passantes = active.filter((p) => p.mode === "passante");
-    if (active.some((p) => p.mode === "bloquante")) return { paths: [], blocked: true };
-    if (!passantes.length) return { paths: [], blocked: true };
-
-    const candidates = passantes[0].holes.map((h) => ({ x: h.x, y: h.y, r: h.r }));
-    const paths = candidates.map((h) => [h]).filter(() => true);
-    for (let i = 1; i < passantes.length; i++) {
-      for (let j = 0; j < paths.length; j++) {
-        if (!paths[j]) continue;
-        const last = paths[j][paths[j].length - 1];
-        const nearest = passantes[i].holes
-          .map((h) => ({ h, d: Math.hypot(h.x - last.x, h.y - last.y) }))
-          .sort((a, b) => a.d - b.d)[0];
-        if (!nearest || nearest.d > (last.r + nearest.h.r) * .72) {
-          paths[j] = null;
-        } else {
-          paths[j].push({ x: nearest.h.x, y: nearest.h.y, r: nearest.h.r });
+    const circles = active.flatMap(({ plate }) => plate.holes.map((h) => ({
+      x: h.x + (plate.offsetX || 0) / 175, y: h.y, r: h.r,
+    })));
+    const candidates = circles.map(({ x, y }) => ({ x, y }));
+    for (let i = 0; i < circles.length; i++) {
+      for (let j = i + 1; j < circles.length; j++) {
+        const a = circles[i], b = circles[j];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        candidates.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+        if (d < 1e-10 || d > a.r + b.r || d < Math.abs(a.r - b.r)) continue;
+        const along = (a.r * a.r - b.r * b.r + d * d) / (2 * d);
+        const height = Math.sqrt(Math.max(0, a.r * a.r - along * along));
+        const x = a.x + along * dx / d, y = a.y + along * dy / d;
+        for (const sign of [-1, 1]) {
+          const intersection = { x: x + sign * height * dy / d, y: y - sign * height * dx / d };
+          for (let k = 0; k < 16; k++) {
+            const angle = k * Math.PI / 8;
+            candidates.push({ x: intersection.x + 1e-5 * Math.cos(angle), y: intersection.y + 1e-5 * Math.sin(angle) });
+          }
         }
       }
     }
-    const valid = paths.filter(Boolean);
-    return { paths: valid, blocked: valid.length === 0 };
+    const contains = (c, p) => Math.hypot(p.x - c.x, p.y - c.y) < c.r - 1e-7;
+    const first = active[0].plate;
+    const paths = first.holes.map((hole) => {
+      const start = { x: hole.x + (first.offsetX || 0) / 175, y: hole.y, r: hole.r };
+      let best = null;
+      for (const point of candidates) {
+        if (!contains(start, point)) continue;
+        let crossed = 0, clearance = Infinity;
+        for (const { plate } of active) {
+          if (plate.mode === "bloquante") break;
+          const margins = plate.holes.map((h) =>
+            h.r - Math.hypot(point.x - h.x - (plate.offsetX || 0) / 175, point.y - h.y));
+          const margin = Math.max(...margins);
+          if (margin <= 1e-7) break;
+          clearance = Math.min(clearance, margin);
+          crossed++;
+        }
+        if (!best || crossed > best.crossed || (crossed === best.crossed && clearance > best.clearance)) {
+          best = { x: point.x, y: point.y, crossed, clearance };
+        }
+      }
+      if (!best) return null;
+      best.complete = best.crossed === active.length;
+      best.stopIndex = best.complete ? null : active[best.crossed].index;
+      return best;
+    }).filter(Boolean);
+    return { paths, blocked: !paths.some((path) => path.complete) };
   }
 
   function uniformPaletteIndex(index, total) {
