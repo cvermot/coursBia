@@ -90,7 +90,7 @@ test("les plaques ajoutées gardent un passage commun et des alignements partiel
   plates[1].active = false;
   plates[1].offsetX = 12;
   for (let i = plates.length; i < 10; i++) {
-    plates.push(plate(defaultHoles(i, random, plates[0].holes.slice(1), 0)));
+    plates.push(plate(defaultHoles(i, random, plates[0].holes.slice(1))));
     redistributePartialHoles(plates, random);
     assert.equal(plates[1].name, "Barrière personnalisée");
     assert.equal(plates[1].mode, "bloquante");
@@ -106,9 +106,10 @@ test("les plaques ajoutées gardent un passage commun et des alignements partiel
     redistributePartialHoles(plates, random);
     const paths = pathsFor(plates).paths;
     assert.equal(paths.filter((path) => path.complete).length, 1);
-    const partial = paths.find((path) => !path.complete && path.crossed >= 3);
-    assert.ok(partial);
-    lengths.add(partial.crossed);
+    const partial = paths.filter((path) => !path.complete && path.crossed >= 3);
+    assert.ok(partial.length >= 2);
+    assert.notEqual(partial[0].crossed, partial[1].crossed);
+    partial.forEach((path) => lengths.add(path.crossed));
   }
   assert.ok(lengths.has(9), "un chemin peut s'arrêter à la dernière plaque");
   assert.ok(lengths.size > 2);
@@ -128,6 +129,21 @@ test("les longueurs partielles initiales sont variables dès cinq plaques", () =
   assert.deepEqual([...lengths].sort(), [3, 4]);
 });
 
+test("plusieurs chemins partiels apparaissent dès quatre plaques et après chaque ajout", () => {
+  let state = 726;
+  const random = () => { state = (state * 16807) % 2147483647; return (state - 1) / 2147483646; };
+  const plates = initialPlates(names.slice(0, 4), random);
+  for (let count = 4; count <= 9; count++) {
+    const paths = pathsFor(plates).paths;
+    const partial = paths.filter((path) => !path.complete && path.crossed > 2);
+    assert.equal(paths.filter((path) => path.complete).length, 1);
+    assert.ok(partial.length >= 2, `${count} plaques`);
+    if (count > 4) assert.notEqual(partial[0].crossed, partial[1].crossed);
+    plates.push(plate(defaultHoles(count, random, plates[0].holes.slice(1))));
+    redistributePartialHoles(plates, random);
+  }
+});
+
 test("les scénarios contiennent un exemple BEA et un scénario vierge", () => {
   assert.equal(scenarios.find((s) => s.id === "bea").plaques.length, 5);
   assert.deepEqual(initialPlates(scenarios.find((s) => s.id === "vierge").plaques), []);
@@ -141,7 +157,9 @@ test("la génération aléatoire varie le nombre et la taille sans déplacer les
     const plates = initialPlates(names, random);
     const paths = pathsFor(plates).paths;
     assert.equal(paths.filter((path) => path.complete).length, 1);
-    assert.ok(paths.some((path) => !path.complete && path.crossed >= 3));
+    const partial = paths.filter((path) => !path.complete && path.crossed >= 3);
+    assert.ok(partial.length >= 2);
+    assert.notEqual(partial[0].crossed, partial[1].crossed);
     const centers = plates.map(({ holes }) => holes[0]);
     assert.ok(Math.max(...centers.map((h) => h.x)) - Math.min(...centers.map((h) => h.x)) > .01);
     for (const { holes } of plates) {

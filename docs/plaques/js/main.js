@@ -324,7 +324,7 @@
       id: `plate-${Date.now()}-${i}`,
       name: I18n.langue() === "fr" ? `Nouvelle plaque ${i + 1}` : `New plate ${i + 1}`,
       active: true, mode: "passante", offsetX: 0,
-      holeSeed, holes: Model.defaultHoles(holeSeed, Math.random, plates[0]?.holes.slice(1), 0),
+      holeSeed, holes: Model.defaultHoles(holeSeed, Math.random, plates[0]?.holes.slice(1)),
     };
     const updated = [...plates, newPlate];
     Model.redistributePartialHoles(updated);

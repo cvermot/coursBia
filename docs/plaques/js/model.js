@@ -20,22 +20,22 @@
     palette.push(`rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`);
   }
 
-  function defaultHoles(index, random = Math.random, reference = [], partialLength = 3, commonHole = null) {
+  function defaultHoles(index, random = Math.random, reference = [], partialLengths = [], commonHole = null) {
     const jitter = (amount) => (random() * 2 - 1) * amount;
     const holes = [commonHole || {
       x: -.32 + jitter(.065),
       y: .05 + jitter(.065),
       r: .11 + random() * .10,
     }];
-    const count = 2 + Math.floor(random() * 3);
     const reserved = [{ x: -.32, y: .05, r: .31 }, ...reference];
-    if (index > 0 && index < partialLength && reference.length) {
-      const anchor = reference[0];
+    reference.slice(0, 2).forEach((anchor, i) => {
+      if (index === 0 || index >= (partialLengths[i] || 0)) return;
       const r = Math.min(anchor.r, .10 + random() * .12);
-      const dx = Math.min(.009, (1 - Math.abs(anchor.x) - r) / 2);
-      const dy = Math.min(.009, (1 - Math.abs(anchor.y) - r) / 2);
+      const dx = Math.min(.002, (1 - Math.abs(anchor.x) - r) / 2);
+      const dy = Math.min(.002, (1 - Math.abs(anchor.y) - r) / 2);
       holes.push({ x: anchor.x + jitter(dx), y: anchor.y + jitter(dy), r });
-    }
+    });
+    const count = Math.max(holes.length - 1, 2 + Math.floor(random() * 3));
     for (let i = holes.length - 1; i < count; i++) {
       let candidate;
       for (let attempt = 0; attempt < 1000; attempt++) {
@@ -52,7 +52,7 @@
 
   function initialPlates(names, random = Math.random) {
     const plates = [];
-    const partialLength = choosePartialLength(names.length, random);
+    const partialLengths = choosePartialLengths(names.length, random);
     names.forEach((name, i) => plates.push({
       id: `plate-${i + 1}-${Date.now()}`,
       name,
@@ -60,24 +60,27 @@
       mode: "passante",
       offsetX: 0,
       holeSeed: i,
-      holes: defaultHoles(i, random, plates[0]?.holes.slice(1), partialLength),
+      holes: defaultHoles(i, random, plates[0]?.holes.slice(1), partialLengths),
     }));
     return plates;
   }
 
-  function choosePartialLength(count, random) {
-    if (count < 2) return 0;
+  function choosePartialLengths(count, random) {
+    if (count < 2) return [];
     const minimum = Math.min(3, count - 1);
-    return minimum + Math.floor(random() * (count - minimum));
+    const choices = count - minimum;
+    const first = Math.floor(random() * choices);
+    const second = choices === 1 ? first : (first + 1 + Math.floor(random() * (choices - 1))) % choices;
+    return [minimum + first, minimum + second];
   }
 
   function redistributePartialHoles(plates, random = Math.random) {
     if (plates.length < 2) return;
-    const partialLength = choosePartialLength(plates.length, random);
+    const partialLengths = choosePartialLengths(plates.length, random);
     const reference = plates[0].holes.slice(1);
     const holes = plates.map((plate, index) => index === 0
       ? plate.holes
-      : defaultHoles(index, random, reference, partialLength, plate.holes[0]));
+      : defaultHoles(index, random, reference, partialLengths, plate.holes[0]));
     plates.forEach((plate, index) => { plate.holes = holes[index]; });
   }
 
