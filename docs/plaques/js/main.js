@@ -247,7 +247,7 @@
 
     const result = Model.pathsFor(plates);
     const sortedPaths = [...result.paths].sort((a, b) => b.crossed - a.crossed || b.clearance - a.clearance);
-    const paths = arrowMode === "pire" ? sortedPaths.slice(0, 1) : result.paths;
+    const paths = arrowMode === "aucune" ? [] : arrowMode === "pire" ? sortedPaths.slice(0, 1) : result.paths;
     const active = plates.map((p, index) => ({ p, index })).filter(({ p }) => p.active);
     const depthDirection = Math.cos(camera.yaw) * Math.cos(camera.pitch);
     const items = plates.map((plate, index) => ({

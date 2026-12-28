@@ -81,7 +81,11 @@ test("la génération aléatoire varie le nombre et la taille sans déplacer les
     let state = run;
     const random = () => { state = (state * 16807) % 2147483647; return (state - 1) / 2147483646; };
     const plates = initialPlates(names, random);
-    assert.equal(pathsFor(plates).paths.filter((path) => path.complete).length, 1);
+    const paths = pathsFor(plates).paths;
+    assert.equal(paths.filter((path) => path.complete).length, 1);
+    assert.ok(paths.some((path) => !path.complete && path.crossed >= 3));
+    const centers = plates.map(({ holes }) => holes[0]);
+    assert.ok(Math.max(...centers.map((h) => h.x)) - Math.min(...centers.map((h) => h.x)) > .01);
     for (const { holes } of plates) {
       counts.add(holes.length);
       alignedRadii.push(holes[0].r);

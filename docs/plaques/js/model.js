@@ -23,13 +23,21 @@
   function defaultHoles(index, random = Math.random, reference = []) {
     const jitter = (amount) => (random() * 2 - 1) * amount;
     const holes = [{
-      x: -.32 + jitter(.025),
-      y: .05 + jitter(.025),
+      x: -.32 + jitter(.065),
+      y: .05 + jitter(.065),
       r: .11 + random() * .10,
     }];
     const count = 2 + Math.floor(random() * 3);
-    const reserved = [{ x: -.32, y: .05, r: .25 }, ...reference];
-    for (let i = 0; i < count; i++) {
+    const reserved = [{ x: -.32, y: .05, r: .31 }, ...reference];
+    // Un trou secondaire commun aux trois premières plaques s'arrête ensuite.
+    if (index > 0 && index < 3 && reference.length) {
+      const anchor = reference[0];
+      const r = Math.min(anchor.r, .10 + random() * .12);
+      const dx = Math.min(.009, (1 - Math.abs(anchor.x) - r) / 2);
+      const dy = Math.min(.009, (1 - Math.abs(anchor.y) - r) / 2);
+      holes.push({ x: anchor.x + jitter(dx), y: anchor.y + jitter(dy), r });
+    }
+    for (let i = holes.length - 1; i < count; i++) {
       let candidate;
       for (let attempt = 0; attempt < 1000; attempt++) {
         const r = .10 + random() * .12;
