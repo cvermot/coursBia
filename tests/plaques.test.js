@@ -2,7 +2,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 require("../docs/plaques/js/model.js");
 
-const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles, hasLegacyHoles, hasFixedHoles } = globalThis.PlaquesModel;
+const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles } = globalThis.PlaquesModel;
+const scenarios = require("../docs/plaques/scenarios/scenarios.js");
+const names = scenarios[0].plaques.map((p) => p.fr);
 const plate = (holes, extra = {}) => ({ active: true, mode: "passante", offsetX: 0, holes, ...extra });
 const hole = (x, y, r = .2) => ({ x, y, r });
 
@@ -47,7 +49,7 @@ test("le dégradé utilise la palette entière et reste réparti", () => {
 });
 
 test("les plaques initiales ont des trous différents et un seul alignement commun", () => {
-  const plates = initialPlates();
+  const plates = initialPlates(names);
   assert.equal(new Set(plates.map((p) => JSON.stringify(p.holes))).size, plates.length);
   assert.equal(new Set(plates.map((p) => p.holes[0].r)).size, plates.length);
   const paths = pathsFor(plates).paths;
@@ -61,42 +63,39 @@ test("les plaques initiales ont des trous différents et un seul alignement comm
 });
 
 test("les plaques ajoutées gardent un passage commun sans partager tous leurs trous", () => {
-  const plates = initialPlates();
-  for (let i = plates.length; i < 10; i++) plates.push(plate(defaultHoles(i)));
+  const plates = initialPlates(names);
+  for (let i = plates.length; i < 10; i++) plates.push(plate(defaultHoles(i, Math.random, plates[0].holes.slice(1))));
   assert.equal(new Set(plates.map((p) => JSON.stringify(p.holes))).size, plates.length);
   assert.equal(new Set(plates.map((p) => p.holes[0].r)).size, plates.length);
   assert.equal(pathsFor(plates).paths.filter((path) => path.complete).length, 1);
 });
 
-test("la migration reconnaît les trous par défaut précédents sans modifier les trous personnalisés", () => {
-  assert.equal(hasLegacyHoles([{ x: -.32, y: .05, r: .18 }, { x: .5, y: -.2, r: .16 }, { x: -.48, y: .32, r: .15 }]), true);
-  assert.equal(hasLegacyHoles([{ x: -.35, y: -.05, r: .18 }, { x: .42, y: .35, r: .16 }]), true);
-  assert.equal(hasLegacyHoles(defaultHoles(0)), false);
-  assert.equal(hasLegacyHoles([hole(0, 0)]), false);
-  assert.equal(hasFixedHoles([
-    { x: -.32 - .024, y: .05 + .024, r: .12 },
-    { x: .54 - .09, y: .52 - .1, r: .12 },
-    { x: -.58 - .09, y: -.52 + .1, r: .11 },
-  ], 0), true);
+test("les scénarios contiennent un exemple BEA et un scénario vierge", () => {
+  assert.equal(scenarios.find((s) => s.id === "bea").plaques.length, 5);
+  assert.deepEqual(initialPlates(scenarios.find((s) => s.id === "vierge").plaques), []);
 });
 
 test("la génération aléatoire varie le nombre et la taille sans déplacer les trous au bord ni les superposer", () => {
-  const few = defaultHoles(0, () => .9);
-  const many = defaultHoles(0, () => .1);
-  assert.equal(few.length, 3);
-  assert.equal(many.length, 5);
-  assert.notEqual(few[0].r, many[0].r);
+  const counts = new Set(), radii = new Set(), quadrants = new Set();
   for (let run = 1; run <= 20; run++) {
     let state = run;
     const random = () => { state = (state * 16807) % 2147483647; return (state - 1) / 2147483646; };
-    const plates = initialPlates("fr", random);
+    const plates = initialPlates(names, random);
     assert.equal(pathsFor(plates).paths.filter((path) => path.complete).length, 1);
     for (const { holes } of plates) {
+      counts.add(holes.length);
       for (let i = 0; i < holes.length; i++) {
         const a = holes[i];
         assert.ok(Math.abs(a.x) + a.r < 1 && Math.abs(a.y) + a.r < 1);
+        if (i > 0) {
+          radii.add(a.r);
+          quadrants.add(`${Math.sign(a.x)},${Math.sign(a.y)}`);
+        }
         for (const b of holes.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r);
       }
     }
   }
+  assert.deepEqual([...counts].sort(), [3, 4, 5]);
+  assert.ok(radii.size > 20);
+  assert.equal(quadrants.size, 4);
 });

@@ -1,38 +1,22 @@
 (function () {
   const I18n = window.PlaquesI18n;
   const Model = window.PlaquesModel;
+  const scenarios = window.PLAQUES_SCENARIOS;
   const $ = (id) => document.getElementById(id);
-  const STORAGE_KEY = "bia-plaques-reason-v1";
-  const COLOR_KEY = "bia-plaques-reason-colors";
-  let plates = load() ?? Model.initialPlates();
-  let colorMode = localStorage.getItem(COLOR_KEY) === "gradient" ? "gradient" : "cheese";
+  let scenario = scenarios[0];
+  let plates = Model.initialPlates(scenario.plaques.map((p) => p.fr));
+  let colorMode = "cheese";
   let arrowMode = "tous";
   const initialCamera = () => ({ yaw: -0.85, pitch: 0.32, zoom: 1 });
   let camera = initialCamera();
   let dragStart = null;
   let platePolygons = [];
 
-  function load() {
-    try {
-      const value = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (!Array.isArray(value)) return null;
-      let migrated = false;
-      value.forEach((plate, index) => {
-        if (Model.hasLegacyHoles(plate.holes) || Model.hasFixedHoles(plate.holes, plate.holeSeed)) {
-          plate.holeSeed = plate.holeSeed ?? index;
-          plate.holes = Model.defaultHoles(plate.holeSeed);
-          migrated = true;
-        }
-      });
-      if (migrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-      return value;
-    } catch (error) {
-      console.error("Impossible de lire les plaques enregistrées", error);
-      return null;
-    }
-  }
-  function save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(plates));
+  try {
+    localStorage.removeItem("bia-plaques-reason-v1");
+    localStorage.removeItem("bia-plaques-reason-colors");
+  } catch (error) {
+    console.warn("Impossible de supprimer les anciennes données du simulateur.", error);
   }
   function plateColor(index) {
     return colorMode === "cheese" ? "#f5d992" : Model.palette[Model.uniformPaletteIndex(index, plates.length)];
@@ -46,9 +30,23 @@
     draw();
   }
   function translate() {
+    const previousLanguage = I18n.langue();
     I18n.definir($("langue").value);
     document.documentElement.lang = I18n.langue();
     I18n.appliquer();
+    plates.forEach((plate) => {
+      const original = scenario.plaques.find((p) => p[previousLanguage] === plate.name);
+      if (original) plate.name = original[I18n.langue()];
+    });
+    const selected = scenario.id;
+    $("scenario").replaceChildren(...scenarios.map((s) => new Option(s.nom[I18n.langue()], s.id)));
+    $("scenario").value = selected;
+    $("description").textContent = scenario.description[I18n.langue()];
+    refresh();
+  }
+  function loadScenario() {
+    plates = Model.initialPlates(scenario.plaques.map((p) => p[I18n.langue()]));
+    $("description").textContent = scenario.description[I18n.langue()];
     refresh();
   }
   function renderList() {
@@ -71,7 +69,7 @@
       function move(delta) {
         const [item] = plates.splice(index, 1);
         plates.splice(index + delta, 0, item);
-        save(); refresh();
+        refresh();
         $("liste-plaques").rows[index + delta].querySelector(delta < 0 ? ".monter" : ".descendre").focus();
       }
       row.querySelector(".poignee").addEventListener("dragstart", (e) => {
@@ -90,21 +88,21 @@
         if (!Number.isInteger(from) || from < 0 || from >= plates.length || from === index) return;
         const [item] = plates.splice(from, 1);
         plates.splice(index, 0, item);
-        save(); refresh();
+        refresh();
       });
       row.querySelector(".monter").addEventListener("click", () => move(-1));
       row.querySelector(".descendre").addEventListener("click", () => move(1));
       row.querySelector(".activer").addEventListener("change", (e) => {
-        plate.active = e.target.checked; save(); refresh();
+        plate.active = e.target.checked; refresh();
       });
       row.querySelector(".bloquer").addEventListener("change", (e) => {
-        plate.mode = e.target.checked ? "bloquante" : "passante"; save(); refresh();
+        plate.mode = e.target.checked ? "bloquante" : "passante"; refresh();
       });
       row.querySelector(".nom-plaque").addEventListener("input", (e) => {
-        plate.name = e.target.value; save(); draw();
+        plate.name = e.target.value; draw();
       });
       row.querySelector(".supprimer").addEventListener("click", () => {
-        plates.splice(index, 1); save(); refresh();
+        plates.splice(index, 1); refresh();
       });
     });
   }
@@ -294,7 +292,7 @@
       const rect = canvas.getBoundingClientRect();
       const scale = Math.min(rect.width / 1050, rect.height / 750) * camera.zoom;
       dragStart.plate.offsetX = dragStart.offsetX + dx / (scale || 1);
-      save(); updateStatus();
+      updateStatus();
     } else {
       camera.yaw += dx * .008;
       camera.pitch = Math.max(-1.3, Math.min(1.3, camera.pitch + dy * .008));
@@ -310,9 +308,13 @@
     draw();
   }, { passive: false });
   $("langue").addEventListener("change", translate);
+  $("scenario").addEventListener("change", (e) => {
+    scenario = scenarios.find((s) => s.id === e.target.value);
+    loadScenario();
+  });
   $("couleurs").value = colorMode;
   $("couleurs").addEventListener("change", (e) => {
-    colorMode = e.target.value; localStorage.setItem(COLOR_KEY, colorMode); refresh();
+    colorMode = e.target.value; refresh();
   });
   $("ajouter").addEventListener("click", () => {
     const i = plates.length;
@@ -322,12 +324,12 @@
       id: `plate-${Date.now()}-${i}`,
       name: I18n.langue() === "fr" ? `Nouvelle plaque ${i + 1}` : `New plate ${i + 1}`,
       active: true, mode: "passante", offsetX: 0,
-      holeSeed, holes: Model.defaultHoles(holeSeed),
+      holeSeed, holes: Model.defaultHoles(holeSeed, Math.random, plates[0]?.holes.slice(1)),
     });
-    save(); refresh();
+    refresh();
   });
   $("reinitialiser").addEventListener("click", () => {
-    plates = Model.initialPlates(I18n.langue()); save(); refresh();
+    loadScenario();
   });
   $("vue-face").addEventListener("click", () => { camera = initialCamera(); draw(); });
   $("vue-cote").addEventListener("click", () => { camera = { yaw: -Math.PI / 2, pitch: 0, zoom: 1 }; draw(); });

@@ -11,6 +11,7 @@
 <body>
 <header>
   <h1 data-i18n="title">Modèle des plaques de Reason</h1>
+  <label><span data-i18n="scenario">Scénario</span> <select id="scenario"></select></label>
   <details class="aide">
     <summary data-i18n="help">Aide et sources</summary>
     <div class="aide-contenu">
@@ -29,7 +30,7 @@
 
 <main class="plaques-page">
   <section class="espace-3d">
-    <div class="boite exemple-bea" data-i18n="beaExample"></div>
+    <div class="boite exemple-bea" id="description" role="status"></div>
     <div class="boite barre-outils">
       <div class="ligne">
         <button type="button" id="vue-face" data-i18n="viewFront">Vue de face</button>
@@ -82,6 +83,7 @@
 
 <script src="js/translations.js"></script>
 <script src="js/model.js"></script>
+<script src="scenarios/scenarios.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

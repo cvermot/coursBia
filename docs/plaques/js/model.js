@@ -20,74 +20,41 @@
     palette.push(`rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`);
   }
 
-  function fixedHoles(index) {
-    const shift = (index % 5 - 2) * .012;
-    const variation = ((index * 3) % 11 - 5) * .018;
-    const height = ((index * 5) % 9 - 4) * .025;
-    const diagonal = index % 2 === 0;
-    return [
-      { x: -.32 + shift, y: .05 - shift, r: .12 + .1 * index / (index + 5) },
-      { x: .54 + variation, y: (diagonal ? .52 : -.52) + height, r: .12 + (index % 3) * .015 },
-      { x: -.58 + variation, y: (diagonal ? -.52 : .52) - height, r: .11 + (index % 4) * .01 },
-    ];
-  }
-
-  function defaultHoles(index, random = Math.random) {
+  function defaultHoles(index, random = Math.random, reference = []) {
     const jitter = (amount) => (random() * 2 - 1) * amount;
-    const diagonal = index % 2 === 0;
-    const slots = [
-      [.47, diagonal ? .38 : -.38],
-      [-.47, diagonal ? -.38 : .38],
-      [.72, diagonal ? .70 : -.70],
-      [-.72, diagonal ? -.70 : .70],
-    ];
     const holes = [{
       x: -.32 + jitter(.025),
       y: .05 + jitter(.025),
       r: .11 + (index % 5) * .012 + random() * .01,
     }];
-    slots.slice(0, 2).forEach(([x, y]) => {
-      holes.push({ x: x + jitter(.025), y: y + jitter(.025), r: .075 + random() * .035 });
-    });
-    slots.slice(2).forEach(([x, y]) => {
-      if (random() < .5) holes.push({ x: x + jitter(.025), y: y + jitter(.025), r: .075 + random() * .035 });
-    });
+    const count = 2 + Math.floor(random() * 3);
+    const reserved = [{ x: -.32, y: .05, r: .21 }, ...reference];
+    for (let i = 0; i < count; i++) {
+      let candidate;
+      for (let attempt = 0; attempt < 1000; attempt++) {
+        const r = .06 + random() * .12;
+        candidate = { x: (random() * 2 - 1) * (1 - r), y: (random() * 2 - 1) * (1 - r), r };
+        if ([...holes, ...reserved].every((h) => Math.hypot(candidate.x - h.x, candidate.y - h.y) > candidate.r + h.r + .01)) break;
+        candidate = null;
+      }
+      if (!candidate) throw new Error("Impossible de placer les trous sans chevauchement.");
+      holes.push(candidate);
+    }
     return holes;
   }
 
-  function hasFixedHoles(holes, index) {
-    return Number.isInteger(index) && index >= 0 && JSON.stringify(holes) === JSON.stringify(fixedHoles(index));
-  }
-
-  function hasLegacyHoles(holes) {
-    if (!Array.isArray(holes)) return false;
-    if (holes.length === 3) {
-      const [a, b, c] = holes;
-      return a.x === -.32 && a.y === .05 && a.r === .18 &&
-        [.42, .5].includes(b.x) && [-.32, -.2, -.08].some((y) => Math.abs(b.y - y) < 1e-10) &&
-        b.r === .16 && c.x === -.48 && [.42, .32].some((y) => Math.abs(c.y - y) < 1e-10) && c.r === .15;
-    }
-    if (holes.length === 2) {
-      const [a, b] = holes;
-      return [-.35, 0, .35].some((x) => Math.abs(a.x - x) < 1e-10) && a.y === -.05 && a.r === .18 &&
-        b.x === .42 && b.y === .35 && b.r === .16;
-    }
-    return false;
-  }
-
-  function initialPlates(language = "fr", random = Math.random) {
-    const names = language === "en"
-      ? ["Staffing organization", "Frequency workload", "Runway monitoring", "Landing clearance", "Crew vigilance"]
-      : ["Organisation des effectifs", "Charge de fréquence", "Surveillance de piste", "Clairance d'atterrissage", "Vigilance des équipages"];
-    return names.map((name, i) => ({
+  function initialPlates(names, random = Math.random) {
+    const plates = [];
+    names.forEach((name, i) => plates.push({
       id: `plate-${i + 1}-${Date.now()}`,
       name,
       active: true,
       mode: "passante",
       offsetX: 0,
       holeSeed: i,
-      holes: defaultHoles(i, random),
+      holes: defaultHoles(i, random, plates[0]?.holes.slice(1)),
     }));
+    return plates;
   }
 
   function pathsFor(plates) {
@@ -152,8 +119,6 @@
   root.PlaquesModel = {
     palette,
     defaultHoles,
-    hasLegacyHoles,
-    hasFixedHoles,
     initialPlates,
     pathsFor,
     uniformPaletteIndex,
