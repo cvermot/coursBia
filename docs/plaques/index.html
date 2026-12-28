@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="pageTitle">Plaques de Reason — Cours BIA</title>
+  <script data-goatcounter="https://bia.goatcounter.com/count" async src="//gc.goatcounter.com/count.js"></script>
+  <link rel="stylesheet" href="../radionav/style.css">
+  <link rel="stylesheet" href="plaques.css">
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">Modèle des plaques de Reason</h1>
+  <details class="aide">
+    <summary data-i18n="help">Aide et sources</summary>
+    <div class="aide-contenu">
+      <strong data-i18n="usage">Utilisation</strong>
+      <p data-i18n="helpUse"></p>
+      <p data-i18n="help3d"></p>
+      <p data-i18n="helpMode"></p>
+      <strong data-i18n="courses">Cours</strong>
+      <p data-i18n-html="courseLinks"></p>
+      <strong data-i18n="modelLimits">Limites du modèle</strong>
+      <p data-i18n="helpModel"></p>
+    </div>
+  </details>
+  <label class="choix-langue">🌐 <select id="langue" aria-label="Language / Langue"><option value="fr">Français</option><option value="en">English</option></select></label>
+</header>
+
+<main class="plaques-page">
+  <section class="espace-3d">
+    <div class="boite exemple-bea" data-i18n="beaExample"></div>
+    <div class="boite barre-outils">
+      <div class="ligne">
+        <button type="button" id="vue-face" data-i18n="viewFront">Vue de face</button>
+        <button type="button" id="vue-cote" data-i18n="viewSide">Vue latérale</button>
+        <button type="button" id="vue-bout" data-i18n="viewEnd">Vue depuis le bout</button>
+        <button type="button" id="reinitialiser" data-i18n="reset">Réinitialiser</button>
+      </div>
+      <div class="ligne">
+        <fieldset class="fleches">
+          <legend data-i18n="arrows">Flèches</legend>
+          <label><input type="radio" name="fleches" value="tous" checked> <span data-i18n="allArrows">Une flèche par trou</span></label>
+          <label><input type="radio" name="fleches" value="pire"> <span data-i18n="worstArrow">Pire cas</span></label>
+        </fieldset>
+        <span id="statut-chemin" class="statut-chemin" role="status"></span>
+      </div>
+    </div>
+    <div class="cadre-3d boite" id="cadre-3d">
+      <canvas id="scene" role="img" aria-label="Modèle 3D interactif des plaques de Reason" data-i18n-aria-label="sceneLabel"></canvas>
+      <div class="aide-camera" data-i18n="cameraHint">Glisser pour tourner · molette pour zoomer</div>
+    </div>
+  </section>
+
+  <aside class="panneau-plaques">
+    <section class="boite">
+      <div class="entete-panneau">
+        <h2 data-i18n="plates">Plaques</h2>
+        <button type="button" id="ajouter" data-i18n="addPlate">+ Ajouter une plaque</button>
+      </div>
+      <div id="liste-plaques" aria-live="polite"></div>
+    </section>
+  </aside>
+</main>
+
+<script src="js/translations.js"></script>
+<script src="js/model.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
