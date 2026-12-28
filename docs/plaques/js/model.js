@@ -25,14 +25,14 @@
     const holes = [{
       x: -.32 + jitter(.025),
       y: .05 + jitter(.025),
-      r: .11 + (index % 5) * .012 + random() * .01,
+      r: .11 + random() * .10,
     }];
     const count = 2 + Math.floor(random() * 3);
-    const reserved = [{ x: -.32, y: .05, r: .21 }, ...reference];
+    const reserved = [{ x: -.32, y: .05, r: .25 }, ...reference];
     for (let i = 0; i < count; i++) {
       let candidate;
       for (let attempt = 0; attempt < 1000; attempt++) {
-        const r = .06 + random() * .12;
+        const r = .10 + random() * .12;
         candidate = { x: (random() * 2 - 1) * (1 - r), y: (random() * 2 - 1) * (1 - r), r };
         if ([...holes, ...reserved].every((h) => Math.hypot(candidate.x - h.x, candidate.y - h.y) > candidate.r + h.r + .01)) break;
         candidate = null;

@@ -76,7 +76,7 @@ test("les scénarios contiennent un exemple BEA et un scénario vierge", () => {
 });
 
 test("la génération aléatoire varie le nombre et la taille sans déplacer les trous au bord ni les superposer", () => {
-  const counts = new Set(), radii = new Set(), quadrants = new Set();
+  const counts = new Set(), radii = new Set(), alignedRadii = [], quadrants = new Set();
   for (let run = 1; run <= 20; run++) {
     let state = run;
     const random = () => { state = (state * 16807) % 2147483647; return (state - 1) / 2147483646; };
@@ -84,10 +84,12 @@ test("la génération aléatoire varie le nombre et la taille sans déplacer les
     assert.equal(pathsFor(plates).paths.filter((path) => path.complete).length, 1);
     for (const { holes } of plates) {
       counts.add(holes.length);
+      alignedRadii.push(holes[0].r);
       for (let i = 0; i < holes.length; i++) {
         const a = holes[i];
         assert.ok(Math.abs(a.x) + a.r < 1 && Math.abs(a.y) + a.r < 1);
         if (i > 0) {
+          assert.ok(a.r >= .10 && a.r < .22);
           radii.add(a.r);
           quadrants.add(`${Math.sign(a.x)},${Math.sign(a.y)}`);
         }
@@ -97,5 +99,7 @@ test("la génération aléatoire varie le nombre et la taille sans déplacer les
   }
   assert.deepEqual([...counts].sort(), [3, 4, 5]);
   assert.ok(radii.size > 20);
+  assert.ok(Math.max(...radii) > .20);
+  assert.ok(Math.max(...alignedRadii) - Math.min(...alignedRadii) > .08);
   assert.equal(quadrants.size, 4);
 });
