@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 require("../docs/plaques/js/model.js");
 
-const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles } = globalThis.PlaquesModel;
+const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles, redistributePartialHoles, openHoles } = globalThis.PlaquesModel;
 const scenarios = require("../docs/plaques/scenarios/scenarios.js");
 const names = scenarios[0].plaques.map((p) => p.fr);
 const plate = (holes, extra = {}) => ({ active: true, mode: "passante", offsetX: 0, holes, ...extra });
@@ -30,6 +30,25 @@ test("une barrière active arrête la flèche, une barrière inactive ne compte 
   plates[1].active = false;
   assert.equal(pathsFor(plates).blocked, false);
   assert.equal(pathsFor([]).blocked, true);
+});
+
+test("une plaque bloquante ferme uniquement le trou commun", () => {
+  const plates = [
+    plate([hole(-.5, 0), hole(.5, 0)]),
+    plate([hole(-.5, 0), hole(.5, 0)], { mode: "bloquante" }),
+    plate([hole(-.5, 0), hole(.5, 0)]),
+  ];
+  assert.deepEqual(openHoles(plates[1]), [plates[1].holes[1]]);
+  const paths = pathsFor(plates).paths;
+  assert.equal(paths.find((p) => p.x < 0).stopIndex, 1);
+  assert.equal(paths.find((p) => p.x > 0).complete, true);
+  assert.equal(pathsFor(plates).blocked, false);
+  plates[0].mode = "bloquante";
+  assert.equal(pathsFor(plates).paths.length, 1);
+  assert.equal(pathsFor(plates).paths[0].complete, true);
+  plates[0].mode = "passante";
+  plates[1].mode = "passante";
+  assert.equal(pathsFor(plates).paths.length, 2);
 });
 
 test("les ouvertures de plusieurs plaques peuvent partager une intersection sans partager de centre", () => {
@@ -62,12 +81,51 @@ test("les plaques initiales ont des trous différents et un seul alignement comm
   }
 });
 
-test("les plaques ajoutées gardent un passage commun sans partager tous leurs trous", () => {
-  const plates = initialPlates(names);
-  for (let i = plates.length; i < 10; i++) plates.push(plate(defaultHoles(i, Math.random, plates[0].holes.slice(1))));
+test("les plaques ajoutées gardent un passage commun et des alignements partiels variables", () => {
+  let state = 42;
+  const random = () => { state = (state * 16807) % 2147483647; return (state - 1) / 2147483646; };
+  const plates = initialPlates(names, random);
+  plates[1].name = "Barrière personnalisée";
+  plates[1].mode = "bloquante";
+  plates[1].active = false;
+  plates[1].offsetX = 12;
+  for (let i = plates.length; i < 10; i++) {
+    plates.push(plate(defaultHoles(i, random, plates[0].holes.slice(1), 0)));
+    redistributePartialHoles(plates, random);
+    assert.equal(plates[1].name, "Barrière personnalisée");
+    assert.equal(plates[1].mode, "bloquante");
+    assert.equal(plates[1].active, false);
+    assert.equal(plates[1].offsetX, 12);
+  }
+  plates[1].mode = "passante";
+  plates[1].active = true;
+  plates[1].offsetX = 0;
+  const common = plates.map((p) => p.holes[0]);
+  const lengths = new Set();
+  for (let run = 0; run < 50; run++) {
+    redistributePartialHoles(plates, random);
+    const paths = pathsFor(plates).paths;
+    assert.equal(paths.filter((path) => path.complete).length, 1);
+    const partial = paths.find((path) => !path.complete && path.crossed >= 3);
+    assert.ok(partial);
+    lengths.add(partial.crossed);
+  }
+  assert.ok(lengths.has(9), "un chemin peut s'arrêter à la dernière plaque");
+  assert.ok(lengths.size > 2);
+  assert.deepEqual(plates.map((p) => p.holes[0]), common);
   assert.equal(new Set(plates.map((p) => JSON.stringify(p.holes))).size, plates.length);
   assert.equal(new Set(plates.map((p) => p.holes[0].r)).size, plates.length);
-  assert.equal(pathsFor(plates).paths.filter((path) => path.complete).length, 1);
+});
+
+test("les longueurs partielles initiales sont variables dès cinq plaques", () => {
+  let state = 12345;
+  const random = () => { state = (state * 16807) % 2147483647; return (state - 1) / 2147483646; };
+  const lengths = new Set();
+  for (let run = 0; run < 30; run++) {
+    const paths = pathsFor(initialPlates(names, random)).paths;
+    lengths.add(paths.find((path) => !path.complete && path.crossed >= 3).crossed);
+  }
+  assert.deepEqual([...lengths].sort(), [3, 4]);
 });
 
 test("les scénarios contiennent un exemple BEA et un scénario vierge", () => {

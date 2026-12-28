@@ -20,17 +20,16 @@
     palette.push(`rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`);
   }
 
-  function defaultHoles(index, random = Math.random, reference = []) {
+  function defaultHoles(index, random = Math.random, reference = [], partialLength = 3, commonHole = null) {
     const jitter = (amount) => (random() * 2 - 1) * amount;
-    const holes = [{
+    const holes = [commonHole || {
       x: -.32 + jitter(.065),
       y: .05 + jitter(.065),
       r: .11 + random() * .10,
     }];
     const count = 2 + Math.floor(random() * 3);
     const reserved = [{ x: -.32, y: .05, r: .31 }, ...reference];
-    // Un trou secondaire commun aux trois premières plaques s'arrête ensuite.
-    if (index > 0 && index < 3 && reference.length) {
+    if (index > 0 && index < partialLength && reference.length) {
       const anchor = reference[0];
       const r = Math.min(anchor.r, .10 + random() * .12);
       const dx = Math.min(.009, (1 - Math.abs(anchor.x) - r) / 2);
@@ -53,6 +52,7 @@
 
   function initialPlates(names, random = Math.random) {
     const plates = [];
+    const partialLength = choosePartialLength(names.length, random);
     names.forEach((name, i) => plates.push({
       id: `plate-${i + 1}-${Date.now()}`,
       name,
@@ -60,15 +60,35 @@
       mode: "passante",
       offsetX: 0,
       holeSeed: i,
-      holes: defaultHoles(i, random, plates[0]?.holes.slice(1)),
+      holes: defaultHoles(i, random, plates[0]?.holes.slice(1), partialLength),
     }));
     return plates;
+  }
+
+  function choosePartialLength(count, random) {
+    if (count < 2) return 0;
+    const minimum = Math.min(3, count - 1);
+    return minimum + Math.floor(random() * (count - minimum));
+  }
+
+  function redistributePartialHoles(plates, random = Math.random) {
+    if (plates.length < 2) return;
+    const partialLength = choosePartialLength(plates.length, random);
+    const reference = plates[0].holes.slice(1);
+    const holes = plates.map((plate, index) => index === 0
+      ? plate.holes
+      : defaultHoles(index, random, reference, partialLength, plate.holes[0]));
+    plates.forEach((plate, index) => { plate.holes = holes[index]; });
+  }
+
+  function openHoles(plate) {
+    return plate.mode === "bloquante" ? plate.holes.slice(1) : plate.holes;
   }
 
   function pathsFor(plates) {
     const active = plates.map((plate, index) => ({ plate, index })).filter(({ plate }) => plate.active);
     if (!active.length) return { paths: [], blocked: true };
-    const circles = active.flatMap(({ plate }) => plate.holes.map((h) => ({
+    const circles = active.flatMap(({ plate }) => openHoles(plate).map((h) => ({
       x: h.x + (plate.offsetX || 0) / 175, y: h.y, r: h.r,
     })));
     const candidates = circles.map(({ x, y }) => ({ x, y }));
@@ -92,15 +112,14 @@
     }
     const contains = (c, p) => Math.hypot(p.x - c.x, p.y - c.y) < c.r - 1e-7;
     const first = active[0].plate;
-    const paths = first.holes.map((hole) => {
+    const paths = openHoles(first).map((hole) => {
       const start = { x: hole.x + (first.offsetX || 0) / 175, y: hole.y, r: hole.r };
       let best = null;
       for (const point of candidates) {
         if (!contains(start, point)) continue;
         let crossed = 0, clearance = Infinity;
         for (const { plate } of active) {
-          if (plate.mode === "bloquante") break;
-          const margins = plate.holes.map((h) =>
+          const margins = openHoles(plate).map((h) =>
             h.r - Math.hypot(point.x - h.x - (plate.offsetX || 0) / 175, point.y - h.y));
           const margin = Math.max(...margins);
           if (margin <= 1e-7) break;
@@ -128,6 +147,8 @@
     palette,
     defaultHoles,
     initialPlates,
+    redistributePartialHoles,
+    openHoles,
     pathsFor,
     uniformPaletteIndex,
   };

@@ -153,10 +153,11 @@
     ctx.globalAlpha = plate.active ? 1 : .22;
     ctx.lineWidth = 1.6;
     ctx.strokeStyle = "#26303a";
+    const holes = Model.openHoles(plate);
     if (Math.abs(Math.cos(camera.yaw)) < .001) {
-      const gaps = plate.mode === "passante" ? plate.holes.map((hole) => [
+      const gaps = holes.map((hole) => [
         Math.max(-210, (hole.y - hole.r) * 210), Math.min(210, (hole.y + hole.r) * 210),
-      ]).sort((a, b) => a[0] - b[0]) : [];
+      ]).sort((a, b) => a[0] - b[0]);
       let bottom = -210;
       const y = depthFor(index), x = plate.offsetX || 0;
       ctx.fillStyle = plateColor(index);
@@ -176,7 +177,6 @@
       ctx.restore();
       return;
     }
-    const holes = plate.mode === "passante" ? plate.holes : [];
     function surface(polygon, offset, shade) {
       ctx.beginPath();
       polygonPath(ctx, polygon);
@@ -320,12 +320,15 @@
     const i = plates.length;
     let holeSeed = 0;
     while (plates.some((plate) => plate.holeSeed === holeSeed)) holeSeed++;
-    plates.push({
+    const newPlate = {
       id: `plate-${Date.now()}-${i}`,
       name: I18n.langue() === "fr" ? `Nouvelle plaque ${i + 1}` : `New plate ${i + 1}`,
       active: true, mode: "passante", offsetX: 0,
-      holeSeed, holes: Model.defaultHoles(holeSeed, Math.random, plates[0]?.holes.slice(1)),
-    });
+      holeSeed, holes: Model.defaultHoles(holeSeed, Math.random, plates[0]?.holes.slice(1), 0),
+    };
+    const updated = [...plates, newPlate];
+    Model.redistributePartialHoles(updated);
+    plates = updated;
     refresh();
   });
   $("reinitialiser").addEventListener("click", () => {
