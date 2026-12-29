@@ -145,6 +145,38 @@
       }, w, h);
     });
   }
+  function drawPlateName(ctx, plate, face, holes, y, w, h) {
+    if (!plate.name.trim() || Math.abs(Math.cos(camera.yaw)) < .08) return;
+    const origin = face[3], horizontal = face[2], vertical = face[0];
+    ctx.save();
+    ctx.beginPath();
+    polygonPath(ctx, face);
+    holes.forEach((hole) => polygonPath(ctx, holePoints(hole, y, w, h)));
+    ctx.clip("evenodd");
+    ctx.transform(
+      (horizontal.x - origin.x) / 350, (horizontal.y - origin.y) / 350,
+      (vertical.x - origin.x) / 420, (vertical.y - origin.y) / 420,
+      origin.x, origin.y,
+    );
+    const labelX = Array.from({ length: 10 }, (_, i) => 20 + i * 10).reduce((best, x) => {
+      const score = (position) => holes.reduce((sum, hole) =>
+        sum + Math.max(0, hole.r * 175 + 12 - Math.abs(position - (hole.x + 1) * 175)), 0);
+      return score(x) < score(best) ? x : best;
+    }, 20);
+    ctx.translate(labelX, 210);
+    if (Math.cos(camera.yaw) < 0) ctx.scale(-1, 1);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = "bold 20px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#fff";
+    ctx.fillStyle = "#1b2735";
+    ctx.strokeText(plate.name, 0, 0, 380);
+    ctx.fillText(plate.name, 0, 0, 380);
+    ctx.restore();
+  }
   function drawPlate(ctx, plate, index, w, h) {
     const nearOffset = Math.cos(camera.yaw) >= 0 ? 0 : -12;
     const farOffset = nearOffset === 0 ? -12 : 0;
@@ -214,6 +246,7 @@
       ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fill(); ctx.stroke();
     }
     surface(face, nearOffset, 0);
+    drawPlateName(ctx, plate, face, holes, depthFor(index) + nearOffset, w, h);
     ctx.restore();
   }
   function drawArrow(ctx, path, startY, endY, head, w, h) {

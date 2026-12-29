@@ -41,15 +41,17 @@
       <div class="ligne">
         <fieldset class="fleches">
           <legend data-i18n="arrows">Flèches</legend>
-          <label><input type="radio" name="fleches" value="tous" checked> <span data-i18n="allArrows">Une flèche par trou</span></label>
-          <label><input type="radio" name="fleches" value="pire"> <span data-i18n="worstArrow">Pire cas</span></label>
-          <label><input type="radio" name="fleches" value="aucune"> <span data-i18n="noArrows">Aucune flèche</span></label>
+          <div class="choix-fleches">
+            <label><input type="radio" name="fleches" value="tous" checked> <span data-i18n="allArrows">Une flèche par trou</span></label>
+            <label><input type="radio" name="fleches" value="pire"> <span data-i18n="worstArrow">Pire cas</span></label>
+            <label><input type="radio" name="fleches" value="aucune"> <span data-i18n="noArrows">Aucune flèche</span></label>
+          </div>
         </fieldset>
-        <span id="statut-chemin" class="statut-chemin" role="status"></span>
       </div>
     </div>
     <div class="cadre-3d boite" id="cadre-3d">
       <canvas id="scene" role="img" aria-label="Modèle 3D interactif des plaques de Reason" data-i18n-aria-label="sceneLabel"></canvas>
+      <div id="statut-chemin" class="statut-chemin" role="status"></div>
       <div class="aide-camera" data-i18n="cameraHint">Glisser pour tourner · molette pour zoomer</div>
     </div>
   </section>
