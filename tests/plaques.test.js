@@ -5,7 +5,7 @@ require("../docs/plaques/js/model.js");
 const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles, redistributePartialHoles, openHoles } = globalThis.PlaquesModel;
 const scenarios = require("../docs/plaques/scenarios/scenarios.js");
 const names = scenarios[0].plaques.map((p) => p.fr);
-const plate = (holes, extra = {}) => ({ active: true, mode: "passante", offsetX: 0, holes, ...extra });
+const plate = (holes, extra = {}) => ({ active: true, mode: "passante", holes, ...extra });
 const hole = (x, y, r = .2) => ({ x, y, r });
 
 test("une flèche droite ne suit pas des trous décalés de proche en proche", () => {
@@ -14,13 +14,11 @@ test("une flèche droite ne suit pas des trous décalés de proche en proche", (
   assert.equal(result.paths[0].crossed, 2);
 });
 
-test("un trou commun traverse toutes les plaques et respecte leur déplacement", () => {
-  const plates = [plate([hole(0, 0)]), plate([hole(0, 0)], { offsetX: 17.5 })];
-  const result = pathsFor(plates);
-  assert.equal(result.blocked, false);
-  assert.equal(result.paths[0].complete, true);
-  plates[1].offsetX = 175;
-  assert.equal(pathsFor(plates).blocked, true);
+test("un scénario fixe l'état active et bloquante de chaque plaque", () => {
+  const plates = initialPlates([{ name: "a", active: false }, { name: "b", bloquante: true }, "c"]);
+  assert.deepEqual(plates.map((p) => [p.name, p.active, p.mode]), [
+    ["a", false, "passante"], ["b", true, "bloquante"], ["c", true, "passante"],
+  ]);
 });
 
 test("une barrière active arrête la flèche, une barrière inactive ne compte pas", () => {
@@ -88,18 +86,15 @@ test("les plaques ajoutées gardent un passage commun et des alignements partiel
   plates[1].name = "Barrière personnalisée";
   plates[1].mode = "bloquante";
   plates[1].active = false;
-  plates[1].offsetX = 12;
   for (let i = plates.length; i < 10; i++) {
     plates.push(plate(defaultHoles(i, random, plates[0].holes.slice(1))));
     redistributePartialHoles(plates, random);
     assert.equal(plates[1].name, "Barrière personnalisée");
     assert.equal(plates[1].mode, "bloquante");
     assert.equal(plates[1].active, false);
-    assert.equal(plates[1].offsetX, 12);
   }
   plates[1].mode = "passante";
   plates[1].active = true;
-  plates[1].offsetX = 0;
   const common = plates.map((p) => p.holes[0]);
   const lengths = new Set();
   for (let run = 0; run < 50; run++) {

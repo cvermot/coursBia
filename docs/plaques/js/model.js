@@ -50,18 +50,21 @@
     return holes;
   }
 
-  function initialPlates(names, random = Math.random) {
+  // Chaque définition est un nom, ou un objet { name, active, bloquante }.
+  function initialPlates(definitions, random = Math.random) {
     const plates = [];
-    const partialLengths = choosePartialLengths(names.length, random);
-    names.forEach((name, i) => plates.push({
-      id: `plate-${i + 1}-${Date.now()}`,
-      name,
-      active: true,
-      mode: "passante",
-      offsetX: 0,
-      holeSeed: i,
-      holes: defaultHoles(i, random, plates[0]?.holes.slice(1), partialLengths),
-    }));
+    const partialLengths = choosePartialLengths(definitions.length, random);
+    definitions.forEach((definition, i) => {
+      const { name, active = true, bloquante = false } = typeof definition === "string" ? { name: definition } : definition;
+      plates.push({
+        id: `plate-${i + 1}-${Date.now()}`,
+        name,
+        active,
+        mode: bloquante ? "bloquante" : "passante",
+        holeSeed: i,
+        holes: defaultHoles(i, random, plates[0]?.holes.slice(1), partialLengths),
+      });
+    });
     return plates;
   }
 
@@ -92,7 +95,7 @@
     const active = plates.map((plate, index) => ({ plate, index })).filter(({ plate }) => plate.active);
     if (!active.length) return { paths: [], blocked: true };
     const circles = active.flatMap(({ plate }) => openHoles(plate).map((h) => ({
-      x: h.x + (plate.offsetX || 0) / 175, y: h.y, r: h.r,
+      x: h.x, y: h.y, r: h.r,
     })));
     const candidates = circles.map(({ x, y }) => ({ x, y }));
     for (let i = 0; i < circles.length; i++) {
@@ -116,14 +119,13 @@
     const contains = (c, p) => Math.hypot(p.x - c.x, p.y - c.y) < c.r - 1e-7;
     const first = active[0].plate;
     const paths = openHoles(first).map((hole) => {
-      const start = { x: hole.x + (first.offsetX || 0) / 175, y: hole.y, r: hole.r };
       let best = null;
       for (const point of candidates) {
-        if (!contains(start, point)) continue;
+        if (!contains(hole, point)) continue;
         let crossed = 0, clearance = Infinity;
         for (const { plate } of active) {
           const margins = openHoles(plate).map((h) =>
-            h.r - Math.hypot(point.x - h.x - (plate.offsetX || 0) / 175, point.y - h.y));
+            h.r - Math.hypot(point.x - h.x, point.y - h.y));
           const margin = Math.max(...margins);
           if (margin <= 1e-7) break;
           clearance = Math.min(clearance, margin);

@@ -4,13 +4,11 @@
   const scenarios = window.PLAQUES_SCENARIOS;
   const $ = (id) => document.getElementById(id);
   let scenario = scenarios[0];
-  let plates = Model.initialPlates(scenario.plaques.map((p) => p.fr));
-  let colorMode = "cheese";
-  let arrowMode = "tous";
+  let plates = [];
+  let colorMode, arrowMode;
   const initialCamera = () => ({ yaw: -0.85, pitch: 0.32, zoom: 1 });
   let camera = initialCamera();
   let dragStart = null;
-  let platePolygons = [];
 
   try {
     localStorage.removeItem("bia-plaques-reason-v1");
@@ -45,7 +43,11 @@
     refresh();
   }
   function loadScenario() {
-    plates = Model.initialPlates(scenario.plaques.map((p) => p[I18n.langue()]));
+    plates = Model.initialPlates(scenario.plaques.map((p) => ({ ...p, name: p[I18n.langue()] })));
+    colorMode = scenario.couleurs || "cheese";
+    arrowMode = scenario.fleches || "tous";
+    $("couleurs").value = colorMode;
+    document.querySelector(`input[name="fleches"][value="${arrowMode}"]`).checked = true;
     $("description").textContent = scenario.description[I18n.langue()];
     refresh();
   }
@@ -124,20 +126,20 @@
     return { x: w / 2 + horizontal * scale, y: h / 2 - vertical * scale, depth: depth * cp + point.z * sp };
   }
   function platePolygon(plate, index, w, h, depthOffset = 0) {
-    const y = depthFor(index) + depthOffset, x = plate.offsetX || 0;
+    const y = depthFor(index) + depthOffset;
     return [[-175, -210], [175, -210], [175, 210], [-175, 210]]
-      .map(([dx, z]) => project({ x: x + dx, y, z }, w, h));
+      .map(([x, z]) => project({ x, y, z }, w, h));
   }
   function polygonPath(ctx, points) {
     ctx.moveTo(points[0].x, points[0].y);
     points.slice(1).forEach((p) => ctx.lineTo(p.x, p.y));
     ctx.closePath();
   }
-  function holePoints(plate, hole, y, w, h) {
+  function holePoints(hole, y, w, h) {
     return Array.from({ length: 48 }, (_, i) => {
       const angle = i * 2 * Math.PI / 48;
       return project({
-        x: (plate.offsetX || 0) + (hole.x + hole.r * Math.cos(angle)) * 175,
+        x: (hole.x + hole.r * Math.cos(angle)) * 175,
         y,
         z: (hole.y + hole.r * Math.sin(angle)) * 210,
       }, w, h);
@@ -148,7 +150,6 @@
     const farOffset = nearOffset === 0 ? -12 : 0;
     const face = platePolygon(plate, index, w, h, nearOffset);
     const back = platePolygon(plate, index, w, h, farOffset);
-    platePolygons.push({ plate, poly: face });
     ctx.save();
     ctx.globalAlpha = plate.active ? 1 : .22;
     ctx.lineWidth = 1.6;
@@ -159,7 +160,7 @@
         Math.max(-210, (hole.y - hole.r) * 210), Math.min(210, (hole.y + hole.r) * 210),
       ]).sort((a, b) => a[0] - b[0]);
       let bottom = -210;
-      const y = depthFor(index), x = plate.offsetX || 0;
+      const y = depthFor(index), x = 0;
       ctx.fillStyle = plateColor(index);
       for (const [low, high] of [...gaps, [210, 210]]) {
         if (low > bottom) {
@@ -180,7 +181,7 @@
     function surface(polygon, offset, shade) {
       ctx.beginPath();
       polygonPath(ctx, polygon);
-      holes.forEach((hole) => polygonPath(ctx, holePoints(plate, hole, depthFor(index) + offset, w, h)));
+      holes.forEach((hole) => polygonPath(ctx, holePoints(hole, depthFor(index) + offset, w, h)));
       ctx.fillStyle = plateColor(index);
       ctx.fill("evenodd");
       if (shade) {
@@ -193,8 +194,8 @@
     const viewX = Math.sin(camera.yaw) * Math.cos(camera.pitch);
     const viewZ = Math.sin(camera.pitch);
     holes.forEach((hole) => {
-      const near = holePoints(plate, hole, depthFor(index) + nearOffset, w, h);
-      const far = holePoints(plate, hole, depthFor(index) + farOffset, w, h);
+      const near = holePoints(hole, depthFor(index) + nearOffset, w, h);
+      const far = holePoints(hole, depthFor(index) + farOffset, w, h);
       for (let i = 0; i < near.length; i++) {
         const angle = (i + .5) * 2 * Math.PI / near.length;
         if (Math.cos(angle) * viewX + Math.sin(angle) * viewZ >= 0) continue;
@@ -223,13 +224,19 @@
     ctx.lineCap = "round";
     ctx.strokeStyle = "#cf2929";
     ctx.fillStyle = "#cf2929";
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    if (head && Math.hypot(b.x - a.x, b.y - a.y) > 1) {
-      const angle = Math.atan2(b.y - a.y, b.x - a.x);
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    const headLength = head && length > 1 ? Math.min(18, length) : 0;
+    const ux = headLength ? (b.x - a.x) / length : 0, uy = headLength ? (b.y - a.y) / length : 0;
+    const base = { x: b.x - ux * headLength, y: b.y - uy * headLength };
+    // Le trait s'arrête à la base de la pointe, sinon son extrémité la dépasse.
+    if (headLength) ctx.lineCap = "butt";
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(base.x, base.y); ctx.stroke();
+    if (headLength) {
+      const half = headLength * .45;
       ctx.beginPath();
       ctx.moveTo(b.x, b.y);
-      ctx.lineTo(b.x - 13 * Math.cos(angle - .45), b.y - 13 * Math.sin(angle - .45));
-      ctx.lineTo(b.x - 13 * Math.cos(angle + .45), b.y - 13 * Math.sin(angle + .45));
+      ctx.lineTo(base.x - uy * half, base.y + ux * half);
+      ctx.lineTo(base.x + uy * half, base.y - ux * half);
       ctx.closePath(); ctx.fill();
     }
     ctx.restore();
@@ -243,7 +250,6 @@
     const ctx = canvas.getContext("2d"), w = rect.width, h = rect.height;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
-    platePolygons = [];
 
     const result = Model.pathsFor(plates);
     const sortedPaths = [...result.paths].sort((a, b) => b.crossed - a.crossed || b.clearance - a.clearance);
@@ -268,36 +274,17 @@
     });
     items.sort((a, b) => a.depth - b.depth).forEach((item) => item.draw());
   }
-  function pointInPolygon(point, poly) {
-    let inside = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const a = poly[i], b = poly[j];
-      if ((a.y > point.y) !== (b.y > point.y) &&
-          point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
-    }
-    return inside;
-  }
   const canvas = $("scene");
   canvas.addEventListener("pointerdown", (e) => {
     canvas.setPointerCapture(e.pointerId);
-    const rect = canvas.getBoundingClientRect();
-    const point = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    const hit = e.shiftKey && [...platePolygons].reverse().find((item) => pointInPolygon(point, item.poly));
-    dragStart = { x: e.clientX, y: e.clientY, plate: hit?.plate, offsetX: hit?.plate?.offsetX || 0 };
+    dragStart = { x: e.clientX, y: e.clientY };
   });
   canvas.addEventListener("pointermove", (e) => {
     if (!dragStart) return;
     const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
-    if (dragStart.plate) {
-      const rect = canvas.getBoundingClientRect();
-      const scale = Math.min(rect.width / 1050, rect.height / 750) * camera.zoom;
-      dragStart.plate.offsetX = dragStart.offsetX + dx / (scale || 1);
-      updateStatus();
-    } else {
-      camera.yaw += dx * .008;
-      camera.pitch = Math.max(-1.3, Math.min(1.3, camera.pitch + dy * .008));
-      dragStart.x = e.clientX; dragStart.y = e.clientY;
-    }
+    camera.yaw += dx * .008;
+    camera.pitch = Math.max(-1.3, Math.min(1.3, camera.pitch + dy * .008));
+    dragStart = { x: e.clientX, y: e.clientY };
     draw();
   });
   canvas.addEventListener("pointerup", () => { dragStart = null; });
@@ -312,7 +299,6 @@
     scenario = scenarios.find((s) => s.id === e.target.value);
     loadScenario();
   });
-  $("couleurs").value = colorMode;
   $("couleurs").addEventListener("change", (e) => {
     colorMode = e.target.value; refresh();
   });
@@ -323,7 +309,7 @@
     const newPlate = {
       id: `plate-${Date.now()}-${i}`,
       name: I18n.langue() === "fr" ? `Nouvelle plaque ${i + 1}` : `New plate ${i + 1}`,
-      active: true, mode: "passante", offsetX: 0,
+      active: true, mode: "passante",
       holeSeed, holes: Model.defaultHoles(holeSeed, Math.random, plates[0]?.holes.slice(1)),
     };
     const updated = [...plates, newPlate];
@@ -341,5 +327,6 @@
     radio.addEventListener("change", () => { arrowMode = radio.value; draw(); });
   });
   new ResizeObserver(draw).observe(canvas.parentElement);
+  loadScenario();
   translate();
 })();
