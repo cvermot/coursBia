@@ -1,0 +1,40 @@
+:root { --gruyere: #dcbf76; --gruyere-trou: #eef1f5; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.plaques-page { flex: 1 1 auto; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
+.exemple-bea { margin: 0; padding: 6px 10px; border-left: 6px solid #1f3a5f; color: #445; }
+.espace-3d { flex: 1 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.barre-outils { flex: 0 0 auto; }
+.barre-outils .ligne { margin: 2px 0; }
+.fleches { border: 0; margin: 0; padding: 0; }
+.fleches legend { float: left; margin-right: 14px; font-weight: bold; }
+.choix-fleches { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.choix-fleches label { white-space: nowrap; }
+.statut-chemin { position: absolute; top: 8px; left: 8px; max-width: min(420px, calc(100% - 16px)); padding: 4px 7px; border-radius: 4px; background: #ffffffed; color: #1c5a86; font-weight: bold; pointer-events: none; }
+.cadre-3d { position: relative; flex: 1 1 0; min-height: 260px; overflow: hidden; padding: 0; background: #fff; touch-action: none; }
+#scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; }
+#scene:active { cursor: grabbing; }
+.aide-camera { position: absolute; right: 8px; bottom: 8px; padding: 4px 7px; border-radius: 4px; background: #ffffffd9; font-size: 12px; pointer-events: none; }
+.panneau-plaques { flex: 0 0 480px; width: 480px; min-height: 0; overflow: auto; }
+.entete-panneau { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.entete-panneau h2 { margin: 0; }
+.liste-vide { color: #556; padding: 12px 4px; }
+.choix-couleurs { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+.table-defilement { overflow-x: auto; }
+.table-plaques { width: 100%; border-collapse: collapse; font-size: 12px; }
+.table-plaques th, .table-plaques td { padding: 5px 3px; border-bottom: 1px solid #e3e8ef; text-align: center; }
+.table-plaques th:nth-child(3) { text-align: left; }
+.table-plaques th { color: #445; font-weight: 600; }
+.ligne-plaque.inactive .nom-plaque, .ligne-plaque.inactive .pastille-plaque { opacity: .5; }
+.ligne-plaque.cible-deplacement { outline: 2px dashed #1f3a5f; outline-offset: -2px; }
+.ordre-plaques { white-space: nowrap; }
+.ordre-plaques button { padding: 1px 3px; }
+.ordre-plaques .poignee { border: 0; background: transparent; cursor: grab; }
+.nom-plaque { width: 100%; min-width: 0; }
+.supprimer { color: #8b1d1d; padding: 1px 5px; }
+.pastille-plaque { display: inline-block; width: 20px; height: 20px; border: 1px solid #667; border-radius: 3px; background: var(--couleur); vertical-align: middle; }
+@media (max-width: 980px) {
+  body { display: block; height: auto; }
+  .plaques-page { display: block; }
+  .panneau-plaques { width: 100%; margin-top: 10px; }
+  .cadre-3d { height: 70vh; min-height: 430px; }
+}
