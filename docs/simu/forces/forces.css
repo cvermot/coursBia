@@ -37,6 +37,11 @@
 .legende-item.poids-normal { color: #b25900; }
 .legende-item.poids-longitudinal { color: #c0187a; }
 .legende-item.poids-normal::before, .legende-item.poids-longitudinal::before { border-top-style: dashed; }
+#ligne-portance, #ligne-verticale { color: #1769aa; }
+#ligne-poids { color: #c83434; }
+#ligne-poussee { color: #27834a; }
+#ligne-trainee { color: #4e5866; }
+#ligne-centripete { color: #8052a8; }
 #ligne-poids-normal { color: #b25900; }
 #ligne-poids-longitudinal { color: #c0187a; }
 .legende-item.poussee { color: #27834a; }
