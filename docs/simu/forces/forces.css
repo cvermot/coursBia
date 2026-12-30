@@ -22,7 +22,9 @@
 #scene .centripete text, #scene .centripete path { fill: #8052a8; }
 #scene .composantes line { stroke: #8052a8; stroke-width: 2.5; stroke-dasharray: 6 5; }
 #scene .composantes #composante-verticale { stroke: #1769aa; }
-#scene .composantes[hidden], #scene .vecteur[hidden] { display: none; }
+#scene .decomposition #triangle-poids { fill: #7cd3f7; fill-opacity: .45; }
+#scene .decomposition #projections { fill: none; stroke: #a63c3c; stroke-width: 1.5; stroke-dasharray: 3 3; }
+#scene .decomposition[hidden], #scene .composantes[hidden], #scene .vecteur[hidden] { display: none; }
 #scene .centre { fill: #26303a; stroke: #fff; stroke-width: 2; }
 .legende { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 8px; }
 .legende-item { display: inline-flex; align-items: center; gap: 6px; }

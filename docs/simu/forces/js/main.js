@@ -23,13 +23,13 @@
     select.value = selected;
   }
 
-  function setArrow(id, x, y, label, dx = 10, dy = -8) {
+  function setArrow(id, x, y, label, dx = 10, dy = -8, origin = CENTER) {
     const group = $(id);
     const line = group.querySelector("line");
     const head = group.querySelector("path");
     const text = group.querySelector("text");
-    const x2 = CENTER.x + x * SCALE;
-    const y2 = CENTER.y + y * SCALE;
+    const x2 = origin.x + x * SCALE;
+    const y2 = origin.y + y * SCALE;
     const length = Math.hypot(x, y) * SCALE;
     const headLength = Math.min(10, length);
     const ux = length ? x * SCALE / length : 0;
@@ -37,6 +37,8 @@
     const baseX = x2 - ux * headLength;
     const baseY = y2 - uy * headLength;
     const halfWidth = headLength * 0.45;
+    line.setAttribute("x1", origin.x);
+    line.setAttribute("y1", origin.y);
     line.setAttribute("x2", baseX);
     line.setAttribute("y2", baseY);
     head.setAttribute("d", `M ${x2} ${y2} L ${baseX - uy * halfWidth} ${baseY + ux * halfWidth} L ${baseX + uy * halfWidth} ${baseY - ux * halfWidth} Z`);
@@ -44,6 +46,33 @@
     text.setAttribute("y", y2 + dy);
     text.textContent = label;
     text.setAttribute("text-anchor", dx < 0 ? "end" : "start");
+  }
+
+  // W = W⊥ + W∥ : W∥ joint la pointe de W⊥ à celle de W.
+  function dessinerDecomposition(portance, poids) {
+    const point = (x, y) => ({ x: CENTER.x + x * SCALE, y: CENTER.y + y * SCALE });
+    const normal = point(-portance.x, -portance.y);
+    const total = point(poids.x, poids.y);
+    const longitudinal = { x: poids.x + portance.x, y: poids.y + portance.y };
+    const plane = scenario.mode === "plane";
+    $("decomposition").toggleAttribute("hidden", angle === 0);
+    $("vecteur-poids-longitudinal").toggleAttribute("hidden", angle === 0);
+    $("triangle-poids").setAttribute("d", `M ${CENTER.x} ${CENTER.y} L ${normal.x} ${normal.y} L ${total.x} ${total.y} Z`);
+
+    if (plane) {
+      // Sans traction, W∥ peut partir du centre, à l'opposé de la traînée.
+      const tip = point(longitudinal.x, longitudinal.y);
+      $("projections").setAttribute("d", `M ${normal.x} ${normal.y} L ${total.x} ${total.y} L ${tip.x} ${tip.y}`);
+      setArrow("vecteur-poids-longitudinal", longitudinal.x, longitudinal.y, "W∥", -12, 16);
+    } else {
+      // Depuis le centre, W∥ se superposerait à T ou D.
+      $("projections").setAttribute("d", "");
+      setArrow("vecteur-poids-longitudinal", longitudinal.x, longitudinal.y, "W∥", 0, 0, normal);
+      const text = $("vecteur-poids-longitudinal").querySelector("text");
+      text.setAttribute("x", (normal.x + total.x) / 2);
+      text.setAttribute("y", total.y + 40);
+      text.setAttribute("text-anchor", "middle");
+    }
   }
 
   function afficherLigne(id, visible) {
@@ -78,6 +107,7 @@
     setArrow("vecteur-poids", poids.x, poids.y, "W", portance.x < 0 ? -12 : 12, 22);
     setArrow("vecteur-poussee", tangent.x * result.poussee, tangent.y * result.poussee, "T", -12, -8);
     setArrow("vecteur-trainee", -tangent.x * result.trainee, -tangent.y * result.trainee, "D", 12, 18);
+    dessinerDecomposition(portance, poids);
 
     afficherLigne("ligne-poussee", true);
     afficherLigne("ligne-trainee", result.trainee > 0);
@@ -117,6 +147,8 @@
     $("vecteur-poussee").toggleAttribute("hidden", true);
     $("vecteur-trainee").toggleAttribute("hidden", true);
     $("vecteur-poids-normal").toggleAttribute("hidden", true);
+    $("vecteur-poids-longitudinal").toggleAttribute("hidden", true);
+    $("decomposition").toggleAttribute("hidden", true);
     $("legende-poids-normal").hidden = true;
     $("legende-poussee").hidden = true;
     $("legende-trainee").hidden = true;

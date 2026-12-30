@@ -68,6 +68,30 @@ test("la composante normale du poids est opposée à la portance et masquée en 
   assert.equal(el("legende-poids-normal").hidden, true);
 });
 
+test("W⊥ et W∥ décomposent le poids, W∥ s'opposant à la traînée en vol plané", () => {
+  const el = demarrer();
+  const numbers = (id) => el(id).attributes.d.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi).map(Number);
+  const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+  for (const [mode, angle] of [["trajectoire", 25], ["trajectoire", -25], ["plane", -15]]) {
+    el.scenario(mode);
+    el.angle(angle);
+    const [x, y] = numbers("vecteur-poids-longitudinal path");
+    const [nx, ny] = numbers("vecteur-poids-normal path");
+    const [wx, wy] = numbers("vecteur-poids path");
+    const { x1, y1 } = el("vecteur-poids-longitudinal line").attributes;
+    close(x - x1, wx - nx);
+    close(y - y1, wy - ny);
+    if (mode === "plane") {
+      const [dx, dy] = numbers("vecteur-trainee path");
+      close(x - 350, 350 - dx);
+      close(y - 210, 210 - dy);
+    }
+  }
+  el.scenario("virage");
+  assert.ok("hidden" in el("vecteur-poids-longitudinal").attributes);
+  assert.ok("hidden" in el("decomposition").attributes);
+});
+
 test("les virages sont symétriques et les forces hors du plan sont masquées", () => {
   const el = demarrer();
   el.scenario("virage");
