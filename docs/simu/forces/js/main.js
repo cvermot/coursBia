@@ -103,6 +103,7 @@
     $("legende-poussee").hidden = result.poussee <= 0;
     $("legende-trainee").hidden = result.trainee <= 0;
     $("legende-centripete").hidden = true;
+    $("legende-verticale").hidden = true;
     setArrow("vecteur-portance", portance.x, portance.y, "L", portance.x < 0 ? -12 : 12, -8);
     setArrow("vecteur-poids-normal", -portance.x, -portance.y, "W⊥", portance.x > 0 ? -12 : 12, 20);
     setArrow("vecteur-poids", poids.x, poids.y, "W", portance.x < 0 ? -12 : 12, 22);
@@ -155,6 +156,7 @@
     $("legende-poussee").hidden = true;
     $("legende-trainee").hidden = true;
     $("legende-centripete").hidden = false;
+    $("legende-verticale").hidden = angle === 0;
     $("vecteur-centripete").toggleAttribute("hidden", angle === 0);
     $("composantes").toggleAttribute("hidden", angle === 0);
     $("composante-verticale").setAttribute("x2", CENTER.x);

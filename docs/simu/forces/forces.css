@@ -23,7 +23,7 @@
 #scene .trainee text, #scene .trainee path { fill: #4e5866; }
 #scene .centripete text, #scene .centripete path { fill: #8052a8; }
 #scene .composantes line { stroke: #8052a8; stroke-width: 2.5; stroke-dasharray: 6 5; }
-#scene .composantes #composante-verticale { stroke: #1769aa; }
+#scene .composantes #composante-verticale { stroke: #00838f; }
 #scene .decomposition #triangle-poids { fill: #7cd3f7; fill-opacity: .45; }
 #scene .decomposition #projections { fill: none; stroke: #6b7480; stroke-width: 1.5; stroke-dasharray: 3 3; }
 #scene .decomposition[hidden], #scene .composantes[hidden], #scene .vecteur[hidden] { display: none; }
@@ -37,7 +37,9 @@
 .legende-item.poids-normal { color: #b25900; }
 .legende-item.poids-longitudinal { color: #c0187a; }
 .legende-item.poids-normal::before, .legende-item.poids-longitudinal::before { border-top-style: dashed; }
-#ligne-portance, #ligne-verticale { color: #1769aa; }
+#ligne-portance { color: #1769aa; }
+#ligne-verticale, .legende-item.verticale { color: #00838f; }
+.legende-item.verticale::before { border-top-style: dashed; }
 #ligne-poids { color: #c83434; }
 #ligne-poussee { color: #27834a; }
 #ligne-trainee { color: #4e5866; }
