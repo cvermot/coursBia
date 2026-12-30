@@ -45,6 +45,11 @@
       "presentation": true,
       "toRelease": true
     },
+	{
+      "file": "seance08_EtudeVolStabilise",
+      "presentation": true,
+      "toRelease": false
+    },
     {
       "file": "seance08_Atmosphere",
       "presentation": true,
@@ -75,10 +80,5 @@
       "presentation": true,
       "toRelease": false
     },
-    {
-      "file": "seance13_EtudeVolStabilise",
-      "presentation": true,
-      "toRelease": false
-    }
   ]
 }
