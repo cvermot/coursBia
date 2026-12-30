@@ -49,7 +49,6 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Simulation : la polaire](./polaireAile.html) ([Source](https://pedagogie.ac-montpellier.fr/activite-geogebra-comprendre-la-polaire-dun-avion))
 - [Simulation : construction de la polaire à partir du Cx et du Cz](./polaireCxCz.html) ([Source](https://pedagogie.ac-montpellier.fr/activite-geogebra-comprendre-la-construction-de-la-polaire))
 - [Simulation : écoulement de l'air autour d'un profil (incidence, décollement, portance et traînée)](./soufflerie/index.html)
-- [Simulation : modèle des plaques de Reason](./plaques/index.html)
 - [Vidéo : la sustentation](https://www.youtube.com/watch?v=0b9NqYUM0M4&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=52&pp=iAQB)
 - [Vidéo : étude de l'air en mouvement autour d'un objet](https://www.youtube.com/watch?v=hJaDxiKBEk0&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=51&pp=iAQB)
 - [Vidéo : profil de l'aile](https://www.youtube.com/watch?v=W-fp0Vj62RU&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=50&pp=iAQB0gcJCYcKAYcqIYzv)
@@ -166,6 +165,11 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 ## Histoire
 [Cette frise chronologique](https://cdn.knightlab.com/libs/timeline3/latest/embed/index.html?source=v2%3A2PACX-1vQpziSx6DY9NLxldx55-WNCgafX8OYs1XLyDbkpa3kRWNCnPB6y3ivKcjEG8N7cALtehugZ7MG9yt71&font=Default&lang=fr&hash_bookmark=true&initial_zoom=2&width=100%25&height=650#event-premier-vol-dun-avion) donne des repères utiles pour la partie histoire. 
 
+#Simulateurs
+- [Simulation : modèle des plaques de Reason](./simu/plaques/index.html)
+- [Simulation : écoulement de l'air autour d'un profil (incidence, décollement, portance et traînée)](./soufflerie/index.html)
+- [Simulation : radionavigation : VOR et NDB](./radionav/index.html)
+- [Simulation : approche aux instruments : l'ILS](./radionav/index.html)
 
 # Ressources externes
 
@@ -188,6 +192,7 @@ L'aéroclub de Montendre met à disposition ses cours BIA très bien conçus :
 
 ## Réviser
 - [Annales-BIA](https://annales-bia.fr/) : historique des QCM des examens BIA depuis 1996. Les QCM depuis 2015 sont particulièrement intéressants car conformes au programme en vigueur.
+- Application BIA Quiz : toutes les annales sur ton téléphone : [sur l'App Store pour iPhone](https://apps.apple.com/fr/app/bia-quiz/id979045912) et [sur Play Store pour  Android](https://play.google.com/store/apps/details?id=com.creappi.projet.biaquiz&hl=fr)
 
 # À propos
 Pour toute question ou suggestion, vous pouvez me contacter à l'adresse : <img src="./assets/images/biaVermot.svg" alt="email, contactez moi" width="80"/>
