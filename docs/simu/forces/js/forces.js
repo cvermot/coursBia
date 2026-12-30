@@ -4,27 +4,24 @@
   const REFERENCE_AXIAL_FORCE = 0.25;
 
   function verifierAngle(angle, maximum, nom) {
-    if (!Number.isFinite(angle) || angle < 0 || angle > maximum) {
-      throw new RangeError(`${nom} must be between 0 and ${maximum} degrees`);
+    if (!Number.isFinite(angle) || Math.abs(angle) > maximum) {
+      throw new RangeError(`${nom} must be between -${maximum} and ${maximum} degrees`);
     }
     return (angle * Math.PI) / 180;
   }
 
-  function forcesTrajectoire(angle, mode) {
+  function forcesTrajectoire(angle) {
     const radians = verifierAngle(angle, MAX_PATH_ANGLE, "Path angle");
-    if (mode !== "montee" && mode !== "descente") {
-      throw new RangeError("Mode must be montee or descente");
-    }
     const sin = Math.sin(radians);
     const portance = Math.cos(radians);
-    const trainee = mode === "montee" ? REFERENCE_AXIAL_FORCE : REFERENCE_AXIAL_FORCE + sin;
-    const poussee = mode === "montee" ? trainee + sin : REFERENCE_AXIAL_FORCE;
+    const trainee = REFERENCE_AXIAL_FORCE + Math.max(0, -sin);
+    const poussee = REFERENCE_AXIAL_FORCE + Math.max(0, sin);
     return {
-      angleSigne: mode === "montee" ? angle : -angle,
+      angleSigne: angle,
       poids: 1,
       portance,
       poidsNormal: portance,
-      poidsLongitudinal: sin,
+      poidsLongitudinal: Math.abs(sin),
       poussee,
       trainee,
     };

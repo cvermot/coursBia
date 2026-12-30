@@ -69,9 +69,10 @@
     <section class="boite commandes">
       <h2 data-i18n="settings">Réglages</h2>
       <label class="reglage-angle" for="angle"><span id="angle-label" data-i18n="pathAngle">Angle de trajectoire γ</span>
-        <input id="angle" type="range" min="0" max="35" step="1" value="12">
+        <input id="angle" type="range" min="-35" max="35" step="1" value="0">
         <output id="angle-value" for="angle"></output>
       </label>
+      <div class="extremites-angle" aria-hidden="true"><span id="angle-gauche"></span><span id="angle-droite"></span></div>
       <p id="resultat" class="resultat" role="status" aria-live="polite"></p>
     </section>
   </section>

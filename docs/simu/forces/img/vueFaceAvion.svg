@@ -26,11 +26,11 @@
        spreadMethod="pad"
        id="linearGradient20">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop19" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop20" />
     </linearGradient>
@@ -44,11 +44,11 @@
        spreadMethod="pad"
        id="linearGradient25">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop24" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop25" />
     </linearGradient>
@@ -62,11 +62,11 @@
        spreadMethod="pad"
        id="linearGradient30">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop29" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop30" />
     </linearGradient>
@@ -81,11 +81,11 @@
        spreadMethod="pad"
        id="radialGradient32">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop31" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop32" />
     </radialGradient>
@@ -99,15 +99,15 @@
        spreadMethod="pad"
        id="linearGradient35">
       <stop
-         style="stop-opacity:1;stop-color:#6d6e71 icc-color(sRGB IEC61966-2.1, 0.42744446, 0.43136597, 0.44313049);"
+         style="stop-opacity:1;stop-color:#6d6e71;"
          offset="0"
          id="stop33" />
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0.494385"
          id="stop34" />
       <stop
-         style="stop-opacity:1;stop-color:#6d6e71 icc-color(sRGB IEC61966-2.1, 0.42744446, 0.43136597, 0.44313049);"
+         style="stop-opacity:1;stop-color:#6d6e71;"
          offset="1"
          id="stop35" />
     </linearGradient>
@@ -121,19 +121,19 @@
        spreadMethod="pad"
        id="linearGradient39">
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0"
          id="stop36" />
       <stop
-         style="stop-opacity:1;stop-color:#ed1c24 icc-color(sRGB IEC61966-2.1, 0.92939758, 0.10980225, 0.14117432);"
+         style="stop-opacity:1;stop-color:#ed1c24;"
          offset="0.5"
          id="stop37" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0.98877"
          id="stop38" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="1"
          id="stop39" />
     </linearGradient>
@@ -147,15 +147,15 @@
        spreadMethod="pad"
        id="linearGradient42">
       <stop
-         style="stop-opacity:1;stop-color:#40337a icc-color(sRGB IEC61966-2.1, 0.25097656, 0.19999695, 0.47842407);"
+         style="stop-opacity:1;stop-color:#40337a;"
          offset="0"
          id="stop40" />
       <stop
-         style="stop-opacity:1;stop-color:#22469d icc-color(sRGB IEC61966-2.1, 0.1333313, 0.27450562, 0.61567688);"
+         style="stop-opacity:1;stop-color:#22469d;"
          offset="0.522476"
          id="stop41" />
       <stop
-         style="stop-opacity:1;stop-color:#40337a icc-color(sRGB IEC61966-2.1, 0.25097656, 0.19999695, 0.47842407);"
+         style="stop-opacity:1;stop-color:#40337a;"
          offset="1"
          id="stop42" />
     </linearGradient>
@@ -170,11 +170,11 @@
        spreadMethod="pad"
        id="radialGradient44">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop43" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop44" />
     </radialGradient>
@@ -188,15 +188,15 @@
        spreadMethod="pad"
        id="linearGradient47">
       <stop
-         style="stop-opacity:1;stop-color:#6d6e71 icc-color(sRGB IEC61966-2.1, 0.42744446, 0.43136597, 0.44313049);"
+         style="stop-opacity:1;stop-color:#6d6e71;"
          offset="0"
          id="stop45" />
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0.494385"
          id="stop46" />
       <stop
-         style="stop-opacity:1;stop-color:#6d6e71 icc-color(sRGB IEC61966-2.1, 0.42744446, 0.43136597, 0.44313049);"
+         style="stop-opacity:1;stop-color:#6d6e71;"
          offset="1"
          id="stop47" />
     </linearGradient>
@@ -210,19 +210,19 @@
        spreadMethod="pad"
        id="linearGradient51">
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0"
          id="stop48" />
       <stop
-         style="stop-opacity:1;stop-color:#ed1c24 icc-color(sRGB IEC61966-2.1, 0.92939758, 0.10980225, 0.14117432);"
+         style="stop-opacity:1;stop-color:#ed1c24;"
          offset="0.5"
          id="stop49" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0.98877"
          id="stop50" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="1"
          id="stop51" />
     </linearGradient>
@@ -236,15 +236,15 @@
        spreadMethod="pad"
        id="linearGradient54">
       <stop
-         style="stop-opacity:1;stop-color:#40337a icc-color(sRGB IEC61966-2.1, 0.25097656, 0.19999695, 0.47842407);"
+         style="stop-opacity:1;stop-color:#40337a;"
          offset="0"
          id="stop52" />
       <stop
-         style="stop-opacity:1;stop-color:#22469d icc-color(sRGB IEC61966-2.1, 0.1333313, 0.27450562, 0.61567688);"
+         style="stop-opacity:1;stop-color:#22469d;"
          offset="0.522476"
          id="stop53" />
       <stop
-         style="stop-opacity:1;stop-color:#40337a icc-color(sRGB IEC61966-2.1, 0.25097656, 0.19999695, 0.47842407);"
+         style="stop-opacity:1;stop-color:#40337a;"
          offset="1"
          id="stop54" />
     </linearGradient>
@@ -259,11 +259,11 @@
        spreadMethod="pad"
        id="radialGradient56">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop55" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop56" />
     </radialGradient>
@@ -277,15 +277,15 @@
        spreadMethod="pad"
        id="linearGradient59">
       <stop
-         style="stop-opacity:1;stop-color:#6d6e71 icc-color(sRGB IEC61966-2.1, 0.42744446, 0.43136597, 0.44313049);"
+         style="stop-opacity:1;stop-color:#6d6e71;"
          offset="0"
          id="stop57" />
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0.494385"
          id="stop58" />
       <stop
-         style="stop-opacity:1;stop-color:#6d6e71 icc-color(sRGB IEC61966-2.1, 0.42744446, 0.43136597, 0.44313049);"
+         style="stop-opacity:1;stop-color:#6d6e71;"
          offset="1"
          id="stop59" />
     </linearGradient>
@@ -299,19 +299,19 @@
        spreadMethod="pad"
        id="linearGradient63">
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0"
          id="stop60" />
       <stop
-         style="stop-opacity:1;stop-color:#ed1c24 icc-color(sRGB IEC61966-2.1, 0.92939758, 0.10980225, 0.14117432);"
+         style="stop-opacity:1;stop-color:#ed1c24;"
          offset="0.5"
          id="stop61" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0.98877"
          id="stop62" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="1"
          id="stop63" />
     </linearGradient>
@@ -325,15 +325,15 @@
        spreadMethod="pad"
        id="linearGradient66">
       <stop
-         style="stop-opacity:1;stop-color:#40337a icc-color(sRGB IEC61966-2.1, 0.25097656, 0.19999695, 0.47842407);"
+         style="stop-opacity:1;stop-color:#40337a;"
          offset="0"
          id="stop64" />
       <stop
-         style="stop-opacity:1;stop-color:#22469d icc-color(sRGB IEC61966-2.1, 0.1333313, 0.27450562, 0.61567688);"
+         style="stop-opacity:1;stop-color:#22469d;"
          offset="0.522476"
          id="stop65" />
       <stop
-         style="stop-opacity:1;stop-color:#40337a icc-color(sRGB IEC61966-2.1, 0.25097656, 0.19999695, 0.47842407);"
+         style="stop-opacity:1;stop-color:#40337a;"
          offset="1"
          id="stop66" />
     </linearGradient>
@@ -347,11 +347,11 @@
        spreadMethod="pad"
        id="linearGradient68">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop67" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop68" />
     </linearGradient>
@@ -365,11 +365,11 @@
        spreadMethod="pad"
        id="linearGradient70">
       <stop
-         style="stop-opacity:1;stop-color:#22469d icc-color(sRGB IEC61966-2.1, 0.1333313, 0.27450562, 0.61567688);"
+         style="stop-opacity:1;stop-color:#22469d;"
          offset="0"
          id="stop69" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop70" />
     </linearGradient>
@@ -383,15 +383,15 @@
        spreadMethod="pad"
        id="linearGradient73">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop71" />
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0.247192"
          id="stop72" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop73" />
     </linearGradient>
@@ -405,15 +405,15 @@
        spreadMethod="pad"
        id="linearGradient76">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop74" />
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0.247192"
          id="stop75" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop76" />
     </linearGradient>
@@ -427,15 +427,15 @@
        spreadMethod="pad"
        id="linearGradient79">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop77" />
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0.247192"
          id="stop78" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop79" />
     </linearGradient>
@@ -449,11 +449,11 @@
        spreadMethod="pad"
        id="linearGradient81">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop80" />
       <stop
-         style="stop-opacity:1;stop-color:#2d408f icc-color(sRGB IEC61966-2.1, 0.1764679, 0.25097656, 0.56077576);"
+         style="stop-opacity:1;stop-color:#2d408f;"
          offset="1"
          id="stop81" />
     </linearGradient>
@@ -467,15 +467,15 @@
        spreadMethod="pad"
        id="linearGradient84">
       <stop
-         style="stop-opacity:1;stop-color:#ed1c24 icc-color(sRGB IEC61966-2.1, 0.92939758, 0.10980225, 0.14117432);"
+         style="stop-opacity:1;stop-color:#ed1c24;"
          offset="0"
          id="stop82" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0.98877"
          id="stop83" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="1"
          id="stop84" />
     </linearGradient>
@@ -489,11 +489,11 @@
        spreadMethod="pad"
        id="linearGradient86">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop85" />
       <stop
-         style="stop-opacity:1;stop-color:#2d408f icc-color(sRGB IEC61966-2.1, 0.1764679, 0.25097656, 0.56077576);"
+         style="stop-opacity:1;stop-color:#2d408f;"
          offset="1"
          id="stop86" />
     </linearGradient>
@@ -507,15 +507,15 @@
        spreadMethod="pad"
        id="linearGradient89">
       <stop
-         style="stop-opacity:1;stop-color:#ed1c24 icc-color(sRGB IEC61966-2.1, 0.92939758, 0.10980225, 0.14117432);"
+         style="stop-opacity:1;stop-color:#ed1c24;"
          offset="0"
          id="stop87" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0.98877"
          id="stop88" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="1"
          id="stop89" />
     </linearGradient>
@@ -529,15 +529,15 @@
        spreadMethod="pad"
        id="linearGradient92">
       <stop
-         style="stop-opacity:1;stop-color:#86888a icc-color(sRGB IEC61966-2.1, 0.52548218, 0.5333252, 0.54116821);"
+         style="stop-opacity:1;stop-color:#86888a;"
          offset="0"
          id="stop90" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="0.550003"
          id="stop91" />
       <stop
-         style="stop-opacity:1;stop-color:#86888a icc-color(sRGB IEC61966-2.1, 0.52548218, 0.5333252, 0.54116821);"
+         style="stop-opacity:1;stop-color:#86888a;"
          offset="1"
          id="stop92" />
     </linearGradient>
@@ -552,15 +552,15 @@
        spreadMethod="pad"
        id="radialGradient95">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop93" />
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0.134827"
          id="stop94" />
       <stop
-         style="stop-opacity:1;stop-color:#58595b icc-color(sRGB IEC61966-2.1, 0.34509277, 0.34901428, 0.3568573);"
+         style="stop-opacity:1;stop-color:#58595b;"
          offset="1"
          id="stop95" />
     </radialGradient>
@@ -617,11 +617,11 @@
        spreadMethod="pad"
        id="radialGradient109">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop108" />
       <stop
-         style="stop-opacity:1;stop-color:#77787b icc-color(sRGB IEC61966-2.1, 0.46665955, 0.47058105, 0.48234558);"
+         style="stop-opacity:1;stop-color:#77787b;"
          offset="1"
          id="stop109" />
     </radialGradient>
@@ -635,11 +635,11 @@
        spreadMethod="pad"
        id="linearGradient111">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop110" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop111" />
     </linearGradient>
@@ -653,11 +653,11 @@
        spreadMethod="pad"
        id="linearGradient113">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop112" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop113" />
     </linearGradient>
@@ -671,23 +671,23 @@
        spreadMethod="pad"
        id="linearGradient118">
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="0"
          id="stop114" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0.235962"
          id="stop115" />
       <stop
-         style="stop-opacity:1;stop-color:#ed1c24 icc-color(sRGB IEC61966-2.1, 0.92939758, 0.10980225, 0.14117432);"
+         style="stop-opacity:1;stop-color:#ed1c24;"
          offset="0.528091"
          id="stop116" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0.752808"
          id="stop117" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop118" />
     </linearGradient>
@@ -701,23 +701,23 @@
        spreadMethod="pad"
        id="linearGradient123">
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="0"
          id="stop119" />
       <stop
-         style="stop-opacity:1;stop-color:#40337a icc-color(sRGB IEC61966-2.1, 0.25097656, 0.19999695, 0.47842407);"
+         style="stop-opacity:1;stop-color:#40337a;"
          offset="0.280899"
          id="stop120" />
       <stop
-         style="stop-opacity:1;stop-color:#22469d icc-color(sRGB IEC61966-2.1, 0.1333313, 0.27450562, 0.61567688);"
+         style="stop-opacity:1;stop-color:#22469d;"
          offset="0.544937"
          id="stop121" />
       <stop
-         style="stop-opacity:1;stop-color:#40337a icc-color(sRGB IEC61966-2.1, 0.25097656, 0.19999695, 0.47842407);"
+         style="stop-opacity:1;stop-color:#40337a;"
          offset="0.769669"
          id="stop122" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop123" />
     </linearGradient>
@@ -731,11 +731,11 @@
        spreadMethod="pad"
        id="linearGradient125">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop124" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop125" />
     </linearGradient>
@@ -749,11 +749,11 @@
        spreadMethod="pad"
        id="linearGradient127">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop126" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop127" />
     </linearGradient>
@@ -767,11 +767,11 @@
        spreadMethod="pad"
        id="linearGradient129">
       <stop
-         style="stop-opacity:1;stop-color:#ffffff icc-color(sRGB IEC61966-2.1, 1, 1, 1);"
+         style="stop-opacity:1;stop-color:#ffffff;"
          offset="0"
          id="stop128" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop129" />
     </linearGradient>
@@ -786,15 +786,15 @@
        spreadMethod="pad"
        id="radialGradient132">
       <stop
-         style="stop-opacity:1;stop-color:#ed1c24 icc-color(sRGB IEC61966-2.1, 0.92939758, 0.10980225, 0.14117432);"
+         style="stop-opacity:1;stop-color:#ed1c24;"
          offset="0"
          id="stop130" />
       <stop
-         style="stop-opacity:1;stop-color:#942923 icc-color(sRGB IEC61966-2.1, 0.5803833, 0.16078186, 0.13725281);"
+         style="stop-opacity:1;stop-color:#942923;"
          offset="0.60112"
          id="stop131" />
       <stop
-         style="stop-opacity:1;stop-color:#000000 icc-color(sRGB IEC61966-2.1, 0, 0, 0);"
+         style="stop-opacity:1;stop-color:#000000;"
          offset="1"
          id="stop132" />
     </radialGradient>

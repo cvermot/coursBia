@@ -1,0 +1,79 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const Model = require("../docs/simu/forces/js/forces.js");
+const I18n = require("../docs/simu/forces/js/translations.js");
+const scenarios = require("../docs/simu/forces/scenarios/scenarios.js");
+
+function demarrer(hash = "") {
+  const elements = new Map();
+  function element(id) {
+    if (!elements.has(id)) {
+      elements.set(id, {
+        id, style: {}, value: "", attributes: {}, listeners: {},
+        setAttribute(name, value) { this.attributes[name] = String(value); },
+        toggleAttribute(name, force) { if (force) this.attributes[name] = ""; else delete this.attributes[name]; },
+        querySelector(selector) { return element(`${id} ${selector}`); },
+        addEventListener(type, fn) { this.listeners[type] = fn; },
+        replaceChildren() {},
+      });
+    }
+    return elements.get(id);
+  }
+  const document = { getElementById: element, querySelectorAll: () => [], documentElement: {} };
+  const location = { hash };
+  const window = { ForcesVol: Model, ForcesI18n: { ...I18n, appliquer() {} }, FORCES_SCENARIOS: scenarios };
+  const source = fs.readFileSync("docs/simu/forces/js/main.js", "utf8");
+  vm.runInNewContext(source, {
+    document, window, location, navigator: { language: "fr-FR" },
+    history: { replaceState() {} },
+    Option: class { constructor(text, value) { this.text = text; this.value = value; } },
+  });
+  element.angle = (value) => element("angle").listeners.input({ target: { value: String(value) } });
+  element.scenario = (value) => element("scenario").listeners.change({ target: { value } });
+  return element;
+}
+
+test("en vue latérale, descente et montée orientent la poussée et la silhouette dans le bon sens", () => {
+  const el = demarrer();
+  assert.equal(el("angle").min, -35);
+  assert.equal(el("angle").max, 35);
+  el.angle(-20);
+  assert.match(el("avion").style.transform, /rotate\(-20deg\)/);
+  assert.ok(Number(el("vecteur-poussee line").attributes.y2) > 210);
+  assert.match(el("resultat").textContent, /Descente/);
+  el.angle(20);
+  assert.match(el("avion").style.transform, /rotate\(20deg\)/);
+  assert.ok(Number(el("vecteur-poussee line").attributes.x2) < 350);
+  assert.ok(Number(el("vecteur-poussee line").attributes.y2) < 210);
+  assert.match(el("point-cle").textContent, /inférieure/);
+});
+
+test("les virages sont symétriques et les forces hors du plan sont masquées", () => {
+  const el = demarrer();
+  el.scenario("virage");
+  assert.equal(el("angle").min, -70);
+  assert.equal(el("angle").max, 70);
+  assert.ok("hidden" in el("vecteur-poussee").attributes);
+  assert.ok("hidden" in el("vecteur-trainee").attributes);
+  assert.ok("hidden" in el("vecteur-centripete").attributes);
+  el.angle(-60);
+  assert.match(el("resultat").textContent, /gauche/);
+  assert.ok(Number(el("vecteur-centripete line").attributes.x2) > 350);
+  assert.match(el("avion").style.transform, /rotate\(60deg\)/);
+  assert.ok(!("hidden" in el("vecteur-centripete").attributes));
+  el.angle(60);
+  assert.match(el("resultat").textContent, /droite/);
+  assert.ok(Number(el("vecteur-centripete line").attributes.x2) < 350);
+  assert.match(el("avion").style.transform, /rotate\(-60deg\)/);
+  assert.equal(el("valeur-portance").textContent, "2,00 W");
+  el.scenario("trajectoire");
+  assert.ok(!("hidden" in el("vecteur-poussee").attributes));
+  assert.ok("hidden" in el("vecteur-centripete").attributes);
+});
+
+test("les anciens liens montée et descente restent fonctionnels", () => {
+  assert.equal(demarrer("#montee")("angle").value, 12);
+  assert.equal(demarrer("#descente")("angle").value, -12);
+});

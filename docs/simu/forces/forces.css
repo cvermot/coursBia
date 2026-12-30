@@ -8,11 +8,16 @@
 #scene .trajectoire { stroke: #9aa7b6; stroke-width: 2; stroke-dasharray: 8 7; }
 #scene .vecteur line { stroke-width: 4; stroke-linecap: round; }
 #scene .vecteur text { font: bold 16px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
-#scene .portance line, #scene .portance text { stroke: #1769aa; fill: #1769aa; }
-#scene .poids line, #scene .poids text { stroke: #c83434; fill: #c83434; }
-#scene .poussee line, #scene .poussee text { stroke: #27834a; fill: #27834a; }
-#scene .trainee line, #scene .trainee text { stroke: #4e5866; fill: #4e5866; }
-#scene .centripete line, #scene .centripete text { stroke: #8052a8; fill: #8052a8; }
+#scene .portance line { stroke: #1769aa; }
+#scene .poids line { stroke: #c83434; }
+#scene .poussee line { stroke: #27834a; }
+#scene .trainee line { stroke: #4e5866; }
+#scene .centripete line { stroke: #8052a8; }
+#scene .portance text { fill: #1769aa; }
+#scene .poids text { fill: #c83434; }
+#scene .poussee text { fill: #27834a; }
+#scene .trainee text { fill: #4e5866; }
+#scene .centripete text { fill: #8052a8; }
 #scene .composantes line { stroke: #8052a8; stroke-width: 2.5; stroke-dasharray: 6 5; }
 #scene .composantes #composante-verticale { stroke: #1769aa; }
 #scene .composantes[hidden], #scene .vecteur[hidden] { display: none; }
@@ -29,6 +34,7 @@
 .commandes h2 { margin: 0 0 6px; font-size: 15px; }
 .reglage-angle { display: grid; grid-template-columns: auto minmax(100px, 1fr) 4em; align-items: center; gap: 8px; }
 .reglage-angle input { width: 100%; }
+.extremites-angle { display: flex; justify-content: space-between; gap: 8px; color: #556; font-size: 12px; }
 .reglage-angle output, .valeurs dd { font-variant-numeric: tabular-nums; font-weight: 700; }
 .resultat { margin: 8px 0 0; font-weight: 700; }
 .panneau-forces { flex: 0 1 390px; width: min(100%, 390px); display: flex; flex-direction: column; gap: 10px; }
