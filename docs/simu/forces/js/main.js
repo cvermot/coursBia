@@ -97,6 +97,7 @@
     $("composantes").toggleAttribute("hidden", true);
     $("vecteur-poids-normal").toggleAttribute("hidden", angle === 0);
     $("legende-poids-normal").hidden = false;
+    $("legende-poids-longitudinal").hidden = angle === 0;
     $("vecteur-poussee").toggleAttribute("hidden", result.poussee <= 0);
     $("vecteur-trainee").toggleAttribute("hidden", result.trainee <= 0);
     $("legende-poussee").hidden = result.poussee <= 0;
@@ -150,6 +151,7 @@
     $("vecteur-poids-longitudinal").toggleAttribute("hidden", true);
     $("decomposition").toggleAttribute("hidden", true);
     $("legende-poids-normal").hidden = true;
+    $("legende-poids-longitudinal").hidden = true;
     $("legende-poussee").hidden = true;
     $("legende-trainee").hidden = true;
     $("legende-centripete").hidden = false;

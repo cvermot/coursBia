@@ -10,20 +10,22 @@
 #scene .vecteur text { font: bold 16px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 #scene .portance line { stroke: #1769aa; }
 #scene .poids line { stroke: #c83434; }
-#scene .poids-normal line { stroke: #a63c3c; stroke-dasharray: 6 5; }
+#scene .poids-normal line { stroke: #d46a00; stroke-dasharray: 6 5; }
+#scene .poids-longitudinal line { stroke: #c0187a; stroke-dasharray: 6 5; }
 #scene .poussee line { stroke: #27834a; }
 #scene .trainee line { stroke: #4e5866; }
 #scene .centripete line { stroke: #8052a8; }
 #scene .portance text, #scene .portance path { fill: #1769aa; }
 #scene .poids text, #scene .poids path { fill: #c83434; }
-#scene .poids-normal text, #scene .poids-normal path { fill: #a63c3c; }
+#scene .poids-normal text, #scene .poids-normal path { fill: #d46a00; }
+#scene .poids-longitudinal text, #scene .poids-longitudinal path { fill: #c0187a; }
 #scene .poussee text, #scene .poussee path { fill: #27834a; }
 #scene .trainee text, #scene .trainee path { fill: #4e5866; }
 #scene .centripete text, #scene .centripete path { fill: #8052a8; }
 #scene .composantes line { stroke: #8052a8; stroke-width: 2.5; stroke-dasharray: 6 5; }
 #scene .composantes #composante-verticale { stroke: #1769aa; }
 #scene .decomposition #triangle-poids { fill: #7cd3f7; fill-opacity: .45; }
-#scene .decomposition #projections { fill: none; stroke: #a63c3c; stroke-width: 1.5; stroke-dasharray: 3 3; }
+#scene .decomposition #projections { fill: none; stroke: #6b7480; stroke-width: 1.5; stroke-dasharray: 3 3; }
 #scene .decomposition[hidden], #scene .composantes[hidden], #scene .vecteur[hidden] { display: none; }
 #scene .centre { fill: #26303a; stroke: #fff; stroke-width: 2; }
 .legende { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 8px; }
@@ -32,8 +34,11 @@
 .legende-item::before { content: ""; width: 18px; border-top: 3px solid currentColor; }
 .legende-item.portance { color: #1769aa; }
 .legende-item.poids { color: #c83434; }
-.legende-item.poids-normal { color: #a63c3c; }
-.legende-item.poids-normal::before { border-top-style: dashed; }
+.legende-item.poids-normal { color: #b25900; }
+.legende-item.poids-longitudinal { color: #c0187a; }
+.legende-item.poids-normal::before, .legende-item.poids-longitudinal::before { border-top-style: dashed; }
+#ligne-poids-normal { color: #b25900; }
+#ligne-poids-longitudinal { color: #c0187a; }
 .legende-item.poussee { color: #27834a; }
 .legende-item.trainee { color: #4e5866; }
 .legende-item.centripete { color: #8052a8; }
