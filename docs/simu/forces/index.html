@@ -18,6 +18,7 @@
       <strong data-i18n="usage">Utilisation</strong>
       <p data-i18n="helpUse"></p>
       <p data-i18n="helpFlight"></p>
+      <p data-i18n="helpGlide"></p>
       <p data-i18n="helpTurn"></p>
       <p data-i18n="helpModel"></p>
       <strong data-i18n="courses">Cours</strong>
@@ -38,23 +39,16 @@
         <svg id="scene" viewBox="0 0 700 410" role="img" aria-labelledby="scene-title scene-description">
         <title id="scene-title" data-i18n="sceneTitle">Forces appliquées à l’avion</title>
         <desc id="scene-description" data-i18n="sceneDescription">Silhouette d’avion et vecteurs des forces, à l’échelle relative du poids.</desc>
-        <defs>
-          <marker id="fleche-portance" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#1769aa"></path></marker>
-          <marker id="fleche-poids" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#c83434"></path></marker>
-          <marker id="fleche-poussee" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#27834a"></path></marker>
-          <marker id="fleche-trainee" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#4e5866"></path></marker>
-          <marker id="fleche-centripete" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#8052a8"></path></marker>
-        </defs>
         <path id="trajectoire" class="trajectoire" d="M80 210 H620"></path>
         <g id="composantes" class="composantes">
           <line id="composante-verticale" x1="350" y1="210" x2="350" y2="210"></line>
           <line id="composante-centripete" x1="350" y1="210" x2="350" y2="210"></line>
         </g>
-        <g id="vecteur-portance" class="vecteur portance"><line x1="350" y1="210" x2="350" y2="210" marker-end="url(#fleche-portance)"></line><text x="350" y="210">L</text></g>
-        <g id="vecteur-poids" class="vecteur poids"><line x1="350" y1="210" x2="350" y2="210" marker-end="url(#fleche-poids)"></line><text x="350" y="210">W</text></g>
-        <g id="vecteur-poussee" class="vecteur poussee"><line x1="350" y1="210" x2="350" y2="210" marker-end="url(#fleche-poussee)"></line><text x="350" y="210">T</text></g>
-        <g id="vecteur-trainee" class="vecteur trainee"><line x1="350" y1="210" x2="350" y2="210" marker-end="url(#fleche-trainee)"></line><text x="350" y="210">D</text></g>
-        <g id="vecteur-centripete" class="vecteur centripete"><line x1="350" y1="210" x2="350" y2="210" marker-end="url(#fleche-centripete)"></line><text x="350" y="210">Fc</text></g>
+        <g id="vecteur-portance" class="vecteur portance"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">L</text></g>
+        <g id="vecteur-poids" class="vecteur poids"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">W</text></g>
+        <g id="vecteur-poussee" class="vecteur poussee"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">T</text></g>
+        <g id="vecteur-trainee" class="vecteur trainee"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">D</text></g>
+        <g id="vecteur-centripete" class="vecteur centripete"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">Fc</text></g>
         <circle cx="350" cy="210" r="4" class="centre"></circle>
         </svg>
       </div>
@@ -91,6 +85,7 @@
         <div id="ligne-verticale"><dt data-i18n="verticalLift">Composante verticale de la portance</dt><dd id="valeur-verticale"></dd></div>
         <div id="ligne-centripete"><dt data-i18n="centripetal">Force centripète</dt><dd id="valeur-centripete"></dd></div>
         <div id="ligne-facteur"><dt data-i18n="loadFactor">Facteur de charge n</dt><dd id="valeur-facteur"></dd></div>
+        <div id="ligne-finesse"><dt data-i18n="glideRatio">Finesse L/D</dt><dd id="valeur-finesse"></dd></div>
       </dl>
     </section>
     <section class="boite" id="explication">

@@ -12,6 +12,17 @@
       },
     },
     {
+      id: "plane",
+      mode: "plane",
+      angle: -6,
+      silhouette: "laterale",
+      nom: { fr: "Descente en vol plané", en: "Steady glide" },
+      description: {
+        fr: "Sans poussée et à vitesse constante, le poids fournit la composante qui équilibre la traînée. Faites varier la pente pour observer la finesse.",
+        en: "Without thrust and at constant speed, weight provides the component that balances drag. Change the descent angle to observe the glide ratio.",
+      },
+    },
+    {
       id: "virage",
       mode: "virage",
       angle: 0,

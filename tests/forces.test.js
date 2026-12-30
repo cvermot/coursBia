@@ -19,6 +19,19 @@ test("en descente stabilisée, la poussée et le poids le long de la trajectoire
   assert.equal(forces.portance, forces.poidsNormal);
 });
 
+test("en vol plané stabilisé la poussée est nulle et la finesse suit la pente", () => {
+  const doux = Forces.forcesPlane(-6);
+  const fort = Forces.forcesPlane(-30);
+  assert.equal(doux.poussee, 0);
+  assert.equal(doux.trainee, doux.poidsLongitudinal);
+  assert.ok(doux.portance < doux.poids);
+  assert.ok(Math.abs(doux.finesse - 1 / Math.tan(Math.PI / 30)) < 1e-12);
+  assert.ok(doux.finesse > fort.finesse);
+  assert.throws(() => Forces.forcesPlane(0), RangeError);
+  assert.throws(() => Forces.forcesPlane(1), RangeError);
+  assert.throws(() => Forces.forcesPlane(-36), RangeError);
+});
+
 test("à ±60 degrés d'inclinaison, la portance vaut 2 W et la force centripète change de sens", () => {
   for (const angle of [-60, 60]) {
     const forces = Forces.forcesVirage(angle);
@@ -46,9 +59,9 @@ test("les paramètres hors domaine sont rejetés dans les deux sens", () => {
   assert.throws(() => Forces.forcesVirage(71), RangeError);
 });
 
-test("les deux vues démarrent avec leur curseur centré et des traductions complètes", () => {
+test("les vues ont leurs valeurs initiales et des traductions complètes", () => {
   assert.deepEqual(scenarios.map((scenario) => [scenario.id, scenario.angle]), [
-    ["trajectoire", 0], ["virage", 0],
+    ["trajectoire", 0], ["plane", -6], ["virage", 0],
   ]);
   for (const scenario of scenarios) {
     assert.ok(scenario.nom.fr && scenario.nom.en);

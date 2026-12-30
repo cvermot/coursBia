@@ -27,6 +27,25 @@
     };
   }
 
+  function forcesPlane(angle) {
+    const radians = verifierAngle(angle, MAX_PATH_ANGLE, "Glide angle");
+    if (angle >= 0) {
+      throw new RangeError("A steady unpowered glide requires a negative flight-path angle");
+    }
+    const portance = Math.cos(radians);
+    const trainee = -Math.sin(radians);
+    return {
+      angleSigne: angle,
+      poids: 1,
+      portance,
+      poidsNormal: portance,
+      poidsLongitudinal: trainee,
+      poussee: 0,
+      trainee,
+      finesse: portance / trainee,
+    };
+  }
+
   function forcesVirage(inclinaison) {
     const radians = verifierAngle(inclinaison, MAX_BANK_ANGLE, "Bank angle");
     const verticale = 1;
@@ -47,6 +66,7 @@
     MAX_BANK_ANGLE,
     REFERENCE_AXIAL_FORCE,
     forcesTrajectoire,
+    forcesPlane,
     forcesVirage,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;

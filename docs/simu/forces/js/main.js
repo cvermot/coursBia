@@ -26,11 +26,20 @@
   function setArrow(id, x, y, label, dx = 10, dy = -8) {
     const group = $(id);
     const line = group.querySelector("line");
+    const head = group.querySelector("path");
     const text = group.querySelector("text");
     const x2 = CENTER.x + x * SCALE;
     const y2 = CENTER.y + y * SCALE;
-    line.setAttribute("x2", x2);
-    line.setAttribute("y2", y2);
+    const length = Math.hypot(x, y) * SCALE;
+    const headLength = Math.min(10, length);
+    const ux = length ? x * SCALE / length : 0;
+    const uy = length ? y * SCALE / length : 0;
+    const baseX = x2 - ux * headLength;
+    const baseY = y2 - uy * headLength;
+    const halfWidth = headLength * 0.45;
+    line.setAttribute("x2", baseX);
+    line.setAttribute("y2", baseY);
+    head.setAttribute("d", `M ${x2} ${y2} L ${baseX - uy * halfWidth} ${baseY + ux * halfWidth} L ${baseX + uy * halfWidth} ${baseY - ux * halfWidth} Z`);
     text.setAttribute("x", x2 + dx);
     text.setAttribute("y", y2 + dy);
     text.textContent = label;
@@ -59,7 +68,7 @@
     $("composantes").toggleAttribute("hidden", true);
     $("vecteur-poussee").toggleAttribute("hidden", result.poussee <= 0);
     $("vecteur-trainee").toggleAttribute("hidden", result.trainee <= 0);
-    $("legende-poussee").hidden = false;
+    $("legende-poussee").hidden = result.poussee <= 0;
     $("legende-trainee").hidden = result.trainee <= 0;
     $("legende-centripete").hidden = true;
     setArrow("vecteur-portance", portance.x, portance.y, "L", portance.x < 0 ? -12 : 12, -8);
@@ -67,7 +76,7 @@
     setArrow("vecteur-poussee", tangent.x * result.poussee, tangent.y * result.poussee, "T", -12, -8);
     setArrow("vecteur-trainee", -tangent.x * result.trainee, -tangent.y * result.trainee, "D", 12, 18);
 
-    afficherLigne("ligne-poussee", result.poussee > 0);
+    afficherLigne("ligne-poussee", true);
     afficherLigne("ligne-trainee", result.trainee > 0);
     afficherLigne("ligne-poids-normal", true);
     afficherLigne("ligne-poids-longitudinal", angle !== 0);
@@ -77,18 +86,21 @@
     afficherLigne("ligne-verticale", false);
     afficherLigne("ligne-centripete", false);
     afficherLigne("ligne-facteur", false);
+    afficherLigne("ligne-finesse", scenario.mode === "plane");
     mettreValeur("valeur-portance", result.portance, formatLift);
     mettreValeur("valeur-poids", result.poids);
     mettreValeur("valeur-poussee", result.poussee);
     mettreValeur("valeur-trainee", result.trainee);
     mettreValeur("valeur-poids-normal", result.poidsNormal);
     mettreValeur("valeur-poids-longitudinal", result.poidsLongitudinal);
+    if (scenario.mode === "plane") $("valeur-finesse").textContent = format(result.finesse);
 
     const lift = formatLift(result.portance);
     $("point-cle").textContent = result.portance < 1 - 1e-9
       ? I18n.t("liftBelowWeight").replace("{lift}", lift)
       : I18n.t("liftEqualsWeight");
-    $("resultat").textContent = angle > 0 ? I18n.t("climbResult").replace("{lift}", `${lift} W`)
+    $("resultat").textContent = scenario.mode === "plane" ? I18n.t("glideResult")
+      : angle > 0 ? I18n.t("climbResult").replace("{lift}", `${lift} W`)
       : angle < 0 ? I18n.t("descentResult") : I18n.t("levelResult");
   }
 
@@ -123,6 +135,7 @@
     afficherLigne("ligne-verticale", true);
     afficherLigne("ligne-centripete", true);
     afficherLigne("ligne-facteur", true);
+    afficherLigne("ligne-finesse", false);
     mettreValeur("valeur-portance", result.portance, formatLift);
     mettreValeur("valeur-poids", result.poids);
     mettreValeur("valeur-verticale", result.verticale);
@@ -139,20 +152,20 @@
     $("description").textContent = scenario.description[I18n.langue()];
     const maximum = scenario.mode === "virage" ? Model.MAX_BANK_ANGLE : Model.MAX_PATH_ANGLE;
     $("angle").min = -maximum;
-    $("angle").max = maximum;
+    $("angle").max = scenario.mode === "plane" ? -1 : maximum;
     $("angle").value = angle;
     $("angle-value").textContent = `${angle}°`;
     const direction = scenario.mode === "virage"
       ? angle > 0 ? "turnRight" : angle < 0 ? "turnLeft" : "wingsLevel"
       : angle > 0 ? "climb" : angle < 0 ? "descent" : "level";
     $("angle").setAttribute("aria-valuetext", `${I18n.t(direction)}, ${angle}°`);
-    $("angle-gauche").textContent = I18n.t(scenario.mode === "virage" ? "turnLeft" : "descent");
-    $("angle-droite").textContent = I18n.t(scenario.mode === "virage" ? "turnRight" : "climb");
+    $("angle-gauche").textContent = I18n.t(scenario.mode === "virage" ? "turnLeft" : scenario.mode === "plane" ? "steepGlide" : "descent");
+    $("angle-droite").textContent = I18n.t(scenario.mode === "virage" ? "turnRight" : scenario.mode === "plane" ? "shallowGlide" : "climb");
     $("angle-label").textContent = I18n.t(scenario.mode === "virage" ? "bankAngle" : "pathAngle");
     if (scenario.mode === "virage") {
       dessinerVirage(Model.forcesVirage(angle));
     } else {
-      dessinerTrajectoire(Model.forcesTrajectoire(angle));
+      dessinerTrajectoire(scenario.mode === "plane" ? Model.forcesPlane(angle) : Model.forcesTrajectoire(angle));
     }
     history.replaceState(null, "", `#${scenario.id}`);
   }

@@ -73,6 +73,35 @@ test("les virages sont symétriques et les forces hors du plan sont masquées", 
   assert.ok("hidden" in el("vecteur-centripete").attributes);
 });
 
+test("la vue planée masque la poussée et montre la finesse sans autoriser le palier", () => {
+  const el = demarrer();
+  el.scenario("plane");
+  assert.equal(el("angle").min, -35);
+  assert.equal(el("angle").max, -1);
+  assert.equal(el("angle").value, -6);
+  assert.ok("hidden" in el("vecteur-poussee").attributes);
+  assert.equal(el("ligne-poussee").hidden, false);
+  assert.equal(el("valeur-poussee").textContent, "0,00 W");
+  assert.equal(el("ligne-finesse").hidden, false);
+  assert.equal(el("valeur-finesse").textContent, "9,51");
+  el.angle(-30);
+  assert.equal(el("valeur-finesse").textContent, "1,73");
+  el.scenario("virage");
+  assert.equal(el("ligne-finesse").hidden, true);
+});
+
+test("le trait des flèches s'arrête à la base de la pointe", () => {
+  const el = demarrer();
+  el.angle(-30);
+  const line = el("vecteur-trainee line").attributes;
+  const path = el("vecteur-trainee path").attributes.d;
+  const points = path.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi).map(Number);
+  const [tipX, tipY, leftX, leftY, rightX, rightY] = points;
+  assert.ok(Math.abs(Number(line.x2) - (leftX + rightX) / 2) < 1e-10);
+  assert.ok(Math.abs(Number(line.y2) - (leftY + rightY) / 2) < 1e-10);
+  assert.ok(Math.hypot(tipX - Number(line.x2), tipY - Number(line.y2)) > 0);
+});
+
 test("les anciens liens montée et descente restent fonctionnels", () => {
   assert.equal(demarrer("#montee")("angle").value, 12);
   assert.equal(demarrer("#descente")("angle").value, -12);

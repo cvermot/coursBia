@@ -6,18 +6,18 @@
 #avion { position: absolute; z-index: 1; left: 50%; top: 51.2%; width: 34%; height: 24%; object-fit: contain; transform: translate(-50%, -50%); transform-origin: center; }
 #scene { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; background: transparent; }
 #scene .trajectoire { stroke: #9aa7b6; stroke-width: 2; stroke-dasharray: 8 7; }
-#scene .vecteur line { stroke-width: 4; stroke-linecap: round; }
+#scene .vecteur line { stroke-width: 4; stroke-linecap: butt; }
 #scene .vecteur text { font: bold 16px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 #scene .portance line { stroke: #1769aa; }
 #scene .poids line { stroke: #c83434; }
 #scene .poussee line { stroke: #27834a; }
 #scene .trainee line { stroke: #4e5866; }
 #scene .centripete line { stroke: #8052a8; }
-#scene .portance text { fill: #1769aa; }
-#scene .poids text { fill: #c83434; }
-#scene .poussee text { fill: #27834a; }
-#scene .trainee text { fill: #4e5866; }
-#scene .centripete text { fill: #8052a8; }
+#scene .portance text, #scene .portance path { fill: #1769aa; }
+#scene .poids text, #scene .poids path { fill: #c83434; }
+#scene .poussee text, #scene .poussee path { fill: #27834a; }
+#scene .trainee text, #scene .trainee path { fill: #4e5866; }
+#scene .centripete text, #scene .centripete path { fill: #8052a8; }
 #scene .composantes line { stroke: #8052a8; stroke-width: 2.5; stroke-dasharray: 6 5; }
 #scene .composantes #composante-verticale { stroke: #1769aa; }
 #scene .composantes[hidden], #scene .vecteur[hidden] { display: none; }
