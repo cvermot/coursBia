@@ -45,7 +45,7 @@
       "presentation": true,
       "toRelease": true
     },
-	{
+    {
       "file": "seance08_EtudeVolStabilise",
       "presentation": true,
       "toRelease": false
@@ -79,6 +79,6 @@
       "file": "seance12_Histoire",
       "presentation": true,
       "toRelease": false
-    },
+    }
   ]
 }
