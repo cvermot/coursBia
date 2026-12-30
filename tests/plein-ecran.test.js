@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const script = fs.readFileSync(require("node:path").join(__dirname, "../docs/radionav/js/plein-ecran.js"), "utf8");
+const script = fs.readFileSync(require("node:path").join(__dirname, "../docs/simu/js/plein-ecran.js"), "utf8");
 
 function demarrer({ tactile = false, pleinEcran = false, api = false } = {}) {
   const conseil = { hidden: true };

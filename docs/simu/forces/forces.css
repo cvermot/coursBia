@@ -10,11 +10,13 @@
 #scene .vecteur text { font: bold 16px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
 #scene .portance line { stroke: #1769aa; }
 #scene .poids line { stroke: #c83434; }
+#scene .poids-normal line { stroke: #a63c3c; stroke-dasharray: 6 5; }
 #scene .poussee line { stroke: #27834a; }
 #scene .trainee line { stroke: #4e5866; }
 #scene .centripete line { stroke: #8052a8; }
 #scene .portance text, #scene .portance path { fill: #1769aa; }
 #scene .poids text, #scene .poids path { fill: #c83434; }
+#scene .poids-normal text, #scene .poids-normal path { fill: #a63c3c; }
 #scene .poussee text, #scene .poussee path { fill: #27834a; }
 #scene .trainee text, #scene .trainee path { fill: #4e5866; }
 #scene .centripete text, #scene .centripete path { fill: #8052a8; }
@@ -28,6 +30,8 @@
 .legende-item::before { content: ""; width: 18px; border-top: 3px solid currentColor; }
 .legende-item.portance { color: #1769aa; }
 .legende-item.poids { color: #c83434; }
+.legende-item.poids-normal { color: #a63c3c; }
+.legende-item.poids-normal::before { border-top-style: dashed; }
 .legende-item.poussee { color: #27834a; }
 .legende-item.trainee { color: #4e5866; }
 .legende-item.centripete { color: #8052a8; }
@@ -45,6 +49,22 @@
 .valeurs dd { margin: 0; white-space: nowrap; }
 .valeurs > div[hidden] { display: none; }
 #point-cle { margin: 0; }
+#conseil-plein-ecran { position: fixed; z-index: 20; top: 55px; left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 4px; background: #1f3a5f; color: white; text-align: center; pointer-events: none; }
+#conseil-plein-ecran[hidden] { display: none; }
+
+@media (min-width: 1000px) and (min-height: 600px) {
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; }
+  .forces-page { flex: 1 1 auto; min-height: 0; flex-wrap: nowrap; align-items: stretch; gap: 8px; padding: 8px; }
+  .scene-colonne { flex: 1 1 0; min-height: 0; gap: 6px; }
+  .description { padding: 4px 10px; }
+  .scene-boite { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+  .scene-zone { flex: 1 1 0; width: 100%; min-height: 0; display: grid; place-items: center; container-type: size; }
+  .cadre-scene { width: min(100cqw, calc(100cqh * 70 / 41)); }
+  .legende { flex: 0 0 auto; align-self: stretch; padding-top: 4px; }
+  .commandes { flex: 0 0 auto; }
+  .panneau-forces { flex: 0 0 min(30vw, 390px); width: auto; min-height: 0; overflow-y: auto; }
+}
 
 @media (max-width: 750px) {
   .panneau-forces { flex-basis: 100%; width: 100%; }

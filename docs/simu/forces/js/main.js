@@ -66,13 +66,16 @@
     $("trajectoire").setAttribute("transform", `rotate(${result.angleSigne} ${CENTER.x} ${CENTER.y})`);
     $("vecteur-centripete").toggleAttribute("hidden", true);
     $("composantes").toggleAttribute("hidden", true);
+    $("vecteur-poids-normal").toggleAttribute("hidden", angle === 0);
+    $("legende-poids-normal").hidden = false;
     $("vecteur-poussee").toggleAttribute("hidden", result.poussee <= 0);
     $("vecteur-trainee").toggleAttribute("hidden", result.trainee <= 0);
     $("legende-poussee").hidden = result.poussee <= 0;
     $("legende-trainee").hidden = result.trainee <= 0;
     $("legende-centripete").hidden = true;
     setArrow("vecteur-portance", portance.x, portance.y, "L", portance.x < 0 ? -12 : 12, -8);
-    setArrow("vecteur-poids", poids.x, poids.y, "W", 12, 22);
+    setArrow("vecteur-poids-normal", -portance.x, -portance.y, "W⊥", portance.x > 0 ? -12 : 12, 20);
+    setArrow("vecteur-poids", poids.x, poids.y, "W", portance.x < 0 ? -12 : 12, 22);
     setArrow("vecteur-poussee", tangent.x * result.poussee, tangent.y * result.poussee, "T", -12, -8);
     setArrow("vecteur-trainee", -tangent.x * result.trainee, -tangent.y * result.trainee, "D", 12, 18);
 
@@ -113,6 +116,8 @@
     $("trajectoire").style.display = "none";
     $("vecteur-poussee").toggleAttribute("hidden", true);
     $("vecteur-trainee").toggleAttribute("hidden", true);
+    $("vecteur-poids-normal").toggleAttribute("hidden", true);
+    $("legende-poids-normal").hidden = true;
     $("legende-poussee").hidden = true;
     $("legende-trainee").hidden = true;
     $("legende-centripete").hidden = false;

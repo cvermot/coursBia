@@ -50,6 +50,24 @@ test("en vue latérale, descente et montée orientent la poussée et la silhouet
   assert.match(el("point-cle").textContent, /inférieure/);
 });
 
+test("la composante normale du poids est opposée à la portance et masquée en virage", () => {
+  const el = demarrer();
+  assert.ok("hidden" in el("vecteur-poids-normal").attributes);
+  for (const [mode, angle] of [["trajectoire", 25], ["trajectoire", -25], ["plane", -15]]) {
+    el.scenario(mode);
+    el.angle(angle);
+    const tip = (id) => el(`${id} path`).attributes.d.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi).slice(0, 2).map(Number);
+    const lift = tip("vecteur-portance");
+    const normal = tip("vecteur-poids-normal");
+    assert.ok(!("hidden" in el("vecteur-poids-normal").attributes));
+    assert.ok(Math.abs((lift[0] - 350) + (normal[0] - 350)) < 1e-10);
+    assert.ok(Math.abs((lift[1] - 210) + (normal[1] - 210)) < 1e-10);
+  }
+  el.scenario("virage");
+  assert.ok("hidden" in el("vecteur-poids-normal").attributes);
+  assert.equal(el("legende-poids-normal").hidden, true);
+});
+
 test("les virages sont symétriques et les forces hors du plan sont masquées", () => {
   const el = demarrer();
   el.scenario("virage");
