@@ -1,0 +1,175 @@
+(function () {
+  const Model = window.ForcesVol;
+  const I18n = window.ForcesI18n;
+  const SCENARIOS = window.FORCES_SCENARIOS;
+  const $ = (id) => document.getElementById(id);
+  const CENTER = { x: 350, y: 210 };
+  const SCALE = 78;
+  const numberFormat = () => new Intl.NumberFormat(I18n.langue() === "fr" ? "fr-FR" : "en-GB", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const format = (v) => numberFormat().format(v);
+  let scenario = SCENARIOS[0];
+  let angle = scenario.angle;
+
+  function displayScenarioOptions() {
+    const select = $("scenario");
+    const selected = scenario.id;
+    select.replaceChildren(...SCENARIOS.map((item) => new Option(item.nom[I18n.langue()], item.id)));
+    select.value = selected;
+  }
+
+  function setArrow(id, x, y, label, dx = 10, dy = -8) {
+    const group = $(id);
+    const line = group.querySelector("line");
+    const text = group.querySelector("text");
+    const x2 = CENTER.x + x * SCALE;
+    const y2 = CENTER.y + y * SCALE;
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    text.setAttribute("x", x2 + dx);
+    text.setAttribute("y", y2 + dy);
+    text.textContent = label;
+    text.setAttribute("text-anchor", dx < 0 ? "end" : "start");
+  }
+
+  function afficherLigne(id, visible) {
+    $(id).hidden = !visible;
+  }
+
+  function mettreValeur(id, value) {
+    $(id).textContent = `${format(value)} W`;
+  }
+
+  function dessinerTrajectoire(result) {
+    const gamma = (result.angleSigne * Math.PI) / 180;
+    const tangent = { x: Math.cos(gamma), y: -Math.sin(gamma) };
+    const normale = { x: -Math.sin(gamma), y: -Math.cos(gamma) };
+    const poids = { x: 0, y: 1 };
+    const portance = { x: normale.x * result.portance, y: normale.y * result.portance };
+    $("avion").src = "img/vueLateraleAvion.svg";
+    $("avion").style.transform = `translate(-50%, -50%) rotate(${-result.angleSigne}deg)`;
+    $("trajectoire").style.display = "";
+    $("trajectoire").setAttribute("transform", `rotate(${-result.angleSigne} ${CENTER.x} ${CENTER.y})`);
+    $("vecteur-centripete").hidden = true;
+    $("composantes").hidden = true;
+    $("vecteur-poussee").hidden = result.poussee <= 0;
+    $("vecteur-trainee").hidden = result.trainee <= 0;
+    $("legende-poussee").hidden = false;
+    $("legende-trainee").hidden = result.trainee <= 0;
+    $("legende-centripete").hidden = true;
+    setArrow("vecteur-portance", portance.x, portance.y, "L", portance.x < 0 ? -12 : 12, -8);
+    setArrow("vecteur-poids", poids.x, poids.y, "W", 12, 22);
+    setArrow("vecteur-poussee", tangent.x * result.poussee, tangent.y * result.poussee, "T", 12, -8);
+    setArrow("vecteur-trainee", -tangent.x * result.trainee, -tangent.y * result.trainee, "D", -12, 18);
+
+    afficherLigne("ligne-poussee", result.poussee > 0);
+    afficherLigne("ligne-trainee", result.trainee > 0);
+    afficherLigne("ligne-poids-normal", true);
+    afficherLigne("ligne-poids-longitudinal", true);
+    $("ligne-poids-longitudinal").querySelector("dt").textContent = I18n.t(
+      scenario.mode === "montee" ? "alongWeightClimb" : "alongWeightDescent",
+    );
+    afficherLigne("ligne-verticale", false);
+    afficherLigne("ligne-centripete", false);
+    afficherLigne("ligne-facteur", false);
+    mettreValeur("valeur-portance", result.portance);
+    mettreValeur("valeur-poids", result.poids);
+    mettreValeur("valeur-poussee", result.poussee);
+    mettreValeur("valeur-trainee", result.trainee);
+    mettreValeur("valeur-poids-normal", result.poidsNormal);
+    mettreValeur("valeur-poids-longitudinal", result.poidsLongitudinal);
+
+    const lift = format(result.portance);
+    $("point-cle").textContent = result.portance < 1 - 1e-9
+      ? I18n.t("liftBelowWeight").replace("{lift}", lift)
+      : I18n.t("liftEqualsWeight");
+    $("resultat").textContent = scenario.mode === "montee"
+      ? I18n.t("climbResult").replace("{lift}", `${lift} W`)
+      : I18n.t("descentResult");
+  }
+
+  function dessinerVirage(result) {
+    const xLift = result.centripete;
+    const yLift = -result.verticale;
+    $("avion").src = "img/vueFaceAvion.svg";
+    $("avion").style.transform = `translate(-50%, -50%) rotate(${scenario.sensVirage === "gauche" ? -angle : angle}deg)`;
+    $("trajectoire").style.display = "none";
+    $("vecteur-poussee").hidden = true;
+    $("vecteur-trainee").hidden = true;
+    $("legende-poussee").hidden = true;
+    $("legende-trainee").hidden = true;
+    $("legende-centripete").hidden = false;
+    $("vecteur-centripete").hidden = false;
+    $("composantes").hidden = false;
+    $("composante-verticale").setAttribute("x2", CENTER.x);
+    $("composante-verticale").setAttribute("y2", CENTER.y - result.verticale * SCALE);
+    $("composante-centripete").setAttribute("x1", CENTER.x);
+    $("composante-centripete").setAttribute("y1", CENTER.y - result.verticale * SCALE);
+    $("composante-centripete").setAttribute("x2", CENTER.x + xLift * SCALE);
+    $("composante-centripete").setAttribute("y2", CENTER.y - result.verticale * SCALE);
+    setArrow("vecteur-portance", xLift, yLift, "L", 12, -8);
+    setArrow("vecteur-poids", 0, 1, "W", 12, 22);
+    setArrow("vecteur-centripete", xLift, 0, "Fc", 12, 20);
+
+    afficherLigne("ligne-poussee", false);
+    afficherLigne("ligne-trainee", false);
+    afficherLigne("ligne-poids-normal", false);
+    afficherLigne("ligne-poids-longitudinal", false);
+    afficherLigne("ligne-verticale", true);
+    afficherLigne("ligne-centripete", true);
+    afficherLigne("ligne-facteur", true);
+    mettreValeur("valeur-portance", result.portance);
+    mettreValeur("valeur-poids", result.poids);
+    mettreValeur("valeur-verticale", result.verticale);
+    mettreValeur("valeur-centripete", result.centripete);
+    $("valeur-facteur").textContent = `${format(result.facteurCharge)} g`;
+    $("point-cle").textContent = I18n.t("turnResult")
+      .replace("{lift}", format(result.portance))
+      .replace("{centripetal}", format(result.centripete));
+    $("resultat").textContent = I18n.t("turnStatus").replace("{factor}", format(result.facteurCharge));
+  }
+
+  function render() {
+    $("description").textContent = scenario.description[I18n.langue()];
+    $("angle").max = scenario.mode === "virage" ? Model.MAX_BANK_ANGLE : Model.MAX_PATH_ANGLE;
+    $("angle").value = angle;
+    $("angle-value").textContent = `${angle}°`;
+    $("angle-label").textContent = I18n.t(scenario.mode === "virage" ? "bankAngle" : "pathAngle");
+    if (scenario.mode === "virage") {
+      dessinerVirage(Model.forcesVirage(angle));
+    } else {
+      dessinerTrajectoire(Model.forcesTrajectoire(angle, scenario.mode));
+    }
+    history.replaceState(null, "", `#${scenario.id}`);
+  }
+
+  function traduirePage() {
+    I18n.definir($("langue").value);
+    document.documentElement.lang = I18n.langue();
+    I18n.appliquer();
+    displayScenarioOptions();
+    render();
+  }
+
+  $("scenario").addEventListener("change", (event) => {
+    scenario = SCENARIOS.find((item) => item.id === event.target.value) || SCENARIOS[0];
+    angle = scenario.angle;
+    render();
+  });
+  $("angle").addEventListener("input", (event) => {
+    angle = Number(event.target.value);
+    render();
+  });
+  $("langue").addEventListener("change", traduirePage);
+
+  $("langue").value = /^fr(?:-|$)/i.test(navigator.language) ? "fr" : "en";
+  I18n.definir($("langue").value);
+  const initial = SCENARIOS.find((item) => `#${item.id}` === location.hash) || SCENARIOS[0];
+  scenario = initial;
+  angle = initial.angle;
+  displayScenarioOptions();
+  $("scenario").value = scenario.id;
+  traduirePage();
+})();

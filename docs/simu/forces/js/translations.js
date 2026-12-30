@@ -1,0 +1,100 @@
+(function (root) {
+  const fr = {
+    pageTitle: "Forces en vol — Cours BIA",
+    title: "Forces en vol",
+    scenario: "Scénario",
+    help: "Aide et sources",
+    usage: "Utilisation",
+    helpUse: "Choisissez un cas puis faites varier l’angle avec le curseur. Les flèches et les valeurs se recalculent; toutes les forces sont exprimées en multiples du poids de l’avion.",
+    helpFlight: "En montée rectiligne uniforme, L = W·cos(γ) et T = D + W·sin(γ) : la portance équilibre seulement la composante normale du poids et est inférieure au poids total. Le modèle fixe la traînée de montée à D = 0,25 W. En descente stabilisée, D = T + W·sin(|γ|), avec une poussée illustrative T = 0,25 W.",
+    helpTurn: "En virage coordonné en palier, L = W/cos(φ). La composante verticale de L vaut W et sa composante horizontale vaut W·tan(φ), force centripète qui courbe la trajectoire. À 60°, la portance vaut 2 W et le facteur de charge 2.",
+    helpModel: "Modèle pédagogique idéalisé : angles et forces sont normalisés par le poids. Il ne calcule ni vitesse, ni rayon de virage, ni performances réelles; les forces axiales de référence servent à illustrer l’équilibre, elles ne sont pas universelles.",
+    courses: "Cours",
+    courseLinks: '<a href="https://brevet.initiation.aero/cours/permalink/chap-aero-portance.html">Portance</a> · <a href="../../index.html">Supports du cours BIA</a>',
+    sources: "Schémas de référence",
+    sourceLinks: '<a href="https://github.com/cvermot/coursBia/blob/main/04-Aerodynamique/img/forcesMontee.svg">Montée</a> · <a href="https://github.com/cvermot/coursBia/blob/main/04-Aerodynamique/img/forcesDescente.svg">Descente</a> · <a href="https://github.com/cvermot/coursBia/blob/main/04-Aerodynamique/img/virage60degres.pdf">Virage à 60°</a>',
+    diagram: "Diagramme des forces",
+    sceneTitle: "Forces appliquées à l’avion",
+    sceneDescription: "Silhouette d’avion et vecteurs des forces, à l’échelle relative du poids.",
+    lift: "Portance L",
+    weight: "Poids W",
+    thrust: "Poussée T",
+    drag: "Traînée D",
+    centripetal: "Force centripète Fc",
+    settings: "Réglages",
+    pathAngle: "Angle de trajectoire γ",
+    bankAngle: "Inclinaison φ",
+    values: "Valeurs relatives au poids",
+    normalization: "Poids W = 1,00 W",
+    normalWeight: "Composante normale du poids",
+    alongWeightClimb: "Composante du poids vers l’arrière",
+    alongWeightDescent: "Composante du poids vers l’avant",
+    verticalLift: "Composante verticale de la portance",
+    loadFactor: "Facteur de charge n",
+    keyPoint: "À retenir",
+    climbResult: "Montée rectiligne uniforme : les forces s’équilibrent. La portance vaut {lift} et le poids total 1,00 W.",
+    descentResult: "Descente rectiligne uniforme : poussée et composante du poids vers l’avant équilibrent la traînée.",
+    turnResult: "Virage coordonné en palier : L = {lift} W, dont 1,00 W vers le haut et {centripetal} W vers l’intérieur du virage.",
+    turnStatus: "Facteur de charge : n = {factor} g.",
+    liftBelowWeight: "La portance est inférieure au poids total : L = {lift} W < 1,00 W. Elle équilibre la composante normale du poids, W·cos(γ).",
+    liftEqualsWeight: "À trajectoire horizontale, L = W : la portance équilibre le poids.",
+  };
+
+  const en = {
+    pageTitle: "Forces in flight — BIA course",
+    title: "Forces in flight",
+    scenario: "Scenario",
+    help: "Help and sources",
+    usage: "How to use",
+    helpUse: "Choose a case and adjust the angle with the slider. Arrows and values update; all forces are expressed as multiples of the aircraft's weight.",
+    helpFlight: "In a steady straight climb, L = W·cos(γ) and T = D + W·sin(γ): lift balances only the normal component of weight and is less than total weight. The model sets climb drag to D = 0.25 W. In a steady descent, D = T + W·sin(|γ|), with illustrative thrust T = 0.25 W.",
+    helpTurn: "In a coordinated level turn, L = W/cos(φ). The vertical component of L is W and its horizontal component is W·tan(φ), the centripetal force that curves the flight path. At 60°, lift is 2 W and load factor is 2.",
+    helpModel: "Idealized teaching model: angles and forces are normalized by weight. It does not calculate speed, turn radius or real performance; the reference axial forces illustrate equilibrium and are not universal.",
+    courses: "Course",
+    courseLinks: '<a href="https://brevet.initiation.aero/cours/permalink/chap-aero-portance.html">Lift</a> · <a href="../../index.html">BIA course materials</a>',
+    sources: "Reference diagrams",
+    sourceLinks: '<a href="https://github.com/cvermot/coursBia/blob/main/04-Aerodynamique/img/forcesMontee.svg">Climb</a> · <a href="https://github.com/cvermot/coursBia/blob/main/04-Aerodynamique/img/forcesDescente.svg">Descent</a> · <a href="https://github.com/cvermot/coursBia/blob/main/04-Aerodynamique/img/virage60degres.pdf">60° turn</a>',
+    diagram: "Force diagram",
+    sceneTitle: "Forces acting on the aircraft",
+    sceneDescription: "Aircraft silhouette and force vectors, scaled relative to weight.",
+    lift: "Lift L",
+    weight: "Weight W",
+    thrust: "Thrust T",
+    drag: "Drag D",
+    centripetal: "Centripetal force Fc",
+    settings: "Settings",
+    pathAngle: "Flight-path angle γ",
+    bankAngle: "Bank angle φ",
+    values: "Values relative to weight",
+    normalization: "Weight W = 1.00 W",
+    normalWeight: "Normal component of weight",
+    alongWeightClimb: "Weight component backward along the path",
+    alongWeightDescent: "Weight component forward along the path",
+    verticalLift: "Vertical component of lift",
+    loadFactor: "Load factor n",
+    keyPoint: "Key point",
+    climbResult: "Steady straight climb: forces are balanced. Lift is {lift} and total weight is 1.00 W.",
+    descentResult: "Steady straight descent: thrust and the forward weight component balance drag.",
+    turnResult: "Coordinated level turn: L = {lift} W, with 1.00 W upward and {centripetal} W toward the inside of the turn.",
+    turnStatus: "Load factor: n = {factor} g.",
+    liftBelowWeight: "Lift is less than total weight: L = {lift} W < 1.00 W. It balances the normal component of weight, W·cos(γ).",
+    liftEqualsWeight: "With a horizontal flight path, L = W: lift balances weight.",
+  };
+
+  const dictionnaires = { fr, en };
+  let courante = "fr";
+  const I18n = {
+    definir(langue) { courante = dictionnaires[langue] ? langue : "fr"; },
+    langue: () => courante,
+    t(cle) { return dictionnaires[courante][cle] ?? dictionnaires.fr[cle] ?? cle; },
+    appliquer(racine = document) {
+      racine.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = I18n.t(el.dataset.i18n); });
+      racine.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = I18n.t(el.dataset.i18nHtml); });
+      racine.querySelectorAll("[data-i18n-aria-label]").forEach((el) => { el.setAttribute("aria-label", I18n.t(el.dataset.i18nAriaLabel)); });
+      document.title = I18n.t("pageTitle");
+    },
+    dictionnaires,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = I18n;
+  else root.ForcesI18n = I18n;
+})(typeof window !== "undefined" ? window : globalThis);
