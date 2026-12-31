@@ -1,9 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const Forces = require("../docs/simu/forces/js/forces.js");
-const I18n = require("../docs/simu/forces/js/translations.js");
-const scenarios = require("../docs/simu/forces/scenarios/scenarios.js");
+const Forces = require("../docs/simu/volStabilise/js/forces.js");
+const I18n = require("../docs/simu/volStabilise/js/translations.js");
+const scenarios = require("../docs/simu/volStabilise/scenarios/scenarios.js");
 
 test("en montée uniforme, la portance équilibre la composante normale du poids et reste sous W", () => {
   const forces = Forces.forcesTrajectoire(12);
@@ -75,9 +75,9 @@ test("les dictionnaires de traduction ont les mêmes clés", () => {
 
 test("les silhouettes gardent les couleurs du cours sans suffixes ICC incompatibles", () => {
   const side = "vueLateraleAvion.svg";
-  assert.deepEqual(fs.readFileSync(`docs/simu/forces/img/${side}`), fs.readFileSync(`04-Aerodynamique/img/${side}`));
+  assert.deepEqual(fs.readFileSync(`docs/simu/volStabilise/img/${side}`), fs.readFileSync(`04-Aerodynamique/img/${side}`));
   const face = "vueFaceAvion.svg";
   const original = fs.readFileSync(`04-Aerodynamique/img/${face}`, "utf8");
-  const published = fs.readFileSync(`docs/simu/forces/img/${face}`, "utf8");
+  const published = fs.readFileSync(`docs/simu/volStabilise/img/${face}`, "utf8");
   assert.equal(published, original.replace(/\s+icc-color\([^)]*\)/g, ""));
 });

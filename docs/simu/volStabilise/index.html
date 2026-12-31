@@ -40,7 +40,7 @@
         <img id="avion" alt="" aria-hidden="true">
         <svg id="scene" viewBox="70 46 560 328" role="img" aria-labelledby="scene-title scene-description">
         <title id="scene-title" data-i18n="sceneTitle">Forces appliquées à l’avion</title>
-        <desc id="scene-description" data-i18n="sceneDescription">Silhouette d’avion et vecteurs des forces, à l’échelle relative du poids.</desc>
+        <desc id="scene-description" data-i18n="sceneDescription">Silhouette d’avion et vecteurs à l’échelle relative du poids.</desc>
         <path id="trajectoire" class="trajectoire" d="M80 210 H620"></path>
         <g id="decomposition" class="decomposition"><path id="triangle-poids"></path><path id="projections"></path></g>
         <g id="composantes" class="composantes">
@@ -51,6 +51,7 @@
         <g id="vecteur-poids-longitudinal" class="vecteur poids-longitudinal"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">W∥</text></g>
         <g id="vecteur-portance" class="vecteur portance"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">L</text></g>
         <g id="vecteur-poids" class="vecteur poids"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">W</text></g>
+        <g id="vecteur-poids-apparent" class="vecteur poids-apparent" hidden><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">Wₐ</text></g>
         <g id="vecteur-poussee" class="vecteur poussee"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">T</text></g>
         <g id="vecteur-trainee" class="vecteur trainee"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">D</text></g>
         <g id="vecteur-centripete" class="vecteur centripete"><line x1="350" y1="210" x2="350" y2="210"></line><path></path><text x="350" y="210">Fc</text></g>
@@ -67,7 +68,9 @@
         <span id="legende-trainee" class="legende-item trainee" data-i18n="drag"></span>
         <span id="legende-verticale" class="legende-item verticale" data-i18n="verticalLift"></span>
         <span id="legende-centripete" class="legende-item centripete" data-i18n="centripetal"></span>
+        <span id="legende-poids-apparent" class="legende-item poids-apparent" data-i18n="apparentWeight" hidden></span>
       </div>
+      <p id="note-poids-apparent" class="note-poids-apparent" data-i18n="apparentWeightNote" hidden></p>
     </section>
     <section class="boite commandes">
       <h2 data-i18n="settings">Réglages</h2>
@@ -93,6 +96,7 @@
         <div id="ligne-poids-longitudinal"><dt data-i18n="alongWeightClimb">Composante du poids vers l’arrière</dt><dd id="valeur-poids-longitudinal"></dd></div>
         <div id="ligne-verticale"><dt data-i18n="verticalLift">Composante verticale de la portance</dt><dd id="valeur-verticale"></dd></div>
         <div id="ligne-centripete"><dt data-i18n="centripetal">Force centripète</dt><dd id="valeur-centripete"></dd></div>
+        <div id="ligne-poids-apparent" hidden><dt data-i18n="apparentWeight">Poids apparent Wₐ</dt><dd id="valeur-poids-apparent"></dd></div>
         <div id="ligne-facteur"><dt data-i18n="loadFactor">Facteur de charge n</dt><dd id="valeur-facteur"></dd></div>
         <div id="ligne-finesse"><dt data-i18n="glideRatio">Finesse L/D</dt><dd id="valeur-finesse"></dd></div>
       </dl>

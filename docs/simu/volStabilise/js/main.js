@@ -94,6 +94,9 @@
     $("trajectoire").style.display = "";
     $("trajectoire").setAttribute("transform", `rotate(${result.angleSigne} ${CENTER.x} ${CENTER.y})`);
     $("vecteur-centripete").toggleAttribute("hidden", true);
+    $("vecteur-poids-apparent").toggleAttribute("hidden", true);
+    $("legende-poids-apparent").hidden = true;
+    $("note-poids-apparent").hidden = true;
     $("composantes").toggleAttribute("hidden", true);
     $("vecteur-poids-normal").toggleAttribute("hidden", angle === 0);
     $("legende-poids-normal").hidden = false;
@@ -120,6 +123,7 @@
     );
     afficherLigne("ligne-verticale", false);
     afficherLigne("ligne-centripete", false);
+    afficherLigne("ligne-poids-apparent", false);
     afficherLigne("ligne-facteur", false);
     afficherLigne("ligne-finesse", scenario.mode === "plane");
     mettreValeur("valeur-portance", result.portance, formatLift);
@@ -156,6 +160,9 @@
     $("legende-poussee").hidden = true;
     $("legende-trainee").hidden = true;
     $("legende-centripete").hidden = false;
+    $("legende-poids-apparent").hidden = false;
+    $("note-poids-apparent").hidden = false;
+    $("vecteur-poids-apparent").toggleAttribute("hidden", angle === 0);
     $("legende-verticale").hidden = angle === 0;
     $("vecteur-centripete").toggleAttribute("hidden", angle === 0);
     $("composantes").toggleAttribute("hidden", angle === 0);
@@ -166,7 +173,8 @@
     $("composante-centripete").setAttribute("x2", CENTER.x + xLift * SCALE);
     $("composante-centripete").setAttribute("y2", CENTER.y - result.verticale * SCALE);
     setArrow("vecteur-portance", xLift, yLift, "L", xLift < 0 ? -12 : 12, -8);
-    setArrow("vecteur-poids", 0, 1, "W", 12, 22);
+    setArrow("vecteur-poids", 0, 1, "W", angle > 0 ? -12 : 12, 22);
+    setArrow("vecteur-poids-apparent", -xLift, -yLift, "Wₐ", xLift > 0 ? -12 : 12, 22);
     setArrow("vecteur-centripete", xLift, 0, "Fc", xLift < 0 ? -12 : 12, 20);
 
     afficherLigne("ligne-poussee", false);
@@ -175,12 +183,14 @@
     afficherLigne("ligne-poids-longitudinal", false);
     afficherLigne("ligne-verticale", true);
     afficherLigne("ligne-centripete", true);
+    afficherLigne("ligne-poids-apparent", true);
     afficherLigne("ligne-facteur", true);
     afficherLigne("ligne-finesse", false);
     mettreValeur("valeur-portance", result.portance, formatLift);
     mettreValeur("valeur-poids", result.poids);
     mettreValeur("valeur-verticale", result.verticale);
     mettreValeur("valeur-centripete", Math.abs(result.centripete));
+    mettreValeur("valeur-poids-apparent", result.portance, formatLift);
     $("valeur-facteur").textContent = `${format(result.facteurCharge)} g`;
     $("point-cle").textContent = angle === 0 ? I18n.t("liftEqualsWeight") : I18n.t("turnResult")
       .replace("{lift}", formatLift(result.portance))
