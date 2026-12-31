@@ -90,7 +90,8 @@
     const poids = { x: 0, y: 1 };
     const portance = { x: normale.x * result.portance, y: normale.y * result.portance };
     $("avion").src = "img/vueLateraleAvion.svg";
-    $("avion").style.transform = `translate(-50%, -50%) rotate(${result.angleSigne}deg)`;
+    $("avion").setAttribute("data-vue", "laterale");
+    $("avion").style.transform = `translate(-30%, -52%) rotate(${result.angleSigne}deg)`;
     $("trajectoire").style.display = "";
     $("trajectoire").setAttribute("transform", `rotate(${result.angleSigne} ${CENTER.x} ${CENTER.y})`);
     $("vecteur-centripete").toggleAttribute("hidden", true);
@@ -148,6 +149,7 @@
     const xLift = -result.centripete;
     const yLift = -result.verticale;
     $("avion").src = "img/vueFaceAvion.svg";
+    $("avion").setAttribute("data-vue", "face");
     $("avion").style.transform = `translate(-50%, -50%) rotate(${-angle}deg)`;
     $("trajectoire").style.display = "none";
     $("vecteur-poussee").toggleAttribute("hidden", true);

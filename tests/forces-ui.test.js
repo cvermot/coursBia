@@ -37,6 +37,8 @@ function demarrer(hash = "") {
 
 test("en vue latérale, descente et montée orientent la poussée et la silhouette dans le bon sens", () => {
   const el = demarrer();
+  assert.equal(el("avion").attributes["data-vue"], "laterale");
+  assert.match(el("avion").style.transform, /translate\(-30%, -52%\)/);
   assert.equal(el("angle").min, -35);
   assert.equal(el("angle").max, 35);
   el.angle(-20);
@@ -64,6 +66,8 @@ test("la composante normale du poids est opposée à la portance et masquée en 
     assert.ok(Math.abs((lift[1] - 210) + (normal[1] - 210)) < 1e-10);
   }
   el.scenario("virage");
+  assert.equal(el("avion").attributes["data-vue"], "face");
+  assert.match(el("avion").style.transform, /translate\(-50%, -50%\)/);
   assert.ok("hidden" in el("vecteur-poids-normal").attributes);
   assert.equal(el("legende-poids-normal").hidden, true);
 });
@@ -111,6 +115,8 @@ test("les virages sont symétriques et les forces hors du plan sont masquées", 
   assert.match(el("avion").style.transform, /rotate\(-60deg\)/);
   assert.equal(el("valeur-portance").textContent, "2,00 W");
   el.scenario("trajectoire");
+  assert.equal(el("avion").attributes["data-vue"], "laterale");
+  assert.match(el("avion").style.transform, /translate\(-30%, -52%\)/);
   assert.ok(!("hidden" in el("vecteur-poussee").attributes));
   assert.ok("hidden" in el("vecteur-centripete").attributes);
 });
