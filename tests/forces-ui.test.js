@@ -2,9 +2,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const Model = require("../docs/simu/forces/js/forces.js");
-const I18n = require("../docs/simu/forces/js/translations.js");
-const scenarios = require("../docs/simu/forces/scenarios/scenarios.js");
+const Model = require("../docs/simu/volStabilise/js/forces.js");
+const I18n = require("../docs/simu/volStabilise/js/translations.js");
+const scenarios = require("../docs/simu/volStabilise/scenarios/scenarios.js");
 
 function demarrer(hash = "") {
   const elements = new Map();
@@ -24,7 +24,7 @@ function demarrer(hash = "") {
   const document = { getElementById: element, querySelectorAll: () => [], documentElement: {} };
   const location = { hash };
   const window = { ForcesVol: Model, ForcesI18n: { ...I18n, appliquer() {} }, FORCES_SCENARIOS: scenarios };
-  const source = fs.readFileSync("docs/simu/forces/js/main.js", "utf8");
+  const source = fs.readFileSync("docs/simu/volStabilise/js/main.js", "utf8");
   vm.runInNewContext(source, {
     document, window, location, navigator: { language: "fr-FR" },
     history: { replaceState() {} },
@@ -37,6 +37,8 @@ function demarrer(hash = "") {
 
 test("en vue latérale, descente et montée orientent la poussée et la silhouette dans le bon sens", () => {
   const el = demarrer();
+  assert.equal(el("avion").attributes["data-vue"], "laterale");
+  assert.match(el("avion").style.transform, /translate\(-30%, -52%\)/);
   assert.equal(el("angle").min, -35);
   assert.equal(el("angle").max, 35);
   el.angle(-20);
@@ -64,6 +66,8 @@ test("la composante normale du poids est opposée à la portance et masquée en 
     assert.ok(Math.abs((lift[1] - 210) + (normal[1] - 210)) < 1e-10);
   }
   el.scenario("virage");
+  assert.equal(el("avion").attributes["data-vue"], "face");
+  assert.match(el("avion").style.transform, /translate\(-50%, -50%\)/);
   assert.ok("hidden" in el("vecteur-poids-normal").attributes);
   assert.equal(el("legende-poids-normal").hidden, true);
 });
@@ -111,8 +115,41 @@ test("les virages sont symétriques et les forces hors du plan sont masquées", 
   assert.match(el("avion").style.transform, /rotate\(-60deg\)/);
   assert.equal(el("valeur-portance").textContent, "2,00 W");
   el.scenario("trajectoire");
+  assert.equal(el("avion").attributes["data-vue"], "laterale");
+  assert.match(el("avion").style.transform, /translate\(-30%, -52%\)/);
   assert.ok(!("hidden" in el("vecteur-poussee").attributes));
   assert.ok("hidden" in el("vecteur-centripete").attributes);
+});
+
+test("en virage, le poids apparent est opposé à la portance sans remplacer le poids réel", () => {
+  const el = demarrer();
+  assert.ok("hidden" in el("vecteur-poids-apparent").attributes);
+  el.scenario("virage");
+  assert.ok("hidden" in el("vecteur-poids-apparent").attributes);
+  assert.equal(el("valeur-poids-apparent").textContent, "1,00 W");
+  for (const angle of [-1, 1]) {
+    el.angle(angle);
+    assert.notEqual(el("vecteur-poids text").attributes["text-anchor"],
+      el("vecteur-poids-apparent text").attributes["text-anchor"]);
+  }
+  for (const angle of [-70, -60, 60, 70]) {
+    el.angle(angle);
+    const tip = (id) => el(`${id} path`).attributes.d.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi).slice(0, 2).map(Number);
+    const lift = tip("vecteur-portance");
+    const apparent = tip("vecteur-poids-apparent");
+    assert.ok(!("hidden" in el("vecteur-poids-apparent").attributes));
+    assert.ok(Math.abs(lift[0] + apparent[0] - 700) < 1e-10);
+    assert.ok(Math.abs(lift[1] + apparent[1] - 420) < 1e-10);
+    assert.equal(el("valeur-poids-apparent").textContent, el("valeur-portance").textContent);
+    assert.equal(el("valeur-poids").textContent, "1,00 W");
+  }
+  assert.equal(el("legende-poids-apparent").hidden, false);
+  assert.equal(el("note-poids-apparent").hidden, false);
+  el.scenario("plane");
+  assert.ok("hidden" in el("vecteur-poids-apparent").attributes);
+  assert.equal(el("legende-poids-apparent").hidden, true);
+  assert.equal(el("note-poids-apparent").hidden, true);
+  assert.equal(el("ligne-poids-apparent").hidden, true);
 });
 
 test("la vue planée masque la poussée et montre la finesse sans autoriser le palier", () => {
