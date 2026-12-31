@@ -158,10 +158,11 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Vidéo : étude du vol stabilisé en ligne droite, palier, montée, descente](https://www.youtube.com/watch?v=FtvF_LV6yz0&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=34)
 - [Vidéo : étude du vol stabilisé en ligne droite, le planeur et le vol plané](https://www.youtube.com/watch?v=bjy-9PQZE4Y&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=33)
 - [Vidéo : virage en palier, facteur de charge, centrifugation](https://www.youtube.com/watch?v=g-r-faj3_Fc&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=31)
-- [Simulation : forces en montée, en descente et en virage](./simu/forces/index.html)
+- [Simulation : forces en montée, en descente et en virage](./simu/volStabilise/index.html)
 -->
 
 # Cours
+[Consulter le cours en ligne](./cours/)
 
 ## Histoire
 [Cette frise chronologique](https://cdn.knightlab.com/libs/timeline3/latest/embed/index.html?source=v2%3A2PACX-1vQpziSx6DY9NLxldx55-WNCgafX8OYs1XLyDbkpa3kRWNCnPB6y3ivKcjEG8N7cALtehugZ7MG9yt71&font=Default&lang=fr&hash_bookmark=true&initial_zoom=2&width=100%25&height=650#event-premier-vol-dun-avion) donne des repères utiles pour la partie histoire. 
@@ -171,6 +172,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Simulation : écoulement de l'air autour d'un profil (incidence, décollement, portance et traînée)](./soufflerie/index.html)
 - [Simulation : radionavigation : VOR et NDB](./radionav/index.html)
 - [Simulation : approche aux instruments : l'ILS](./radionav/index.html)
+- [Simulation : Vol stabilisé en montée, en descente et en virage](./simu/volStabilise/index.html)
 
 # Ressources externes
 
