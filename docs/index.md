@@ -158,6 +158,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Vidéo : étude du vol stabilisé en ligne droite, palier, montée, descente](https://www.youtube.com/watch?v=FtvF_LV6yz0&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=34)
 - [Vidéo : étude du vol stabilisé en ligne droite, le planeur et le vol plané](https://www.youtube.com/watch?v=bjy-9PQZE4Y&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=33)
 - [Vidéo : virage en palier, facteur de charge, centrifugation](https://www.youtube.com/watch?v=g-r-faj3_Fc&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=31)
+- [Simulation : forces en montée, en descente et en virage](./simu/forces/index.html)
 -->
 
 # Cours
