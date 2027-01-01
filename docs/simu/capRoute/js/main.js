@@ -13,6 +13,7 @@
     modeDev: "tableau", devFixe: 3, tableau: [1, 2, 3, 2, 1, 0, -1, -2, -3, -2, -1, 0],
     annee: Math.min(M.ANNEE_MAX, Math.max(M.ANNEE_MIN, new Date().getFullYear() + new Date().getMonth() / 12)),
     dmRef: 0, // déclinaison au dernier calage du conservateur de cap
+    calage: "magnetic", // nord choisi pour le calage : "magnetic" ou "true"
     depart: { ...DEPART },
     trace: [], // segments [[lat, lon], …] du vol
     duree: 0, distance: 0,
@@ -101,12 +102,25 @@
     const capHi = M.norm360(caps.cv - etat.dmRef);
     hi.maj({ capDeg: capHi });
     compas.maj({ capDeg: caps.cc });
-    const ecart = M.norm180(capHi - caps.cm);
+    const reference = etat.planche.dm ? etat.calage : "true";
+    const ecart = M.norm180(capHi - (reference === "true" ? caps.cv : caps.cm));
     const decale = Math.abs(ecart) >= 0.05;
-    const reference = etat.planche.dm ? "magnetic" : "true";
+    calculCalage(reference);
     $("hi-etat").textContent = decale ? t(`hiGap${reference}`, { e: fmtDerive(ecart) }) : t(`hiOk${reference}`);
     $("hi-etat").classList.toggle("decale", decale);
     carteDeviation();
+  }
+
+  // Comment le pilote retrouve, depuis le compas, le cap à afficher au conservateur.
+  function calculCalage(reference) {
+    const { planche } = etat;
+    let formule = `${t(reference === "true" ? "symCv" : "symCm")} = ${t("symCc")} ${fmtCap(caps.cc)}`;
+    if (planche.deviation) formule += ` + d (${fmtDerive(caps.d)})`;
+    if (reference === "true" && planche.dm) formule += ` + ${t("symDm")} (${fmtDerive(caps.dm)})`;
+    if (planche.deviation || (reference === "true" && planche.dm)) formule += ` = ${fmtCap(reference === "true" ? caps.cv : caps.cm)}`;
+    $("hi-calcul").textContent = formule;
+    $("caler-mag").setAttribute("aria-pressed", String(reference === "magnetic"));
+    $("caler-vrai").setAttribute("aria-pressed", String(reference === "true"));
   }
 
   function carteDeviation() {
@@ -129,7 +143,7 @@
 
   // Après un changement de réglage, le conservateur de cap est recalé.
   function recaler() {
-    etat.dmRef = dmCourante(carte.position());
+    etat.dmRef = etat.calage === "true" ? 0 : dmCourante(carte.position());
   }
 
   function majCarte() {
@@ -220,8 +234,9 @@
     $("temps").textContent = t(defilement ? "pause" : "playTime");
     $("vol").textContent = t(vol ? "pause" : "playFlight");
     $("description").textContent = etat.planche.description[I18n.langue()];
-    hi.cible.title = t("hiKnob");
-    hi.cible.setAttribute("aria-label", t("hiKnob"));
+    // `cible` manque si le navigateur a gardé en cache une ancienne version des instruments.
+    hi.cible?.setAttribute("title", t("hiKnob"));
+    hi.cible?.setAttribute("aria-label", t("hiKnob"));
     pleinEcran.traduire();
     afficher();
   }
@@ -281,7 +296,9 @@
 
     $("planche").addEventListener("change", (e) => choisirPlanche(e.target.value));
     $("langue").addEventListener("change", traduire);
-    $("recaler").addEventListener("click", () => { recaler(); afficher(); });
+    for (const [id, calage] of [["caler-mag", "magnetic"], ["caler-vrai", "true"]]) {
+      $(id).addEventListener("click", () => { etat.calage = calage; recaler(); afficher(); });
+    }
     $("annee").addEventListener("input", (e) => {
       arreterDefilement();
       etat.annee = Number(e.target.value);

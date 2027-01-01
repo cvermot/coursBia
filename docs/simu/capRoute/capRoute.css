@@ -27,6 +27,11 @@
 .cible-calage:focus-visible { outline: 2px solid #ffd54a; }
 .instrument-compas { width: 240px; height: 240px; max-width: 100%; }
 .decale { color: #a00; font-weight: bold; }
+.boutons-calage { display: flex; flex-direction: column; gap: 4px; }
+.boutons-calage [data-si][hidden] { display: none; }
+.boutons-calage button[aria-pressed="true"] { font-weight: bold; box-shadow: inset 0 0 0 2px #1f3a5f; }
+#conseil-plein-ecran { position: fixed; z-index: 2000; top: 55px; left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 4px; background: #1f3a5f; color: white; text-align: center; pointer-events: none; }
+#conseil-plein-ecran[hidden] { display: none; }
 
 .carte-deviation { width: 240px; padding: 4px; background: #222; color: #fff; border-radius: 4px; font: 12px/1.3 monospace; }
 .carte-deviation table { width: 100%; border-collapse: collapse; text-align: center; }
@@ -76,6 +81,15 @@ fieldset label { margin-right: 8px; }
 
 .etiquette-isogone { pointer-events: none; }
 .etiquette-isogone span { position: absolute; transform: translate(-50%, -50%); padding: 0 3px; border-radius: 7px; background: #fffd; color: #111; font: bold 11px system-ui, sans-serif; white-space: nowrap; }
+
+/* Grand écran (Full HD) : colonne de droite sur deux colonnes, sans ascenseur. */
+@media (min-width: 1600px) {
+  aside { width: 900px; display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  aside > .alerte, aside > [data-si="instruments"] { grid-column: 1 / -1; }
+  .espace-carte { height: calc(100vh - 76px); min-height: 700px; }
+  .bloc-carte:not(.plein-ecran) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .bloc-carte:not(.plein-ecran) .carte-monde { flex: 1; height: auto; min-height: 0; }
+}
 
 @media (max-width: 600px) {
   .reglage { grid-template-columns: 1fr 110px; }

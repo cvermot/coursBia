@@ -103,12 +103,20 @@ test("planche 3 : instruments visibles ; carte : corrections signées et calage 
   knob.fire("keydown", { key: "ArrowRight" });
   assert.notEqual(face.style.transform, original);
   assert.match($("hi-etat").textContent, /^hiGaptrue/);
-  $("recaler").fire("click");
+  $("caler-vrai").fire("click");
   assert.equal(face.style.transform, original);
 
   $("planche").value = "cv-cm-cc";
   $("planche").fire("change");
   assert.equal($("isogones").checked, true);
+  // Déclinaison simulée de 10° Est : le calage magnétique retranche 10° au cap vrai.
+  assert.equal($("hi-etat").textContent, "hiOktrue");
+  assert.equal(face.style.transform, "rotate(-60deg)");
+  assert.match($("hi-calcul").textContent, /^symCv = symCc .* \+ symDm \(\+10\.0°\) = 060°$/);
+  $("caler-mag").fire("click");
+  assert.equal($("hi-etat").textContent, "hiOkmagnetic");
+  assert.equal(face.style.transform, "rotate(-50deg)");
+  assert.match($("hi-calcul").textContent, /^symCm = symCc .* = 050°$/);
   const card = $("table-deviation").innerHTML;
   assert.match(card, /−1°/);
   assert.match(card, /\+1°/);
