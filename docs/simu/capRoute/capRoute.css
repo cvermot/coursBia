@@ -2,7 +2,8 @@
 .espace-carte { display: flex; flex-direction: column; gap: 10px; }
 .carte-monde { height: 68vh; min-height: 420px; border: 2px solid #1f3a5f; background: #cfe0ef; }
 #legende-isogones[hidden], #ici[hidden] { display: none; }
-.bloc-carte { position: relative; }
+/* z-index : confine ceux de Leaflet sous le panneau d'aide. */
+.bloc-carte { position: relative; z-index: 0; }
 .bloc-carte.plein-ecran { position: fixed; inset: 0; z-index: 10000; background: #cfe0ef; }
 .bloc-carte.plein-ecran .carte-monde { height: 100%; min-height: 0; border: 0; }
 .bouton-plein-ecran { width: 30px; height: 30px; padding: 0; border: 0; background: #fff; font-size: 18px; line-height: 30px; }
