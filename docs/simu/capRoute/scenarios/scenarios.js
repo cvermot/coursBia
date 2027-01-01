@@ -34,6 +34,11 @@
       },
     },
   ];
+  // Défilement des années (bouton « Temps ») : finesse et vitesse.
+  planches.defilement = {
+    pasParAn: 5, // images calculées par année
+    anneesParSeconde: 5,
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = planches;
   else root.CAPROUTE_PLANCHES = planches;
 })(typeof window !== "undefined" ? window : globalThis);

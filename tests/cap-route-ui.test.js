@@ -25,6 +25,23 @@ function load(file, context) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs", file), "utf8"), context);
 }
 
+test("isogones : l'interpolation entre ancres reste proche du modèle exact", () => {
+  const context = {};
+  context.window = context;
+  load("simu/capRoute/lib/geomagJS/geomag.js", context);
+  load("simu/capRoute/lib/geomagJS/cof2Obj.js", context);
+  const lire = (f) => fs.readFileSync(path.join(__dirname, "../docs/simu/capRoute/WMM", f), "utf8");
+  const geo = model.creerGeomagnetisme({
+    igrf: lire("IGRF14.shc"), cof: lire("WMM.COF"), geoMagFactory: context.geoMagFactory, cof2Obj: context.cof2Obj,
+  });
+  for (const annee of [1900, 1962.4, 2000, 2023.8, 2027.2, 2030]) {
+    for (const [lat, lon] of [[45, 0], [-35, 150], [60, -100]]) {
+      const ecart = model.norm180(geo.declinaisonCarte(annee)(lat, lon) - geo.declinaison(annee)(lat, lon));
+      assert.ok(Math.abs(ecart) < 0.2, `${annee} ${lat},${lon} : ${ecart}`);
+    }
+  }
+});
+
 test("le bouton du conservateur ajuste la rose au glissement, à la molette et au clavier", () => {
   const window = {}, document = { createElement: element };
   load("radionav/js/instruments.js", { window, document });
@@ -70,7 +87,7 @@ test("planche 3 : instruments visibles ; carte : corrections signées et calage 
   $("langue").value = "fr";
   $("isogones").checked = true;
   const window = {
-    CapRouteModel: { ...model, creerGeomagnetisme: () => ({ declinaison: () => () => 10, nomModele: () => "test" }) },
+    CapRouteModel: { ...model, creerGeomagnetisme: () => ({ declinaison: () => () => 10, declinaisonCarte: () => () => 10, nomModele: () => "test" }) },
     CAPROUTE_PLANCHES: planches,
     CapRouteI18n: { t: (key, values) => values?.e ? `${key} ${values.e}` : key, langue: () => "fr", definir() {}, appliquer() {} },
     Compas: class { maj(value) { this.value = value; } },

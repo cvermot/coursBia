@@ -89,16 +89,44 @@
       return { nom: cle === "wmm" ? wmm.model : "IGRF-14", calcul: cache.get(cle) };
     }
 
-    return {
-      nomModele: (annee) => calculateur(annee).nom,
-      // Retourne une fonction (lat, lon) → déclinaison pour une date donnée.
-      declinaison(annee) {
-        const a = Math.min(ANNEE_MAX, Math.max(ANNEE_MIN, annee));
-        const { calcul } = calculateur(a);
-        const date = dateDecimale(a);
-        return (lat, lon) => calcul(Math.max(-89.9, Math.min(89.9, lat)), norm180(lon), 0, date).dec;
-      },
-    };
+    // Retourne une fonction (lat, lon) → déclinaison pour une date donnée.
+    function declinaison(annee) {
+      const a = Math.min(ANNEE_MAX, Math.max(ANNEE_MIN, annee));
+      const { calcul } = calculateur(a);
+      const date = dateDecimale(a);
+      return (lat, lon) => calcul(Math.max(-89.9, Math.min(89.9, lat)), norm180(lon), 0, date).dec;
+    }
+
+    // Pour la carte : valeurs mémorisées tous les 5 ans (époques IGRF) et interpolées entre deux,
+    // afin que l'animation ne recalcule pas toute la grille à chaque image.
+    const grilles = new Map();
+    function ancre(annee) {
+      if (!grilles.has(annee)) grilles.set(annee, { exacte: declinaison(annee), valeurs: new Map() });
+      const { exacte, valeurs } = grilles.get(annee);
+      return (lat, lon) => {
+        const cle = `${lat},${lon}`;
+        let v = valeurs.get(cle);
+        if (v === undefined) {
+          if (valeurs.size >= 30000) valeurs.clear(); // la carte a beaucoup été déplacée
+          valeurs.set(cle, (v = exacte(lat, lon)));
+        }
+        return v;
+      };
+    }
+
+    function declinaisonCarte(annee) {
+      const a = Math.min(ANNEE_MAX, Math.max(ANNEE_MIN, annee));
+      const debut = Math.min(ANNEE_MAX - 5, Math.floor(a / 5) * 5);
+      for (const cle of grilles.keys()) if (cle !== debut && cle !== debut + 5) grilles.delete(cle);
+      const avant = ancre(debut), apres = ancre(debut + 5);
+      const part = (a - debut) / 5;
+      return (lat, lon) => {
+        const v = avant(lat, lon);
+        return norm180(v + part * norm180(apres(lat, lon) - v));
+      };
+    }
+
+    return { nomModele: (annee) => calculateur(annee).nom, declinaison, declinaisonCarte };
   }
 
   // Isolignes (marching squares) : { niveau: [[[lat, lon], [lat, lon]], …] }.

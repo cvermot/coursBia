@@ -149,7 +149,7 @@
   function majCarte() {
     const visibles = $("isogones").checked;
     $("legende-isogones").hidden = $("ici").hidden = !visibles;
-    carte.majDeclinaison(geo.declinaison(etat.annee), visibles);
+    carte.majDeclinaison(geo.declinaisonCarte(etat.annee), visibles);
   }
 
   function arreterVol() {
@@ -197,13 +197,15 @@
   function lancerDefilement() {
     if (defilement) { arreterDefilement(); return; }
     if (etat.annee >= M.ANNEE_MAX) etat.annee = M.ANNEE_MIN;
+    const { pasParAn, anneesParSeconde } = planches.defilement;
+    let pas = Math.round(etat.annee * pasParAn);
     defilement = setInterval(() => {
-      etat.annee = Math.min(M.ANNEE_MAX, etat.annee + 1);
+      etat.annee = Math.min(M.ANNEE_MAX, ++pas / pasParAn);
       majCarte();
       recaler();
       afficher();
       if (etat.annee >= M.ANNEE_MAX) arreterDefilement();
-    }, 200);
+    }, 1000 / (pasParAn * anneesParSeconde));
     $("temps").textContent = t("pause");
   }
 
