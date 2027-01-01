@@ -352,7 +352,9 @@
         afficher();
       },
     });
-    pleinEcran = new window.PleinEcranCarte({ map: carte.map, t });
+    pleinEcran = new window.PleinEcranCarte({
+      map: carte.map, t, elements: ["alerte", "commandes-vol", "commandes-temps"], instruments: "instruments-caps",
+    });
     brancherInterface();
     traduire();
     choisirPlanche(etat.planche.id);

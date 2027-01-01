@@ -80,6 +80,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 
 - [Vidéo : Les instruments de pilotage](https://www.youtube.com/watch?v=x6lPBBJQao0&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=40)
 - [Vidéo : Calage altimétrique](https://www.youtube.com/watch?v=aNlKw_Gen8M&list=PLciYMfFOTAZanbBTH7-rBnbS-0kov6lWK&index=12)
+- [Simulation : altimétrie (QFE, QNH, 1013 hPa)](./simu/altimetrie/index.html)
 
 ## Séance 7 : Instruments de bord - partie 2
 - [Compas magnétique](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-compasMagnetique.html) et [Conservateur de cap](https://brevet.initiation.aero/cours/permalink/chap-etudeAeronef-conservateurDeCap.html)
@@ -174,6 +175,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Simulation : approche aux instruments : l'ILS](./radionav/index.html)
 - [Simulation : Vol stabilisé en montée, en descente et en virage](./simu/volStabilise/index.html)
 - [Simulation : caps et routes (vent, déclinaison, déviation)](./simu/capRoute/index.html)
+- [Simulation : altimétrie (calages, variation du QNH, vol sur relief)](./simu/altimetrie/index.html)
 
 # Ressources externes
 
