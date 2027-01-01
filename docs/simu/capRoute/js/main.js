@@ -103,7 +103,8 @@
     compas.maj({ capDeg: caps.cc });
     const ecart = M.norm180(capHi - caps.cm);
     const decale = Math.abs(ecart) >= 0.05;
-    $("hi-etat").textContent = decale ? t("hiGap", { e: fmtDerive(ecart) }) : t("hiOk");
+    const reference = etat.planche.dm ? "magnetic" : "true";
+    $("hi-etat").textContent = decale ? t(`hiGap${reference}`, { e: fmtDerive(ecart) }) : t(`hiOk${reference}`);
     $("hi-etat").classList.toggle("decale", decale);
     carteDeviation();
   }
@@ -123,7 +124,7 @@
     const ligne = (debut, titre, fonction) => `<tr><th scope="row">${titre}</th>${etat.tableau.slice(debut, debut + 6)
       .map((d, i) => `<td class="${debut + i === proche ? "actif" : ""}">${fonction(d, (debut + i) * 30)}</td>`).join("")}</tr>`;
     $("table-deviation").innerHTML = [0, 6].map((debut) =>
-      ligne(debut, t("cardFor"), (d, cm) => court(cm)) + ligne(debut, t("cardSteer"), (d, cm) => court(cm - d))).join("");
+      ligne(debut, t("cardFor"), (d, cm) => court(cm)) + ligne(debut, t("cardCorrection"), (d) => `${d > 0 ? "−" : d < 0 ? "+" : ""}${Math.abs(d)}°`)).join("");
   }
 
   // Après un changement de réglage, le conservateur de cap est recalé.
@@ -215,6 +216,8 @@
     $("temps").textContent = t(defilement ? "pause" : "playTime");
     $("vol").textContent = t(vol ? "pause" : "playFlight");
     $("description").textContent = etat.planche.description[I18n.langue()];
+    hi.cible.title = t("hiKnob");
+    hi.cible.setAttribute("aria-label", t("hiKnob"));
     afficher();
   }
 
@@ -306,7 +309,15 @@
   I18n.appliquer();
   Promise.all([lire("WMM/IGRF14.shc"), lire("WMM/WMM.COF")]).then(([igrf, cof]) => {
     geo = M.creerGeomagnetisme({ igrf, cof, geoMagFactory, cof2Obj });
-    hi = new window.Instruments.InstrumentHi($("inst-hi"), { dossier: "../../radionav/img/hi/" });
+    hi = new window.Instruments.InstrumentHi($("inst-hi"), {
+      dossier: "../../radionav/img/hi/",
+      boutonSrc: "../../radionav/img/vor/vor_button.svg",
+      onCalage(cap) {
+        if (!caps) return;
+        etat.dmRef = M.norm180(caps.cv - cap);
+        afficher();
+      },
+    });
     compas = new window.Compas($("inst-compas"));
     carte = new window.CarteCapRoute("carte-monde", {
       t,

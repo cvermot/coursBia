@@ -18,7 +18,7 @@
       },
     },
     {
-      id: "rv-cv", vent: true, dm: false, deviation: false, instruments: false,
+      id: "rv-cv", vent: true, dm: false, deviation: false, instruments: true,
       nom: { fr: "3 · Route vraie et cap vrai (vent)", en: "3 · True track and true heading (wind)" },
       description: {
         fr: "Le vent fait dériver l'avion : il faut mettre le nez « dans le vent » pour suivre la route. X = Rv − Cv.",

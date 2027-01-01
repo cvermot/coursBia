@@ -8,6 +8,9 @@
 .instruments-caps { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-around; align-items: flex-start; }
 .bloc-instrument { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 260px; text-align: center; }
 .bloc-instrument .instrument { overflow: hidden; }
+.cible-calage { position: absolute; left: 7%; top: 76%; width: 17%; height: 17%; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: grab; touch-action: none; }
+.cible-calage:active { cursor: grabbing; }
+.cible-calage:focus-visible { outline: 2px solid #ffd54a; }
 .instrument-compas { width: 240px; height: 240px; max-width: 100%; }
 .decale { color: #a00; font-weight: bold; }
 

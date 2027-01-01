@@ -78,14 +78,47 @@
 
   // ---- Conservateur de cap ----
   class InstrumentHi {
-    constructor(conteneur, { dossier = "img/hi/" } = {}) {
+    constructor(conteneur, { dossier = "img/hi/", boutonSrc, onCalage } = {}) {
       this.el = conteneur;
       this.el.classList.add("instrument");
       this.face = couche(this.el, dossier + "hi_face.svg");
       couche(this.el, dossier + "hi_case.svg");
+      if (onCalage) {
+        this.bouton = couche(this.el, boutonSrc, "bouton");
+        this.cible = document.createElement("button");
+        this.cible.type = "button";
+        this.cible.className = "cible-calage";
+        this.el.appendChild(this.cible);
+        this.cap = 0;
+        let debut = null;
+        this.cible.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          this.cible.setPointerCapture(e.pointerId);
+          debut = { y: e.clientY, cap: this.cap, echelle: this.el.getBoundingClientRect().width / TAILLE };
+        });
+        this.cible.addEventListener("pointermove", (e) => {
+          if (debut) onCalage(debut.cap + (debut.y - e.clientY) / debut.echelle);
+        });
+        const fin = () => { debut = null; };
+        this.cible.addEventListener("pointerup", fin);
+        this.cible.addEventListener("pointercancel", fin);
+        this.cible.addEventListener("lostpointercapture", fin);
+        this.cible.addEventListener("keydown", (e) => {
+          if (!["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"].includes(e.key)) return;
+          e.preventDefault();
+          onCalage(Math.round(this.cap) + (["ArrowUp", "ArrowRight"].includes(e.key) ? 1 : -1));
+        });
+        this.el.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          onCalage(Math.round(this.cap) + (e.deltaY < 0 ? 1 : -1));
+        }, { passive: false });
+      }
     }
     maj({ capDeg }) {
+      this.cap = capDeg;
       tourne(this.face, -capDeg);
+      if (this.bouton) tourne(this.bouton, capDeg * 2, BOUTON.x, BOUTON.y);
     }
   }
 
