@@ -25,14 +25,45 @@
 
   const cloche = (d, rayon) => Math.exp(-((d / rayon) ** 2) / 2);
 
+  function centresMeteo(t) {
+    const c = centreTempete(t);
+    return [
+      { type: "low", lat: c.lat, lon: c.lon, amplitude: -c.creux, rayon: c.rayonKm },
+      { type: "high", lat: 42 + 0.015 * t, lon: -9 + 0.025 * t, amplitude: 14, rayon: 620 },
+      { type: "high", lat: 52 - 0.02 * t, lon: 11 + 0.035 * t, amplitude: 13, rayon: 540 },
+      { type: "low", lat: 54 + 0.025 * t, lon: -5 + 0.08 * t, amplitude: -12, rayon: 420 },
+    ];
+  }
+
+  let tempsCalcule, centresCalculés;
   // Champs fictifs superposés : dorsales et dépression secondaire déforment la tempête.
   function qnh(lat, lon, t) {
-    const c = centreTempete(t);
-    return 1022
-      + 14 * cloche(distanceKm(lat, lon, 42 + 0.015 * t, -9), 620)
-      + 13 * cloche(distanceKm(lat, lon, 52, 11 + 0.035 * t), 540)
-      - 12 * cloche(distanceKm(lat, lon, 54, -5 + 0.08 * t), 420)
-      - c.creux * cloche(distanceKm(lat, lon, c.lat, c.lon), c.rayonKm);
+    if (t !== tempsCalcule) { tempsCalcule = t; centresCalculés = centresMeteo(t); }
+    return centresCalculés.reduce((p, c) => p + c.amplitude * cloche(distanceKm(lat, lon, c.lat, c.lon), c.rayon), 1022);
+  }
+
+  // Cherche les extrema réels du champ résultant autour des centres des composantes.
+  function extremaMeteo(t) {
+    return centresMeteo(t).flatMap((centre) => {
+      let lat = centre.lat, lon = centre.lon;
+      const signe = centre.type === "high" ? 1 : -1;
+      let valeur = signe * qnh(lat, lon, t);
+      for (let pas = 1; pas >= 0.03125; pas /= 2) {
+        let change;
+        do {
+          change = false;
+          for (const [dy, dx] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+            const y = lat + dy * pas, x = lon + dx * pas;
+            if (Math.abs(y - centre.lat) > 6 || Math.abs(x - centre.lon) > 8) continue;
+            const v = signe * qnh(y, x, t);
+            if (v > valeur + 1e-8) { lat = y; lon = x; valeur = v; change = true; }
+          }
+        } while (change);
+      }
+      if (Math.abs(lat - centre.lat) > 5.9 || Math.abs(lon - centre.lon) > 7.9) return [];
+      return [{ type: centre.type, lat, lon, pression: signe * valeur }];
+    }).filter((c, i, tous) => !tous.slice(0, i).some((autre) =>
+      autre.type === c.type && distanceKm(c.lat, c.lon, autre.lat, autre.lon) < 30));
   }
 
   // Calage attendu : QNH sous 3000 ft ASFC, 1013,25 au-dessus. Renvoie une clé d'alerte ou null.
@@ -47,7 +78,7 @@
 
   const api = {
     FT_PAR_HPA, M_PAR_FT, STANDARD, SEUIL_ASFC_FT, T_MIN, T_MAX,
-    pressionCalage, indication, altitudeVraie, altitudeIsobare, qfe, centreTempete, distanceKm, qnh, controleCalage,
+    pressionCalage, indication, altitudeVraie, altitudeIsobare, qfe, centreTempete, centresMeteo, extremaMeteo, distanceKm, qnh, controleCalage,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AltModele = api;

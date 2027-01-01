@@ -28,6 +28,10 @@
       });
       this.point.on("drag", () => onPoint(this.lire(this.point)));
       this.point.on("dragend", () => onPoint(this.lire(this.point), true));
+      [this.avion, this.bout].forEach((marqueur) => {
+        marqueur.on("dragstart", () => this.emprise.addTo(this.map));
+        marqueur.on("dragend", () => this.emprise.remove());
+      });
       this.avion.on("dragend", () => onAvion(this.lire(this.avion)));
       this.avion.on("drag", () => this.route.setLatLngs([this.avion.getLatLng(), this.bout.getLatLng()]));
       this.bout.on("drag", () => this.route.setLatLngs([this.avion.getLatLng(), this.bout.getLatLng()]));
@@ -44,7 +48,8 @@
     mode(vol) {
       const montrer = (couche, oui) => (oui ? couche.addTo(this.map) : couche.remove());
       montrer(this.point, !vol);
-      [this.route, this.bout, this.avion, this.emprise].forEach((c) => montrer(c, vol));
+      [this.route, this.bout, this.avion].forEach((c) => montrer(c, vol));
+      this.emprise.remove();
       document.getElementById("bloc-carte").classList.toggle("mode-vol", vol);
       this.traduire();
     }
@@ -102,8 +107,10 @@
       const standard = root.Geo.isolignes((lat, lon) => pression(lat, lon) - A.STANDARD, zone, 1000, 110, 90, false)[0];
       if (standard) trait(root.Geo.joindreSegments(standard), { color: "#d96b00", weight: 2.5, dashArray: "8 5" });
 
-      const c = A.centreTempete(temps);
-      etiquette([c.lat, c.lon], `${this.t("low")}<small>${Math.round(pression(c.lat, c.lon))}</small>`, "centre-depression");
+      A.extremaMeteo(temps).forEach((c) => {
+        etiquette([c.lat, c.lon], `${this.t(c.type)}<small>${Math.round(c.pression)}</small>`,
+          `centre-depression${c.type === "high" ? " centre-anticyclone" : ""}`);
+      });
     }
   }
 

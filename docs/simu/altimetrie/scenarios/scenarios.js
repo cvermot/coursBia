@@ -25,7 +25,7 @@
         fr: "De Lyon vers Bordeaux, vers la dépression, le pilote tient 4500 ft avec le QNH du départ : il croit passer au-dessus des monts d'Auvergne, mais l'avion suit la surface isobare qui descend. Lancez le vol, puis recommencez en recalant en route.",
         en: "From Lyon to Bordeaux, towards the low, the pilot holds 4500 ft with the departure QNH: he expects to clear the Auvergne hills, but the aircraft follows a sinking pressure surface. Start the flight, then try again, resetting on the way.",
       },
-      depart: { lat: 45.73, lon: 4.95 }, cap: 257, longueurNm: 230, vitesseKt: 120, altitudeFt: 4500, t: -12,
+      depart: { lat: 45.73, lon: 4.95 }, cap: 257, longueurNm: 230, vitesseKt: 120, acceleration: 300, altitudeFt: 4500, t: -12,
     },
   ];
 })(typeof window !== "undefined" ? window : globalThis);

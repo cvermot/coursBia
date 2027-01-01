@@ -12,7 +12,7 @@
     return img;
   }
   const tourne = (el, deg, cx = TAILLE / 2, cy = TAILLE / 2) => {
-    el.style.transformOrigin = `${cx}px ${cy}px`;
+    el.style.transformOrigin = `${cx / TAILLE * 100}% ${cy / TAILLE * 100}%`;
     el.style.transform = `rotate(${deg}deg)`;
   };
 

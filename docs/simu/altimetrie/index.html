@@ -63,11 +63,8 @@
         <button type="button" id="lecture-vol"></button>
         <button type="button" id="depart" data-i18n="restart"></button>
         <label><span data-i18n="acceleration"></span>
-          <select id="acceleration">
-            <option value="10">×10</option>
-            <option value="20" selected>×20</option>
-            <option value="30">×30</option>
-          </select>
+          × <input id="acceleration" type="number" min="0.01" step="any" required list="accelerations">
+          <datalist id="accelerations"><option value="10"><option value="20"><option value="30"><option value="60"><option value="300"><option value="900"></datalist>
         </label>
         <label><input id="figer-meteo" type="checkbox"> <span data-i18n="freezeWeather"></span></label>
         <button type="button" id="vue-avion" data-i18n="follow"></button>
@@ -141,7 +138,7 @@
 <script src="../js/lib/leaflet/leaflet.js"></script>
 <script src="../js/lib/protomaps-leaflet/protomaps-leaflet.js"></script>
 <script src="../js/lib/geotiff/geotiff.js"></script>
-<script src="../js/instruments.js?v=3"></script>
+<script src="../js/instruments.js?v=4"></script>
 <script src="../js/geo.js"></script>
 <script src="../js/fond-carte.js"></script>
 <script src="../js/plein-ecran-carte.js"></script>

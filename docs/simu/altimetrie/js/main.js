@@ -238,6 +238,7 @@
 
   function lancerVol() {
     if (animation?.type !== "vol") {
+      if (!$("acceleration").reportValidity()) return;
       if (!vol.profil?.sol || collision()) return;
       if (vol.s >= vol.longueur) vol.s = 0;
       vol.message = "";
@@ -245,7 +246,11 @@
     const facteur = () => Number($("acceleration").value);
     animer("vol", (dt) => {
       // Petits pas pour ne pas « traverser » le relief aux fortes accélérations.
-      const heures = (dt * facteur()) / 3600;
+      if (!$("acceleration").checkValidity() || !Number.isFinite(facteur())) {
+        $("acceleration").reportValidity();
+        return false;
+      }
+      const heures = Math.min((dt * facteur()) / 3600, (vol.longueur - vol.s) / vol.vitesse);
       const pas = Math.max(1, Math.ceil((heures * vol.vitesse) / 0.2));
       for (let i = 0; i < pas; i++) {
         vol.s = Math.min(vol.longueur, vol.s + (vol.vitesse * heures) / pas);
@@ -313,6 +318,7 @@
     $("planche").value = planche.id;
     $("planche-coupe").hidden = planche.vue !== "coupe";
     $("planche-carte").hidden = planche.vue !== "carte";
+    $("planche-carte").classList.toggle("mode-vol", planche.id === "vol");
     document.querySelectorAll("[data-planche]").forEach((el) => { el.hidden = el.dataset.planche !== planche.id; });
     $("description").textContent = planche.description[I18n.langue()];
     signalerRoute(null);
@@ -335,6 +341,7 @@
       chargerElevation();
     } else {
       vol.vitesse = planche.vitesseKt;
+      $("acceleration").value = planche.acceleration;
       vol.calage = Math.round(A.qnh(planche.depart.lat, planche.depart.lon, temps));
       vol.origine = null;
       vol.consigne = A.indication(planche.altitudeFt, vol.calage, A.qnh(planche.depart.lat, planche.depart.lon, temps));

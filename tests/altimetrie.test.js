@@ -66,3 +66,17 @@ test("météo : les anticyclones déforment le champ autour de la dépression", 
   assert.ok(Math.abs(nord - sud) > 1);
   assert.ok(A.qnh(c.lat, c.lon, 0) < nord);
 });
+
+test("météo : les centres affichés se déplacent et sont des extrema du champ", () => {
+  const avant = A.centresMeteo(-18), apres = A.centresMeteo(18);
+  avant.forEach((c, i) => assert.ok(c.lat !== apres[i].lat || c.lon !== apres[i].lon));
+  const extrema = A.extremaMeteo(0);
+  assert.strictEqual(extrema.filter((c) => c.type === "low").length, 2);
+  assert.strictEqual(extrema.filter((c) => c.type === "high").length, 2);
+  extrema.forEach((c) => {
+    const signe = c.type === "high" ? 1 : -1;
+    for (const [dy, dx] of [[0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]]) {
+      assert.ok(signe * (c.pression - A.qnh(c.lat + dy, c.lon + dx, 0)) > 0);
+    }
+  });
+});

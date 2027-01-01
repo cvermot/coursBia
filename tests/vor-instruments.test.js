@@ -4,6 +4,31 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
 
+test("l'altimètre conserve ses centres de rotation et son réglage lorsqu'il est réduit", () => {
+  const element = () => ({
+    style: {}, classList: { add() {} }, listeners: {}, children: [], attributes: {},
+    appendChild(child) { this.children.push(child); },
+    addEventListener(type, handler) { this.listeners[type] = handler; },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    setPointerCapture() {},
+    getBoundingClientRect() { return { width: 120 }; },
+  });
+  const window = {}, document = { createElement: element };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/simu/js/instruments.js"), "utf8"), { window, document });
+  let instrument;
+  instrument = new window.Instruments.InstrumentAlt(element(), {
+    onQnh(value) { instrument.maj({ altitudeFt: 4000, qnh: value }); },
+  });
+  instrument.maj({ altitudeFt: 4000, qnh: 995 });
+  assert.equal(instrument.longue.style.transformOrigin, "50% 50%");
+  assert.equal(instrument.disque.style.transformOrigin, "50% 50%");
+  assert.equal(instrument.bouton.style.transformOrigin, `${37.6 / 240 * 100}% ${202.9 / 240 * 100}%`);
+  instrument.cible.listeners.pointerdown({ button: 0, pointerId: 1, clientY: 100, preventDefault() {} });
+  instrument.cible.listeners.pointermove({ clientY: 80 });
+  assert.equal(instrument.qnh, 1005);
+  assert.equal(instrument.cible.attributes["aria-valuenow"], "1005");
+});
+
 test("le glissement de l'OBS reste stable même près du centre et après plusieurs mouvements", () => {
   function element() {
     return {
