@@ -50,8 +50,10 @@
     </div>
     <button type="button" id="recaler" data-i18n="resetAll"></button>
   </section>
-  <svg id="coupe-calages" class="coupe" role="img" aria-label="QFE, QNH, 1013"></svg>
-  <div id="colonnes"></div>
+  <div class="disposition-calages">
+    <svg id="coupe-calages" class="coupe" role="img" aria-label="QFE, QNH, 1013"></svg>
+    <div id="colonnes"></div>
+  </div>
 </main>
 
 <main id="planche-carte" hidden>
@@ -62,11 +64,12 @@
         <button type="button" id="depart" data-i18n="restart"></button>
         <label><span data-i18n="acceleration"></span>
           <select id="acceleration">
-            <option value="60">×60</option>
-            <option value="300" selected>×300</option>
-            <option value="900">×900</option>
+            <option value="10">×10</option>
+            <option value="20" selected>×20</option>
+            <option value="30">×30</option>
           </select>
         </label>
+        <label><input id="figer-meteo" type="checkbox"> <span data-i18n="freezeWeather"></span></label>
         <button type="button" id="vue-avion" data-i18n="follow"></button>
       </div>
       <div class="ligne">
@@ -83,13 +86,13 @@
     </div>
     <div class="boite" id="commandes-temps">
       <div class="ligne">
-        <button type="button" id="lecture-temps"></button>
+        <button type="button" id="lecture-temps" data-planche="carte"></button>
         <label class="ligne-temps"><span data-i18n="time"></span> <strong id="temps-valeur"></strong>
           <input id="temps" type="range" min="-36" max="36" step="0.5">
         </label>
         <button type="button" id="vue-france" data-i18n="france"></button>
       </div>
-      <div class="petit"><span data-i18n="timeHint"></span> · <span data-i18n="isobars"></span></div>
+      <div class="petit"><span data-i18n="timeHint"></span> · <span data-i18n="isobars"></span> <span data-planche="vol" data-i18n="demBoundary"></span></div>
     </div>
 
     <div id="bloc-carte" class="bloc-carte">
@@ -117,6 +120,7 @@
 
   <aside>
     <div id="alerte-vol" class="boite alerte" role="alert"></div>
+    <div id="erreur-route" class="boite alerte" role="alert"></div>
     <div id="erreur-mnt" class="petit" role="status"></div>
     <section class="boite" id="boite-altimetre">
       <h2 id="titre-altimetre"></h2>

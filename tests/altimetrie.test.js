@@ -1,7 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const A = require("../docs/simu/altimetrie/js/modele.js");
-const { Mnt, LIMITE } = require("../docs/simu/altimetrie/js/mnt.js");
+const { Mnt, LIMITE, EMPRISE, dansEmprise } = require("../docs/simu/altimetrie/js/mnt.js");
+const Geo = require("../docs/simu/js/geo.js");
 
 test("altimétrie : QFE, QNH et standard pour une même altitude réelle", () => {
   const qnh = 995, terrain = 1090;
@@ -41,4 +42,27 @@ test("MNT : fichier nord ou sud selon la latitude, fenêtres limitées aux point
   const points = [{ lat: LIMITE + 0.001, lon: 2 }, { lat: LIMITE - 0.001, lon: 2 }, { lat: 60, lon: 2 }];
   assert.deepStrictEqual(await new Mnt({ geotiff }).altitudes(points), [100, 200, null]);
   assert.deepStrictEqual(lectures.map((l) => l.taille), [1, 1]);
+});
+
+test("MNT : les limites nord et est sont exclues comme dans le lecteur", () => {
+  assert.ok(dansEmprise({ lat: EMPRISE.sud, lon: EMPRISE.ouest }));
+  assert.ok(!dansEmprise({ lat: EMPRISE.nord, lon: 2 }));
+  assert.ok(!dansEmprise({ lat: 46, lon: EMPRISE.est }));
+  assert.ok(!dansEmprise({ lat: NaN, lon: 2 }));
+});
+
+test("isobares : les segments sont reliés pour conserver les pointillés", () => {
+  const segments = [[[0, 1], [0, 2]], [[0, 0], [0, 1]], [[0, 3], [0, 2]], [[1, 0], [1, 1]]];
+  const lignes = Geo.joindreSegments(segments);
+  assert.strictEqual(lignes.length, 2);
+  assert.strictEqual(lignes[0].length, 4);
+  assert.deepStrictEqual(new Set(lignes[0].map((p) => p[1])), new Set([0, 1, 2, 3]));
+});
+
+test("météo : les anticyclones déforment le champ autour de la dépression", () => {
+  const c = A.centreTempete(0);
+  const nord = A.qnh(c.lat + 6, c.lon, 0);
+  const sud = A.qnh(c.lat - 6, c.lon, 0);
+  assert.ok(Math.abs(nord - sud) > 1);
+  assert.ok(A.qnh(c.lat, c.lon, 0) < nord);
 });

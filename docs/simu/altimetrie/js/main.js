@@ -10,6 +10,11 @@
   const ftM = (v) => `${ft(v)} · ${Math.round(v * A.M_PAR_FT).toLocaleString(I18n.langue())} m`;
   const borne = (v, min, max) => Math.max(min, Math.min(max, v));
   const NOMS = ["qfe", "qnh", "std"];
+  let erreurRoute = null;
+  function signalerRoute(cle) {
+    erreurRoute = cle;
+    $("erreur-route").textContent = cle ? t(cle) : "";
+  }
 
   const mnt = new window.AltMnt.Mnt();
   let planche = planches[0];
@@ -199,9 +204,17 @@
 
   // Nouvelle route depuis la position courante ; l'altitude réelle de l'avion est conservée.
   function nouvelleRoute({ origine = positionVol(), cap = vol.cap, longueur = vol.longueur } = {}) {
+    cap = Geo.norm360(cap);
+    longueur = borne(longueur, 5, 600);
+    if (!window.AltMnt.dansEmprise(origine) || !window.AltMnt.dansEmprise(Geo.avancer(origine, cap, longueur))) {
+      signalerRoute("invalidRoute");
+      afficherCarte();
+      return;
+    }
+    signalerRoute(null);
     arreter();
     const altitude = vol.origine ? altitudeAvion() : null;
-    Object.assign(vol, { origine, cap: Geo.norm360(cap), longueur: borne(longueur, 5, 600), s: 0, message: "" });
+    Object.assign(vol, { origine, cap, longueur, s: 0, message: "" });
     if (altitude !== null) vol.consigne = A.indication(altitude, vol.calage, qnhAvion());
     chargerProfil();
     afficherCarte();
@@ -236,7 +249,7 @@
       const pas = Math.max(1, Math.ceil((heures * vol.vitesse) / 0.2));
       for (let i = 0; i < pas; i++) {
         vol.s = Math.min(vol.longueur, vol.s + (vol.vitesse * heures) / pas);
-        temps = Math.min(A.T_MAX, temps + heures / pas);
+        if (!$("figer-meteo").checked) temps = Math.min(A.T_MAX, temps + heures / pas);
         if (collision()) return false;
         if (vol.s >= vol.longueur) { vol.message = "arrived"; return false; }
       }
@@ -302,6 +315,7 @@
     $("planche-carte").hidden = planche.vue !== "carte";
     document.querySelectorAll("[data-planche]").forEach((el) => { el.hidden = el.dataset.planche !== planche.id; });
     $("description").textContent = planche.description[I18n.langue()];
+    signalerRoute(null);
     if (planche.vue === "coupe") {
       afficherCalages();
       return;
@@ -335,15 +349,28 @@
     carte = new window.CarteAltimetrie("carte-monde", {
       t,
       onPoint: deplacerPoint,
-      onAvion: (p) => nouvelleRoute({ origine: p }),
+      onAvion: (p) => {
+        const { cap, distance } = Geo.relever(p, boutRoute());
+        if (distance < 5 || distance > 600) {
+          signalerRoute("invalidLength");
+          afficherCarte();
+          return;
+        }
+        nouvelleRoute({ origine: p, cap, longueur: distance });
+      },
       onBout: (p) => {
         const { cap, distance } = Geo.relever(positionVol(), p);
+        if (distance < 5 || distance > 600) {
+          signalerRoute("invalidLength");
+          afficherCarte();
+          return;
+        }
         nouvelleRoute({ cap, longueur: distance });
       },
     });
     pleinEcran = new window.PleinEcranCarte({
       map: carte.map, t,
-      elements: ["alerte-vol", "commandes-vol", "commandes-temps", "boite-coupe"], instruments: "boite-altimetre",
+      elements: ["alerte-vol", "erreur-route", "commandes-vol", "commandes-temps", "boite-coupe"], instruments: "boite-altimetre",
     });
   }
 
@@ -356,6 +383,7 @@
   function traduire() {
     I18n.appliquer();
     signalerMnt(...messageMnt);
+    signalerRoute(erreurRoute);
     planches.forEach((p, i) => { $("planche").options[i].textContent = p.nom[I18n.langue()]; });
     $("description").textContent = planche.description[I18n.langue()];
     arreter();
@@ -372,7 +400,13 @@
     $("planche").addEventListener("change", (e) => choisirPlanche(e.target.value));
     $("langue").addEventListener("change", (e) => { I18n.definir(e.target.value); traduire(); });
 
-    $("qnh-jour").addEventListener("input", (e) => { coupe.qnh = Number(e.target.value); afficherCalages(); });
+    $("qnh-jour").addEventListener("input", (e) => {
+      coupe.qnh = Number(e.target.value);
+      const references = calagesDeReference();
+      coupe.calages[0] = references[0];
+      coupe.calages[1] = references[1];
+      afficherCalages();
+    });
     $("alt-avions").addEventListener("input", (e) => { coupe.altitudeFt = Number(e.target.value); afficherCalages(); });
     $("recaler").addEventListener("click", () => { coupe.calages = calagesDeReference(); afficherCalages(); });
 

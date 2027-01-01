@@ -5,6 +5,8 @@
   const LIMITE = 46.20333336666667; // séparation entre les fichiers nord et sud
   const RESOLUTION = 1 / 1200; // degrés par pixel au niveau le plus fin
   const PAQUET = 24; // échantillons lus par rectangle
+  const dansEmprise = ({ lat, lon }) => Number.isFinite(lat) && Number.isFinite(lon) &&
+    lat >= SUD && lat < NORD && lon >= OUEST && lon < EST;
 
   class Mnt {
     constructor({ base = BASE, geotiff = root.GeoTIFF } = {}) {
@@ -35,7 +37,7 @@
       const paquets = [];
       let courant = null;
       points.forEach(({ lat, lon }, i) => {
-        if (lat < SUD || lat >= NORD || lon < OUEST || lon >= EST) { courant = null; return; }
+        if (!dansEmprise({ lat, lon })) { courant = null; return; }
         const nom = lat >= LIMITE ? "nord" : "sud";
         if (!courant || courant.nom !== nom || courant.indices.length >= PAQUET) paquets.push((courant = { nom, indices: [] }));
         courant.indices.push(i);
@@ -65,7 +67,7 @@
     }
   }
 
-  const api = { Mnt, LIMITE, EMPRISE: { ouest: OUEST, est: EST, sud: SUD, nord: NORD } };
+  const api = { Mnt, LIMITE, dansEmprise, EMPRISE: { ouest: OUEST, est: EST, sud: SUD, nord: NORD } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AltMnt = api;
 })(typeof window !== "undefined" ? window : globalThis);

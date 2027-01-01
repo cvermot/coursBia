@@ -59,7 +59,39 @@
     return resultat;
   }
 
-  const api = { norm360, norm180, avancer, relever, isolignes };
+  // Assemble les segments adjacents afin que le motif des pointillés ne reparte pas à chaque cellule.
+  function joindreSegments(segments) {
+    const cle = (p) => `${p[0].toFixed(6)},${p[1].toFixed(6)}`;
+    const extremites = new Map(), utilises = new Set(), lignes = [];
+    segments.forEach((s, i) => s.forEach((p) => {
+      const k = cle(p);
+      if (!extremites.has(k)) extremites.set(k, []);
+      extremites.get(k).push(i);
+    }));
+    function prolonger(ligne, debut) {
+      while (true) {
+        const p = debut ? ligne[0] : ligne[ligne.length - 1];
+        const i = (extremites.get(cle(p)) || []).find((n) => !utilises.has(n));
+        if (i === undefined) break;
+        utilises.add(i);
+        const [a, b] = segments[i];
+        const suivant = cle(a) === cle(p) ? b : a;
+        if (debut) ligne.unshift(suivant);
+        else ligne.push(suivant);
+      }
+    }
+    segments.forEach((segment, i) => {
+      if (utilises.has(i)) return;
+      utilises.add(i);
+      const ligne = [...segment];
+      prolonger(ligne, false);
+      prolonger(ligne, true);
+      lignes.push(ligne);
+    });
+    return lignes;
+  }
+
+  const api = { norm360, norm180, avancer, relever, isolignes, joindreSegments };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Geo = api;
 })(typeof window !== "undefined" ? window : globalThis);

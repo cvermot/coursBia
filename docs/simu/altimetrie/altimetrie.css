@@ -1,19 +1,21 @@
 [hidden] { display: none !important; }
 #description { margin: 12px 12px 0; }
 
-#planche-coupe { display: block; max-width: 1100px; margin: 0 auto; }
+#planche-coupe { display: block; max-width: 1500px; margin: 0 auto; }
 #planche-coupe > section { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
 .reglage-coupe { flex: 1 1 380px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .reglage-coupe input { flex: 1; min-width: 120px; }
 .reglage-coupe output { min-width: 9em; font-weight: bold; }
 .coupe { display: block; width: 100%; height: auto; background: #fff; }
 #coupe-calages { margin: 10px 0; border: 1px solid #b9c3d3; border-radius: 6px; }
-#colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.colonne { display: flex; flex-direction: column; align-items: center; text-align: center; border-top: 6px solid var(--c); }
-.colonne .instrument { overflow: hidden; aspect-ratio: 1; height: auto; }
+.disposition-calages { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 10px; align-items: start; }
+#colonnes { display: grid; gap: 10px; margin-top: 10px; }
+.colonne { display: grid; grid-template-columns: minmax(110px, 145px) 1fr; align-items: center; text-align: center; border-left: 6px solid var(--c); }
+.colonne h2 { grid-column: 1 / -1; }
+.colonne .instrument { width: 100%; overflow: hidden; aspect-ratio: 1; height: auto; }
 .colonne h2, .lecture .grand { color: var(--c); }
 .lecture .grand { font-size: 18px; font-weight: bold; }
-@media (max-width: 700px) { #colonnes { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .disposition-calages { grid-template-columns: 1fr; } }
 
 .qfe { --c: #15803d; }
 .qnh { --c: #1d4ed8; }
@@ -80,3 +82,18 @@
   #planche-carte .bloc-carte:not(.plein-ecran) .carte-monde { height: 58vh; }
 }
 .commandes-flottantes .coupe { max-width: 600px; }
+@media (min-width: 1000px) and (min-height: 700px) {
+  .bloc-carte.plein-ecran.mode-vol .carte-monde { height: 66%; }
+  .bloc-carte.plein-ecran.mode-vol .commandes-flottantes {
+    left: 0; bottom: 0; width: 100%; height: 34%; max-height: none;
+    display: grid; grid-template-columns: minmax(390px, 0.8fr) minmax(0, 1.2fr);
+    grid-template-rows: auto auto auto auto 1fr; gap: 4px; padding: 5px;
+  }
+  .bloc-carte.plein-ecran.mode-vol #boite-coupe { grid-column: 2; grid-row: 1 / 6; min-height: 0; overflow: auto; }
+  .bloc-carte.plein-ecran.mode-vol #alerte-vol,
+  .bloc-carte.plein-ecran.mode-vol #erreur-route,
+  .bloc-carte.plein-ecran.mode-vol #commandes-vol,
+  .bloc-carte.plein-ecran.mode-vol #commandes-temps { grid-column: 1; }
+  .bloc-carte.plein-ecran.mode-vol #coupe-vol { width: auto; height: min(25vh, 260px); max-width: 100%; }
+  .bloc-carte.plein-ecran.mode-vol #commandes-vol, .bloc-carte.plein-ecran.mode-vol #commandes-temps { margin: 0; }
+}

@@ -12,6 +12,10 @@
       this.map.createPane("isobares").style.zIndex = 350;
       this.rendu = L.canvas({ pane: "isobares", padding: 0.2 });
       this.isobares = L.layerGroup().addTo(this.map);
+      const e = root.AltMnt.EMPRISE;
+      this.emprise = L.rectangle([[e.sud, e.ouest], [e.nord, e.est]], {
+        color: "#b1b1b1", weight: 2, fill: false, interactive: false,
+      });
 
       const icone = (classe, html, taille, ancre) =>
         L.divIcon({ className: classe, iconSize: taille, iconAnchor: ancre, html });
@@ -20,7 +24,7 @@
       this.bout = L.marker([46, 2], { draggable: true, autoPan: true, icon: icone("marqueur-bout", "<span></span>", [22, 22]) });
       this.avion = L.marker([46, 2], {
         draggable: true, autoPan: true, zIndexOffset: 1000,
-        icon: icone("marqueur-avion", '<img src="../../radionav/img/silhouetteAvion.svg" alt="">', [80, 66], [40, 27]),
+        icon: icone("marqueur-avion", '<img src="../../radionav/img/silhouetteAvion.svg" alt="">', [80, 66], [40, 33]),
       });
       this.point.on("drag", () => onPoint(this.lire(this.point)));
       this.point.on("dragend", () => onPoint(this.lire(this.point), true));
@@ -40,7 +44,8 @@
     mode(vol) {
       const montrer = (couche, oui) => (oui ? couche.addTo(this.map) : couche.remove());
       montrer(this.point, !vol);
-      [this.route, this.bout, this.avion].forEach((c) => montrer(c, vol));
+      [this.route, this.bout, this.avion, this.emprise].forEach((c) => montrer(c, vol));
+      document.getElementById("bloc-carte").classList.toggle("mode-vol", vol);
       this.traduire();
     }
 
@@ -95,7 +100,7 @@
         });
       });
       const standard = root.Geo.isolignes((lat, lon) => pression(lat, lon) - A.STANDARD, zone, 1000, 110, 90, false)[0];
-      if (standard) trait(standard, { color: "#d96b00", weight: 2.5, dashArray: "8 5" });
+      if (standard) trait(root.Geo.joindreSegments(standard), { color: "#d96b00", weight: 2.5, dashArray: "8 5" });
 
       const c = A.centreTempete(temps);
       etiquette([c.lat, c.lon], `${this.t("low")}<small>${Math.round(pression(c.lat, c.lon))}</small>`, "centre-depression");

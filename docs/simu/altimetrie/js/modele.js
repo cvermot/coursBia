@@ -25,11 +25,13 @@
 
   const cloche = (d, rayon) => Math.exp(-((d / rayon) ** 2) / 2);
 
-  // QNH (pression ramenée au niveau de la mer) : fond, anticyclone des Açores et dépression mobile.
+  // Champs fictifs superposés : dorsales et dépression secondaire déforment la tempête.
   function qnh(lat, lon, t) {
     const c = centreTempete(t);
     return 1022
-      + 8 * cloche(distanceKm(lat, lon, 38, -14), 1100)
+      + 14 * cloche(distanceKm(lat, lon, 42 + 0.015 * t, -9), 620)
+      + 13 * cloche(distanceKm(lat, lon, 52, 11 + 0.035 * t), 540)
+      - 12 * cloche(distanceKm(lat, lon, 54, -5 + 0.08 * t), 420)
       - c.creux * cloche(distanceKm(lat, lon, c.lat, c.lon), c.rayonKm);
   }
 
