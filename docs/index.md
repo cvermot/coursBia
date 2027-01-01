@@ -173,6 +173,7 @@ Pour chaque séance, le support projeté est disponible, auquel s'ajoute quelque
 - [Simulation : radionavigation : VOR et NDB](./radionav/index.html)
 - [Simulation : approche aux instruments : l'ILS](./radionav/index.html)
 - [Simulation : Vol stabilisé en montée, en descente et en virage](./simu/volStabilise/index.html)
+- [Simulation : caps et routes (vent, déclinaison, déviation)](./simu/capRoute/index.html)
 
 # Ressources externes
 

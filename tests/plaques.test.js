@@ -1,9 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-require("../docs/plaques/js/model.js");
+require("../docs/simu/plaques/js/model.js");
 
 const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles, redistributePartialHoles, openHoles } = globalThis.PlaquesModel;
-const scenarios = require("../docs/plaques/scenarios/scenarios.js");
+const scenarios = require("../docs/simu/plaques/scenarios/scenarios.js");
 const names = scenarios[0].plaques.map((p) => p.fr);
 const plate = (holes, extra = {}) => ({ active: true, mode: "passante", holes, ...extra });
 const hole = (x, y, r = .2) => ({ x, y, r });

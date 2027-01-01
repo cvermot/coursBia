@@ -1,0 +1,98 @@
+[data-si][hidden], .carte-deviation[hidden], #edition-tableau[hidden], #alerte[hidden] { display: none; }
+.espace-carte { display: flex; flex-direction: column; gap: 10px; }
+.carte-monde { height: 68vh; min-height: 420px; border: 2px solid #1f3a5f; background: #cfe0ef; }
+#legende-isogones[hidden], #ici[hidden] { display: none; }
+/* z-index : confine ceux de Leaflet sous le panneau d'aide. */
+.bloc-carte { position: relative; z-index: 0; }
+.bloc-carte.plein-ecran { position: fixed; inset: 0; z-index: 10000; background: #cfe0ef; }
+.bloc-carte.plein-ecran .carte-monde { height: 100%; min-height: 0; border: 0; }
+.bouton-plein-ecran { width: 30px; height: 30px; padding: 0; border: 0; background: #fff; font-size: 18px; line-height: 30px; }
+.commandes-flottantes { position: absolute; z-index: 1000; left: 10px; bottom: 20px; width: min(600px, calc(100% - 20px)); max-height: 45%; overflow: auto; margin: 0; background: #fffffff0; box-shadow: 0 2px 10px #0006; }
+.commandes-flottantes[hidden], .tiroir[hidden], .tiroir-contenu[hidden] { display: none; }
+.tiroir { position: absolute; z-index: 1001; top: 10px; right: 10px; max-height: calc(100% - 20px); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.onglet-instruments { padding: 6px 12px; border: 2px solid #1f3a5f; border-radius: 4px; background: #fff; font-weight: bold; }
+.tiroir-contenu { min-height: 0; overflow: auto; width: 270px; max-width: calc(100vw - 20px); padding: 8px 0; border-radius: 4px; background: #fffffff0; box-shadow: 0 2px 10px #0006; }
+.ligne-annee { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; }
+@media (max-width: 900px) {
+  .tiroir { max-height: calc(100% - 200px); }
+  .commandes-flottantes { max-height: 170px; }
+}
+.ligne-annee input { flex: 1; }
+.alerte { border-color: #c00; color: #a00; font-weight: bold; }
+
+.instruments-caps { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-around; align-items: flex-start; }
+.bloc-instrument { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 260px; text-align: center; }
+.bloc-instrument .instrument { overflow: hidden; }
+.cible-calage { position: absolute; left: 7%; top: 76%; width: 17%; height: 17%; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: grab; touch-action: none; }
+.cible-calage:active { cursor: grabbing; }
+.cible-calage:focus-visible { outline: 2px solid #ffd54a; }
+.instrument-compas { width: 240px; height: 240px; max-width: 100%; }
+.decale { color: #a00; font-weight: bold; }
+.boutons-calage { display: flex; flex-direction: column; gap: 4px; }
+.boutons-calage [data-si][hidden] { display: none; }
+.boutons-calage button[aria-pressed="true"] { font-weight: bold; box-shadow: inset 0 0 0 2px #1f3a5f; }
+#conseil-plein-ecran { position: fixed; z-index: 2000; top: 55px; left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 4px; background: #1f3a5f; color: white; text-align: center; pointer-events: none; }
+#conseil-plein-ecran[hidden] { display: none; }
+
+.carte-deviation { width: 240px; padding: 4px; background: #222; color: #fff; border-radius: 4px; font: 12px/1.3 monospace; }
+.carte-deviation table { width: 100%; border-collapse: collapse; text-align: center; }
+.carte-deviation th, .carte-deviation td { border: 1px solid #888; padding: 1px 2px; }
+.carte-deviation th { text-align: left; font-weight: normal; }
+.carte-deviation tr:nth-child(odd) { border-top: 3px solid #fff; }
+.carte-deviation td.actif { background: #ffd54a; color: #000; }
+.saisie-tableau { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
+.saisie-tableau input { width: 52px; }
+
+.chaine { width: 100%; border-collapse: collapse; }
+.chaine th, .chaine td { padding: 2px 6px; text-align: left; border-bottom: 1px solid #dde3ec; }
+.chaine th { border-left: 5px solid transparent; }
+.chaine .formule { color: #667; font-family: monospace; }
+.chaine .valeur { text-align: right; font: bold 16px monospace; }
+.chaine tr.op { color: #556; }
+.chaine tr.op .valeur { font-weight: normal; font-size: 14px; }
+.chaine tr.route th { border-color: #159447; }
+.chaine tr.vrai th { border-color: #111; }
+.chaine tr.magnetique th { border-color: #d6249f; }
+.chaine tr.compas th { border-color: #e07b00; }
+
+.reglage { display: grid; grid-template-columns: 130px 1fr 110px; gap: 8px; align-items: center; margin: 4px 0; }
+fieldset { border: 1px solid #b9c3d3; border-radius: 4px; margin: 6px 0; }
+fieldset label { margin-right: 8px; }
+
+.legende-carte { font-size: 12px; }
+.trait { display: inline-block; width: 18px; height: 4px; margin-right: 4px; vertical-align: middle; background: var(--c); }
+.trait.est { --c: #e60000; }
+.trait.ouest { --c: #0066e6; }
+.trait.zero { --c: #33cc00; }
+.nord-vrai { --c: #111; }
+.nord-mag { --c: #d6249f; }
+.nord-compas { --c: #e07b00; }
+.cap { --c: #1f3a5f; }
+.vent { --c: #0aa5c2; }
+.route { --c: #159447; }
+
+.marqueur-avion img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 3px #fff); }
+.marqueur-vecteurs { pointer-events: none !important; }
+.vecteurs { position: absolute; left: -220px; top: -220px; width: 440px; height: 440px; overflow: visible; pointer-events: none; }
+.vecteur line { stroke: var(--c); stroke-width: 3; }
+.vecteur path { fill: var(--c); }
+.vecteur text { fill: var(--c); font: bold 14px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.vecteur.nord-vrai line, .vecteur.nord-mag line, .vecteur.nord-compas line { stroke-width: 2; stroke-dasharray: 7 4; }
+.vecteur.route line { stroke-width: 5; }
+
+.etiquette-isogone { pointer-events: none; }
+.etiquette-isogone span { position: absolute; transform: translate(-50%, -50%); padding: 0 3px; border-radius: 7px; background: #fffd; color: #111; font: bold 11px system-ui, sans-serif; white-space: nowrap; }
+
+/* Grand écran (Full HD) : colonne de droite sur deux colonnes, sans ascenseur. */
+@media (min-width: 1600px) {
+  aside { width: 900px; display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  aside > .alerte, aside > [data-si="instruments"] { grid-column: 1 / -1; }
+  .espace-carte { height: calc(100vh - 76px); min-height: 700px; }
+  .bloc-carte:not(.plein-ecran) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .bloc-carte:not(.plein-ecran) .carte-monde { flex: 1; height: auto; min-height: 0; }
+}
+
+@media (max-width: 600px) {
+  .reglage { grid-template-columns: 1fr 110px; }
+  .reglage label { grid-column: 1 / -1; }
+}
