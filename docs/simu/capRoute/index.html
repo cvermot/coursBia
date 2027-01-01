@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="pageTitle">Caps et routes — Cours BIA</title>
+<script data-goatcounter="https://bia.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="capRoute.css">
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">Caps et routes</h1>
+  <label><span data-i18n="plate">Planche</span> <select id="planche"></select></label>
+  <details class="aide">
+    <summary data-i18n="help">Aide et sources</summary>
+    <div class="aide-contenu">
+      <strong data-i18n="usage">Utilisation</strong>
+      <p data-i18n="helpUse"></p>
+      <p data-i18n="helpHi"></p>
+      <p data-i18n="helpMap"></p>
+      <strong data-i18n="courses">Cours</strong>
+      <p data-i18n-html="helpCourses"></p>
+      <strong data-i18n="modelLimits">Limites du modèle</strong>
+      <p data-i18n="helpModel"></p>
+      <strong data-i18n="sources">Sources</strong>
+      <p data-i18n-html="helpSources"></p>
+    </div>
+  </details>
+  <label class="choix-langue">🌐 <select id="langue" aria-label="Language / Langue"><option value="fr">Français</option><option value="en">English</option></select></label>
+</header>
+
+<main>
+  <section class="espace-carte">
+    <div class="boite" id="description" role="status"></div>
+
+    <div class="boite">
+      <div class="ligne">
+        <button type="button" id="vol">▶ Vol</button>
+        <button type="button" id="depart" data-i18n="restart">Revenir au départ</button>
+        <label><span data-i18n="acceleration">Accélération</span>
+          <select id="acceleration">
+            <option value="60">×60</option>
+            <option value="600" selected>×600</option>
+            <option value="3600">×3600</option>
+            <option value="36000">×36000</option>
+          </select>
+        </label>
+        <span id="temps-vol" class="petit"></span>
+      </div>
+      <div class="ligne">
+        <button type="button" id="temps">▶ Temps</button>
+        <label class="ligne-annee"><span data-i18n="year">Année</span> <strong id="annee-valeur"></strong>
+          <input id="annee" type="range" min="1900" max="2030" step="0.1">
+        </label>
+      </div>
+      <div class="ligne">
+        <button type="button" id="vue-monde" data-i18n="world">Vue monde</button>
+        <button type="button" id="vue-france" data-i18n="france">Vue France</button>
+        <button type="button" id="vue-avion" data-i18n="follow">Centrer sur l'avion</button>
+        <label><input type="checkbox" id="isogones" checked> <span data-i18n="showLines">Isogones</span></label>
+      </div>
+    </div>
+
+    <div id="carte-monde" class="carte-monde"></div>
+
+    <div class="boite">
+      <div class="ligne legende-carte">
+        <span><i class="trait est"></i><span data-i18n="east">Est (+)</span></span>
+        <span><i class="trait ouest"></i><span data-i18n="west">Ouest (−)</span></span>
+        <span><i class="trait zero"></i><span data-i18n="zero">0°</span></span>
+        <span id="intervalle" class="petit"></span>
+      </div>
+      <div class="ligne legende-carte">
+        <span><i class="trait nord-vrai"></i>Nv : <span data-i18n="trueNorth">Nord vrai</span></span>
+        <span data-si="dm"><i class="trait nord-mag"></i>Nm : <span data-i18n="magNorth">Nord magnétique</span></span>
+        <span data-si="deviation"><i class="trait nord-compas"></i>Nc : <span data-i18n="compassNorth">Nord compas</span></span>
+        <span><i class="trait cap"></i>Cv : <span data-i18n="heading">Cap</span></span>
+        <span data-si="vent"><i class="trait vent"></i><span data-i18n="wind">Vent</span></span>
+        <span data-si="vent"><i class="trait route"></i>Rv : <span data-i18n="ground">Route</span></span>
+      </div>
+      <div id="ici" class="petit"></div>
+    </div>
+  </section>
+
+  <aside>
+    <div id="alerte" class="boite alerte" role="alert" data-i18n="impossible" hidden></div>
+
+    <section class="boite" data-si="instruments">
+      <h2 data-i18n="instruments">Instruments</h2>
+      <div class="instruments-caps">
+        <div class="bloc-instrument">
+          <div id="inst-hi" role="img" aria-label="Conservateur de cap"></div>
+          <div class="legende" data-i18n="hi">Conservateur de cap</div>
+          <button type="button" id="recaler" data-i18n="reset">Recaler</button>
+          <div id="hi-etat" class="petit" role="status"></div>
+        </div>
+        <div class="bloc-instrument">
+          <div id="inst-compas" class="instrument-compas" role="img" aria-label="Compas magnétique"></div>
+          <div class="legende" data-i18n="compass">Compas magnétique</div>
+          <div id="carte-deviation" class="carte-deviation" data-si="deviation">
+            <strong data-i18n="cardTitle">Carte de déviation</strong>
+            <table id="table-deviation"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="boite">
+      <h2 data-i18n="chain">Chaîne des caps</h2>
+      <table class="chaine"><tbody id="chaine" aria-live="off"></tbody></table>
+    </section>
+
+    <section class="boite">
+      <h2 data-i18n="params">Réglages</h2>
+      <div class="reglage">
+        <label for="vp" data-i18n="speed">Vitesse propre</label>
+        <input id="vp-curseur" type="range" min="40" max="600" step="5" aria-label="Vp">
+        <span><input id="vp" type="number" min="40" max="600" step="1"> kt</span>
+      </div>
+      <div class="reglage">
+        <label for="rv" data-i18n="track">Route vraie</label>
+        <input id="rv-curseur" type="range" min="0" max="359" step="1" aria-label="Rv">
+        <span><input id="rv" type="number" min="-1" max="360" step="1"> °</span>
+      </div>
+      <div class="reglage" data-si="vent">
+        <label for="vvent" data-i18n="windSpeed">Vitesse du vent</label>
+        <input id="vvent-curseur" type="range" min="0" max="100" step="1" aria-label="Vw">
+        <span><input id="vvent" type="number" min="0" max="100" step="1"> kt</span>
+      </div>
+      <div class="reglage" data-si="vent">
+        <label for="dirvent" data-i18n="windDir">Vent venant du</label>
+        <input id="dirvent-curseur" type="range" min="0" max="359" step="1" aria-label="°">
+        <span><input id="dirvent" type="number" min="-1" max="360" step="1"> °</span>
+      </div>
+      <fieldset data-si="dm">
+        <legend data-i18n="variation">Déclinaison Dm</legend>
+        <label><input type="radio" name="mode-dm" value="modele"> <span data-i18n="model">Modèle</span></label>
+        <label><input type="radio" name="mode-dm" value="fixe"> <span data-i18n="fixed">Valeur fixe</span></label>
+        <input id="dm-fixe" type="number" min="-180" max="180" step="0.5" aria-label="Dm"> °
+        <span class="petit" data-i18n="eastPositive">Est +, Ouest −</span>
+      </fieldset>
+      <fieldset data-si="deviation">
+        <legend data-i18n="deviation">Déviation d</legend>
+        <label><input type="radio" name="mode-dev" value="tableau"> <span data-i18n="table">Tableau de correction</span></label>
+        <label><input type="radio" name="mode-dev" value="fixe"> <span data-i18n="fixed">Valeur fixe</span></label>
+        <input id="dev-fixe" type="number" min="-15" max="15" step="0.5" aria-label="d"> °
+        <span class="petit" data-i18n="eastPositive">Est +, Ouest −</span>
+        <details id="edition-tableau">
+          <summary data-i18n="editTable">Modifier le tableau</summary>
+          <div id="saisie-tableau" class="saisie-tableau"></div>
+        </details>
+      </fieldset>
+    </section>
+  </aside>
+</main>
+
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="lib/protomaps-leaflet/protomaps-leaflet.js"></script>
+<script src="lib/geomagJS/geomag.js"></script>
+<script src="lib/geomagJS/cof2Obj.js"></script>
+<script src="../../radionav/js/instruments.js"></script>
+<script src="js/translations.js"></script>
+<script src="js/model.js"></script>
+<script src="scenarios/scenarios.js"></script>
+<script src="js/compas.js"></script>
+<script src="js/carte.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
