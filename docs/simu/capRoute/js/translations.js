@@ -3,7 +3,8 @@
     fr: {
       pageTitle: "Caps et routes — Cours BIA", title: "Caps et routes", plate: "Planche",
       help: "Aide et sources", usage: "Utilisation", courses: "Cours", modelLimits: "Limites du modèle", sources: "Sources",
-      helpUse: "Choisissez une planche puis réglez la route, les vitesses, le vent, la déclinaison et la déviation. Le cap est calculé pour tenir la route demandée. Faites glisser l'avion sur la carte, puis lancez le vol ou le défilement des années.",
+      helpUse: "Choisissez une planche puis réglez la route, les vitesses, le vent, la déclinaison et la déviation. Le cap est calculé pour tenir la route demandée. Faites glisser l'avion sur la carte, puis lancez le vol ou le défilement des années. Le bouton ⛶ de la carte l'affiche en plein écran, avec les commandes de vol et de temps et un onglet Instruments.",
+      enterFullscreen: "Carte en plein écran", exitFullscreen: "Quitter le plein écran",
       helpHi: "Le conservateur de cap est un gyroscope : ici sans précession. Il est calé sur le cap magnétique au départ ; en vol, la déclinaison change mais lui ne la « voit » pas. Glissez verticalement le bouton en bas à gauche, utilisez la molette ou les flèches du clavier pour le régler. Recaler le réaligne sur le cap magnétique (en pratique : compas corrigé de la déviation). Sur la planche 3, déclinaison et déviation sont nulles : le compas et le conservateur calé indiquent le cap vrai. La carte de déviation indique la correction à ajouter au cap magnétique pour obtenir le cap compas : −d.",
       helpMap: "Lignes d'égale déclinaison (isogones) : rouge = Est (positive), bleu = Ouest (négative), vert = 0° (ligne agonique). La carte montre toujours le modèle à la date choisie, même si la déclinaison du calcul est fixée à la main.",
       helpCourses: "Voir la navigation dans les <a href=\"https://brevet.initiation.aero/cours/\">cours du BIA</a>.",
@@ -30,7 +31,8 @@
     en: {
       pageTitle: "Headings and tracks — BIA course", title: "Headings and tracks", plate: "Board",
       help: "Help and sources", usage: "How to use", courses: "Course", modelLimits: "Model limits", sources: "Sources",
-      helpUse: "Pick a board, then set track, speeds, wind, variation and deviation. The heading is computed to hold the requested track. Drag the aircraft on the map, then play the flight or the years.",
+      helpUse: "Pick a board, then set track, speeds, wind, variation and deviation. The heading is computed to hold the requested track. Drag the aircraft on the map, then play the flight or the years. The ⛶ map button shows it full screen, with flight and time controls and an Instruments tab.",
+      enterFullscreen: "Full screen map", exitFullscreen: "Exit full screen",
       helpHi: "The heading indicator is a gyroscope, here without precession. It starts aligned with the magnetic heading; in flight, variation changes but the gyro does not see it. Drag the lower-left knob vertically, use the mouse wheel or arrow keys to adjust it. Realign resets it to magnetic heading (in practice: compass corrected for deviation). On board 3, variation and deviation are zero, so the compass and the aligned heading indicator show true heading. The deviation card shows the correction to add to magnetic heading to obtain compass heading: −d.",
       helpMap: "Lines of equal variation (isogonals): red = East (positive), blue = West (negative), green = 0° (agonic line). The map always shows the model at the chosen date, even when variation is set manually.",
       helpCourses: "See navigation in the <a href=\"https://brevet.initiation.aero/cours/\">BIA course</a> (in French).",

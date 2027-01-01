@@ -36,7 +36,7 @@
     <div class="boite" id="description" role="status"></div>
 
     <div class="boite">
-      <div class="ligne">
+      <div class="ligne" id="commandes-vol">
         <button type="button" id="vol">▶ Vol</button>
         <button type="button" id="depart" data-i18n="restart">Revenir au départ</button>
         <label><span data-i18n="acceleration">Accélération</span>
@@ -49,24 +49,31 @@
         </label>
         <span id="temps-vol" class="petit"></span>
       </div>
-      <div class="ligne">
+      <div class="ligne" id="commandes-temps">
         <button type="button" id="temps">▶ Temps</button>
         <label class="ligne-annee"><span data-i18n="year">Année</span> <strong id="annee-valeur"></strong>
           <input id="annee" type="range" min="1900" max="2030" step="0.1">
         </label>
+        <label><input type="checkbox" id="isogones" checked> <span data-i18n="showLines">Isogones</span></label>
       </div>
       <div class="ligne">
         <button type="button" id="vue-monde" data-i18n="world">Vue monde</button>
         <button type="button" id="vue-france" data-i18n="france">Vue France</button>
         <button type="button" id="vue-avion" data-i18n="follow">Centrer sur l'avion</button>
-        <label><input type="checkbox" id="isogones" checked> <span data-i18n="showLines">Isogones</span></label>
       </div>
     </div>
 
-    <div id="carte-monde" class="carte-monde"></div>
+    <div id="bloc-carte" class="bloc-carte">
+      <div id="carte-monde" class="carte-monde"></div>
+      <div id="commandes-flottantes" class="commandes-flottantes boite" hidden></div>
+      <div id="tiroir" class="tiroir" hidden>
+        <button type="button" id="onglet-instruments" class="onglet-instruments" aria-expanded="false" aria-controls="tiroir-contenu" data-i18n="instruments">Instruments</button>
+        <div id="tiroir-contenu" class="tiroir-contenu" hidden></div>
+      </div>
+    </div>
 
     <div class="boite">
-      <div class="ligne legende-carte">
+      <div class="ligne legende-carte" id="legende-isogones">
         <span><i class="trait est"></i><span data-i18n="east">Est (+)</span></span>
         <span><i class="trait ouest"></i><span data-i18n="west">Ouest (−)</span></span>
         <span><i class="trait zero"></i><span data-i18n="zero">0°</span></span>
@@ -89,7 +96,7 @@
 
     <section class="boite" data-si="instruments">
       <h2 data-i18n="instruments">Instruments</h2>
-      <div class="instruments-caps">
+      <div class="instruments-caps" id="instruments-caps">
         <div class="bloc-instrument">
           <div id="inst-hi"></div>
           <div class="legende" data-i18n="hi">Conservateur de cap</div>
@@ -166,6 +173,7 @@
 <script src="scenarios/scenarios.js"></script>
 <script src="js/compas.js"></script>
 <script src="js/carte.js"></script>
+<script src="js/plein-ecran.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

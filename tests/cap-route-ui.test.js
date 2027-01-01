@@ -74,6 +74,7 @@ test("planche 3 : instruments visibles ; carte : corrections signées et calage 
     CAPROUTE_PLANCHES: planches,
     CapRouteI18n: { t: (key, values) => values?.e ? `${key} ${values.e}` : key, langue: () => "fr", definir() {}, appliquer() {} },
     Compas: class { maj(value) { this.value = value; } },
+    PleinEcranCarte: class { traduire() {} },
     CarteCapRoute: class {
       constructor() { this.trace = { setLatLngs() {} }; this.map = { on() {} }; }
       position() { return { lat: 44, lon: 0 }; }
@@ -94,6 +95,8 @@ test("planche 3 : instruments visibles ; carte : corrections signées et calage 
   assert.equal(conditional.find((el) => el.dataset.si === "instruments").hidden, false);
   assert.equal(conditional.find((el) => el.dataset.si === "deviation").hidden, true);
   assert.equal($("hi-etat").textContent, "hiOktrue");
+  assert.equal($("isogones").checked, false);
+  assert.equal($("legende-isogones").hidden, true);
   const hi = $("inst-hi");
   const face = hi.children[0], knob = hi.children[3];
   const original = face.style.transform;
@@ -105,6 +108,7 @@ test("planche 3 : instruments visibles ; carte : corrections signées et calage 
 
   $("planche").value = "cv-cm-cc";
   $("planche").fire("change");
+  assert.equal($("isogones").checked, true);
   const card = $("table-deviation").innerHTML;
   assert.match(card, /−1°/);
   assert.match(card, /\+1°/);

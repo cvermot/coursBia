@@ -17,7 +17,7 @@
     trace: [], // segments [[lat, lon], …] du vol
     duree: 0, distance: 0,
   };
-  let geo, carte, hi, compas, vol = null, defilement = null, caps = null;
+  let geo, carte, pleinEcran, hi, compas, vol = null, defilement = null, caps = null;
 
   const fmtCap = (a) => `${String(Math.round(M.norm360(a)) % 360 || 360).padStart(3, "0")}°`;
   const fmtSigne = (a, decimales = 1) => {
@@ -133,7 +133,9 @@
   }
 
   function majCarte() {
-    carte.majDeclinaison(geo.declinaison(etat.annee), $("isogones").checked);
+    const visibles = $("isogones").checked;
+    $("legende-isogones").hidden = $("ici").hidden = !visibles;
+    carte.majDeclinaison(geo.declinaison(etat.annee), visibles);
   }
 
   function arreterVol() {
@@ -203,6 +205,8 @@
     const { planche } = etat;
     document.querySelectorAll("[data-si]").forEach((el) => { el.hidden = !planche[el.dataset.si]; });
     $("description").textContent = planche.description[I18n.langue()];
+    $("isogones").checked = planche.dm;
+    majCarte();
     recaler();
     afficher();
   }
@@ -218,6 +222,7 @@
     $("description").textContent = etat.planche.description[I18n.langue()];
     hi.cible.title = t("hiKnob");
     hi.cible.setAttribute("aria-label", t("hiKnob"));
+    pleinEcran.traduire();
     afficher();
   }
 
@@ -328,8 +333,8 @@
         afficher();
       },
     });
+    pleinEcran = new window.PleinEcranCarte({ map: carte.map, t });
     brancherInterface();
-    majCarte();
     traduire();
     choisirPlanche(etat.planche.id);
   }).catch((e) => {
