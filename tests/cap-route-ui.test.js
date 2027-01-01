@@ -44,7 +44,7 @@ test("isogones : l'interpolation entre ancres reste proche du modèle exact", ()
 
 test("le bouton du conservateur ajuste la rose au glissement, à la molette et au clavier", () => {
   const window = {}, document = { createElement: element };
-  load("radionav/js/instruments.js", { window, document });
+  load("simu/js/instruments.js", { window, document });
   const values = [], container = element();
   let hi;
   hi = new window.Instruments.InstrumentHi(container, {
@@ -100,7 +100,7 @@ test("planche 3 : instruments visibles ; carte : corrections signées et calage 
       majAvion() {}
     },
   };
-  load("radionav/js/instruments.js", { window, document });
+  load("simu/js/instruments.js", { window, document });
   const context = {
     window, document, console, Date, Option: function (text, value) { this.value = value; },
     fetch: async () => ({ ok: true, text: async () => "" }), geoMagFactory: {}, cof2Obj: {},

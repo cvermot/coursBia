@@ -1,8 +1,6 @@
 // Carte Leaflet : fonds PMTiles, isogones, avion et vecteurs.
 (function (root) {
-  const M = root.CapRouteModel;
-  const TUILES = "https://cvermot.github.io/bia/static/";
-  const FRANCE = [[41.31667, -5.15111], [51.08917, 9.56]];
+  const { FRANCE } = root.FondCarte;
   const COULEURS = { est: "#e60000", ouest: "#0066e6", zero: "#33cc00" };
   const NS = "http://www.w3.org/2000/svg";
 
@@ -14,11 +12,7 @@
       this.vecteurs = null;
 
       this.map = L.map(id, { minZoom: 1, zoomSnap: 0.5, maxZoom: 11, maxBounds: [[-85.06, -180], [85.06, 180]], maxBoundsViscosity: 1 });
-      const monde = protomapsL.leafletLayer({ url: TUILES + "world.pmtiles", flavor: "light", lang: "fr", maxDataZoom: 6, noWrap: true });
-      const france = protomapsL.leafletLayer({ url: TUILES + "france.pmtiles", flavor: "light", lang: "fr", maxDataZoom: 9, bounds: FRANCE, minZoom: 6 });
-      france.backgroundColor = undefined; // laisse voir le fond mondial hors de l'emprise
-      monde.addTo(this.map);
-      france.addTo(this.map);
+      root.FondCarte.ajouter(this.map);
 
       this.map.createPane("isogones").style.zIndex = 350;
       this.rendu = L.canvas({ pane: "isogones", padding: 0.3 });
@@ -74,7 +68,7 @@
         sud: Math.max(-85, b.getSouth()), nord: Math.min(85, b.getNorth()),
         ouest: Math.max(-180, b.getWest()), est: Math.min(180, b.getEast()),
       };
-      const lignes = M.isolignes(this.declinaison, zone, pas);
+      const lignes = root.Geo.isolignes(this.declinaison, zone, pas);
       const principal = pas >= 2 ? 10 : pas >= 1 ? 5 : 1;
       const groupes = {};
       const vue = this.map.getBounds().pad(-0.03);

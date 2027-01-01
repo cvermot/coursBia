@@ -1,7 +1,8 @@
 // Carte en plein écran : les commandes et les instruments de la page y sont déplacés (pas dupliqués).
 (function (root) {
   class PleinEcranCarte {
-    constructor({ map, t }) {
+    // elements : identifiants des commandes flottantes ; instruments : identifiant du bloc placé dans le tiroir.
+    constructor({ map, t, elements = [], instruments }) {
       const $ = (id) => document.getElementById(id);
       this.map = map;
       this.t = t;
@@ -11,8 +12,8 @@
       this.tiroir = $("tiroir");
       this.contenu = $("tiroir-contenu");
       this.onglet = $("onglet-instruments");
-      this.elements = [$("alerte"), $("commandes-vol"), $("commandes-temps")];
-      this.instruments = $("instruments-caps");
+      this.elements = elements.map($);
+      this.instruments = $(instruments);
 
       const controle = L.control({ position: "topleft" });
       controle.onAdd = () => {

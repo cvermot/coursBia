@@ -16,7 +16,7 @@ test("le glissement de l'OBS reste stable même près du centre et après plusie
   }
   const window = {};
   const document = { createElement: element };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/simu/js/instruments.js"), "utf8"), { window, document });
   let instrument;
   const values = [];
   instrument = new window.Instruments.InstrumentVor(element(), {
@@ -44,7 +44,7 @@ test("l'aiguille VOR conserve sa dernière position lorsque le flag apparaît", 
     addEventListener() {},
   });
   const window = {}, document = { createElement: element };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/simu/js/instruments.js"), "utf8"), { window, document });
   const instrument = new window.Instruments.InstrumentVor(element(), { onObs() {} });
   instrument.maj({ obsDeg: 0, indication: { deviationDeg: 5, flag: false, versus: "FROM" } });
   const position = instrument.aiguille.style.transform;
@@ -64,7 +64,7 @@ test("l'ADF affiche le gisement et la rose selon le mode sélectionné", () => {
   });
 
   const window = {}, document = { createElement: element };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/simu/js/instruments.js"), "utf8"), { window, document });
   const valeurs = [];
   const conteneur = element();
   const instrument = new window.Instruments.InstrumentAdf(conteneur, { onRose(value) { valeurs.push(value); } });
@@ -92,7 +92,7 @@ test("l'ILS indique la correction et centre ses aiguilles sans réception", () =
     appendChild(child) { this.children.push(child); },
   });
   const window = {}, document = { createElement: element };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/simu/js/instruments.js"), "utf8"), { window, document });
   const conteneur = element();
   const instrument = new window.Instruments.InstrumentIls(conteneur);
   const couches = conteneur.children.map((child) => child.src);
@@ -124,7 +124,7 @@ test("les aiguilles de vitesse indiquée et de vitesse verticale suivent leurs �
     appendChild(child) { this.children.push(child); },
   });
   const window = {}, document = { createElement: element };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/radionav/js/instruments.js"), "utf8"), { window, document });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/simu/js/instruments.js"), "utf8"), { window, document });
   const asi = new window.Instruments.InstrumentAsi(element());
   asi.maj({ vitesseKt: 120 });
   assert.equal(asi.aiguille.style.transform, "rotate(190deg)");

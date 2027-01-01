@@ -123,17 +123,73 @@
   }
 
   // ---- Altimètre : aiguille longue = 1000 ft/tour, courte = 10 000 ft/tour ----
+  // Disque du calage gradué à partir de 925 hPa, 2° par hPa.
+  const QNH_MIN = 925, QNH_MAX = 1050, PX_PAR_HPA = 4;
+  const TOUCHES = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 };
+
   class InstrumentAlt {
-    constructor(conteneur, { dossier = "img/alt/" } = {}) {
+    // onQnh : active le bouton de calage ; appelé avec la valeur demandée (hPa entiers).
+    constructor(conteneur, { dossier = "img/alt/", onQnh, libelle = "QNH" } = {}) {
       this.el = conteneur;
       this.el.classList.add("instrument");
-      tourne(couche(this.el, dossier + "alt_face_hpa_1.svg"), -176);
+      this.disque = couche(this.el, dossier + "alt_face_hpa_1.svg");
       couche(this.el, dossier + "alt_face_2.svg");
       this.courte = couche(this.el, dossier + "alt_hand_1.svg");
       this.longue = couche(this.el, dossier + "alt_hand_2.svg");
       couche(this.el, dossier + "alt_case.svg");
+      this._calage(1013);
+      if (onQnh) this._brancherCalage(dossier, onQnh, libelle);
     }
-    maj({ altitudeFt }) {
+
+    _calage(qnh) {
+      this.qnh = qnh;
+      tourne(this.disque, -(qnh - 925) * 2);
+      if (this.bouton) {
+        tourne(this.bouton, qnh * 12, BOUTON.x, BOUTON.y);
+        this.cible.setAttribute("aria-valuenow", String(Math.round(qnh)));
+      }
+    }
+
+    _brancherCalage(dossier, onQnh, libelle) {
+      const demander = (v) => onQnh(Math.max(QNH_MIN, Math.min(QNH_MAX, Math.round(v))));
+      this.bouton = couche(this.el, dossier + "alt_button.svg", "bouton");
+      const cible = this.cible = document.createElement("button");
+      cible.type = "button";
+      cible.className = "cible-calage";
+      cible.setAttribute("role", "spinbutton");
+      cible.setAttribute("aria-valuemin", String(QNH_MIN));
+      cible.setAttribute("aria-valuemax", String(QNH_MAX));
+      cible.setAttribute("aria-label", libelle);
+      cible.title = libelle;
+      this.el.appendChild(cible);
+      let debut = null;
+      cible.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        cible.setPointerCapture(e.pointerId);
+        debut = { y: e.clientY, qnh: this.qnh, echelle: this.el.getBoundingClientRect().width / TAILLE };
+      });
+      cible.addEventListener("pointermove", (e) => {
+        if (debut) demander(debut.qnh + (debut.y - e.clientY) / debut.echelle / PX_PAR_HPA);
+      });
+      const fin = () => { debut = null; };
+      cible.addEventListener("pointerup", fin);
+      cible.addEventListener("pointercancel", fin);
+      cible.addEventListener("lostpointercapture", fin);
+      cible.addEventListener("keydown", (e) => {
+        if (!TOUCHES[e.key]) return;
+        e.preventDefault();
+        demander(this.qnh + TOUCHES[e.key]);
+      });
+      this.el.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        demander(this.qnh + (e.deltaY < 0 ? 1 : -1));
+      }, { passive: false });
+      this._calage(this.qnh);
+    }
+
+    maj({ altitudeFt, qnh = this.qnh }) {
+      this._calage(qnh);
       tourne(this.longue, (altitudeFt / 1000) * 360);
       tourne(this.courte, (altitudeFt / 10000) * 360);
     }

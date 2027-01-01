@@ -1,0 +1,82 @@
+[hidden] { display: none !important; }
+#description { margin: 12px 12px 0; }
+
+#planche-coupe { display: block; max-width: 1100px; margin: 0 auto; }
+#planche-coupe > section { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+.reglage-coupe { flex: 1 1 380px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.reglage-coupe input { flex: 1; min-width: 120px; }
+.reglage-coupe output { min-width: 9em; font-weight: bold; }
+.coupe { display: block; width: 100%; height: auto; background: #fff; }
+#coupe-calages { margin: 10px 0; border: 1px solid #b9c3d3; border-radius: 6px; }
+#colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.colonne { display: flex; flex-direction: column; align-items: center; text-align: center; border-top: 6px solid var(--c); }
+.colonne .instrument { overflow: hidden; aspect-ratio: 1; height: auto; }
+.colonne h2, .lecture .grand { color: var(--c); }
+.lecture .grand { font-size: 18px; font-weight: bold; }
+@media (max-width: 700px) { #colonnes { grid-template-columns: 1fr; } }
+
+.qfe { --c: #15803d; }
+.qnh { --c: #1d4ed8; }
+.std { --c: #c25e00; }
+
+.coupe text { font: 13px system-ui, sans-serif; fill: #223; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.coupe text.axe { font-size: 11px; }
+.coupe text.valeur { font-weight: bold; fill: var(--c); }
+.coupe text.etiquette { fill: var(--c, #667); font-size: 12px; }
+.coupe .ciel { fill: #eaf4fd; }
+.coupe .mer { fill: #7cb7e8; }
+.coupe .sol { fill: #a8865c; stroke: #6e5232; stroke-width: 1; }
+.coupe .piste { fill: #333; }
+.coupe line.axe { stroke: #556; }
+.coupe line.eau { stroke: #2b7fc9; stroke-width: 4; }
+.coupe .surface { fill: none; stroke: var(--c); stroke-width: 2.5; }
+.coupe .surface.iso { stroke: #9aa7b8; stroke-width: 1; }
+.coupe .surface.mer-zero { stroke: #2b7fc9; stroke-width: 1; stroke-dasharray: 3 3; }
+.coupe .surface.seuil { stroke: #7a1fa2; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.coupe .surface.std { stroke-dasharray: 10 5; }
+.coupe .surface.trajectoire { stroke: #d11; stroke-dasharray: 3 4; }
+.coupe line.zero { stroke: var(--c); stroke-width: 4; }
+.coupe line.cote { stroke: var(--c); stroke-width: 2; }
+.coupe path.pointe { fill: var(--c); }
+
+.legende-coupe i { display: inline-block; width: 18px; height: 4px; margin-right: 4px; vertical-align: middle; background: var(--c); }
+.legende-coupe i.sol { --c: #a8865c; height: 10px; }
+.legende-coupe i.trajectoire { --c: #d11; }
+.legende-coupe i.seuil { --c: #7a1fa2; }
+.legende-coupe i.iso { --c: #9aa7b8; }
+
+#planche-carte aside { width: min(100%, 360px); }
+.ligne-temps { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; }
+.ligne-temps strong { min-width: 5em; }
+.ligne-temps input { flex: 1; }
+#altitude-curseur { width: 160px; }
+#boite-altimetre { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#boite-altimetre .instrument { overflow: hidden; }
+.alerte { border-color: #c00; color: #a00; font-weight: bold; }
+.alerte:empty, #erreur-mnt:empty { display: none; }
+.infos { width: 100%; border-collapse: collapse; }
+.infos th { text-align: left; font-weight: normal; padding: 2px 4px; }
+.infos td { text-align: right; font-weight: bold; font: bold 13px monospace; white-space: nowrap; padding: 2px 4px; }
+.infos tr { border-bottom: 1px solid #dde3ec; }
+
+#barogramme { display: block; width: 100%; cursor: pointer; }
+#barogramme text { font: 11px system-ui, sans-serif; fill: #445; }
+#barogramme .grille { stroke: #dde3ec; }
+#barogramme .courbe { fill: none; stroke: #1d4ed8; stroke-width: 2.5; }
+#barogramme .reglage-alt { stroke: #d11; stroke-dasharray: 6 4; }
+#barogramme .curseur { stroke: #223; }
+#barogramme circle { fill: #1d4ed8; }
+
+.etiquette-isobare, .centre-depression { pointer-events: none; }
+.etiquette-isobare span { position: absolute; transform: translate(-50%, -50%); padding: 0 4px; border-radius: 7px; background: #fffd; color: #234a78; font: bold 11px system-ui, sans-serif; white-space: nowrap; }
+.centre-depression span { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; color: #b00; font: bold 34px/1 system-ui, sans-serif; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+.centre-depression small { font-size: 12px; }
+.marqueur-point span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #d11; border: 4px solid #fff; box-shadow: 0 0 5px #000; cursor: move; }
+.marqueur-bout span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #7a1fa2; border: 3px solid #fff; box-shadow: 0 0 4px #000; cursor: crosshair; }
+
+@media (max-width: 900px) { #planche-carte aside { width: 100%; } }
+@media (min-width: 1200px) {
+  #planche-carte { flex-wrap: nowrap; }
+  #planche-carte .bloc-carte:not(.plein-ecran) .carte-monde { height: 58vh; }
+}
+.commandes-flottantes .coupe { max-width: 600px; }

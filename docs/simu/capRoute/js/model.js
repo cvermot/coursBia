@@ -2,8 +2,8 @@
 //   Cm = Cv − Dm    Cc = Cm − d    X (dérive) = Rv − Cv
 (function (root) {
   const RAD = Math.PI / 180;
-  const norm360 = (a) => ((a % 360) + 360) % 360;
-  const norm180 = (a) => norm360(a + 180) - 180;
+  const Geo = typeof require === "function" ? require("../../js/geo.js") : root.Geo;
+  const { norm360, norm180, avancer } = Geo;
 
   // Vent : direction d'où il vient. Retourne null si la route ne peut pas être tenue.
   function triangleVitesses({ rv, vp, dirVent, vVent }) {
@@ -21,16 +21,6 @@
     const x = norm360(cm) / 30;
     const i = Math.floor(x) % 12;
     return tableau[i] + (tableau[(i + 1) % 12] - tableau[i]) * (x - Math.floor(x));
-  }
-
-  // Loxodromie : route vraie constante, droite sur la carte Mercator. Distance en NM.
-  function avancer({ lat, lon }, rv, distance) {
-    const d = distance / 60;
-    const lat2 = lat + d * Math.cos(rv * RAD);
-    const psi = (l) => Math.log(Math.tan(Math.PI / 4 + (l * RAD) / 2));
-    const dPsi = psi(lat2) - psi(lat);
-    const q = Math.abs(dPsi) > 1e-10 ? ((lat2 - lat) * RAD) / dPsi : Math.cos(lat * RAD);
-    return { lat: lat2, lon: norm180(lon + (d * Math.sin(rv * RAD)) / q) };
   }
 
   // Fichier SHC : en-tête, liste des époques, puis « n m valeurs… » (m < 0 : coefficient h).
@@ -129,41 +119,9 @@
     return { nomModele: (annee) => calculateur(annee).nom, declinaison, declinaisonCarte };
   }
 
-  // Isolignes (marching squares) : { niveau: [[[lat, lon], [lat, lon]], …] }.
-  function isolignes(valeur, { sud, nord, ouest, est }, pas, nx = 120, ny = 90) {
-    const lats = Array.from({ length: ny + 1 }, (_, j) => sud + ((nord - sud) * j) / ny);
-    const lons = Array.from({ length: nx + 1 }, (_, i) => ouest + ((est - ouest) * i) / nx);
-    const grille = lats.map((lat) => lons.map((lon) => valeur(lat, lon)));
-    const resultat = {};
-    for (let j = 0; j < ny; j++) {
-      for (let i = 0; i < nx; i++) {
-        const coins = [[j, i], [j, i + 1], [j + 1, i + 1], [j + 1, i]];
-        const ref = grille[j][i];
-        // Valeurs dépliées autour du premier coin pour gérer le saut ±180°.
-        const v = coins.map(([y, x]) => ref + norm180(grille[y][x] - ref));
-        const min = Math.min(...v), max = Math.max(...v);
-        if (max - min > 90) continue; // voisinage d'un pôle : lignes trop serrées
-        for (let k = Math.floor(min / pas) + 1; k * pas <= max; k++) {
-          const niveau = k * pas;
-          const points = [];
-          for (let c = 0; c < 4; c++) {
-            const d = (c + 1) % 4;
-            if ((v[c] < niveau) === (v[d] < niveau)) continue;
-            const t = (niveau - v[c]) / (v[d] - v[c]);
-            const [y1, x1] = coins[c], [y2, x2] = coins[d];
-            points.push([lats[y1] + t * (lats[y2] - lats[y1]), lons[x1] + t * (lons[x2] - lons[x1])]);
-          }
-          const cle = Math.round(norm180(niveau) * 10) / 10;
-          for (let p = 0; p + 1 < points.length; p += 2) (resultat[cle] ||= []).push([points[p], points[p + 1]]);
-        }
-      }
-    }
-    return resultat;
-  }
-
   const api = {
     norm360, norm180, triangleVitesses, deviationTableau, avancer, lireIgrf,
-    creerGeomagnetisme, isolignes, ANNEE_MIN, ANNEE_MAX,
+    creerGeomagnetisme, ANNEE_MIN, ANNEE_MAX,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.CapRouteModel = api;

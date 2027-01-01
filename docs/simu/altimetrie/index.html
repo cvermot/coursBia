@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-i18n="pageTitle">Altimétrie : QFE, QNH, 1013 — Cours BIA</title>
+<script data-goatcounter="https://bia.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../js/lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../carte.css">
+<link rel="stylesheet" href="altimetrie.css">
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">Altimétrie</h1>
+  <label><span data-i18n="plate">Planche</span> <select id="planche"></select></label>
+  <details class="aide">
+    <summary data-i18n="help">Aide et sources</summary>
+    <div class="aide-contenu">
+      <strong data-i18n="usage">Utilisation</strong>
+      <p data-i18n="helpUse"></p>
+      <p data-i18n="helpPlates"></p>
+      <strong data-i18n="notions">À retenir</strong>
+      <p data-i18n-html="helpNotions"></p>
+      <strong data-i18n="courses">Cours</strong>
+      <p data-i18n-html="helpCourses"></p>
+      <strong data-i18n="modelLimits">Limites du modèle</strong>
+      <p data-i18n="helpModel"></p>
+      <strong data-i18n="sources">Sources</strong>
+      <p data-i18n-html="helpSources"></p>
+    </div>
+  </details>
+  <label class="choix-langue">🌐 <select id="langue" aria-label="Language / Langue"><option value="fr">Français</option><option value="en">English</option></select></label>
+</header>
+
+<p id="conseil-plein-ecran" role="status" hidden data-i18n="fullscreen">Pour agrandir la simulation, appuyez sur F11 pour passer en plein écran.</p>
+<p id="description" class="boite" role="status"></p>
+
+<main id="planche-coupe">
+  <section class="boite">
+    <div class="reglage-coupe">
+      <label for="qnh-jour" data-i18n="qnhDay"></label>
+      <input id="qnh-jour" type="range" min="970" max="1040" step="1">
+      <output id="qnh-jour-valeur"></output>
+    </div>
+    <div class="reglage-coupe">
+      <label for="alt-avions" data-i18n="planesAlt"></label>
+      <input id="alt-avions" type="range" min="1500" max="9000" step="100">
+      <output id="alt-avions-valeur"></output>
+    </div>
+    <button type="button" id="recaler" data-i18n="resetAll"></button>
+  </section>
+  <svg id="coupe-calages" class="coupe" role="img" aria-label="QFE, QNH, 1013"></svg>
+  <div id="colonnes"></div>
+</main>
+
+<main id="planche-carte" hidden>
+  <section class="espace-carte">
+    <div class="boite" id="commandes-vol" data-planche="vol">
+      <div class="ligne">
+        <button type="button" id="lecture-vol"></button>
+        <button type="button" id="depart" data-i18n="restart"></button>
+        <label><span data-i18n="acceleration"></span>
+          <select id="acceleration">
+            <option value="60">×60</option>
+            <option value="300" selected>×300</option>
+            <option value="900">×900</option>
+          </select>
+        </label>
+        <button type="button" id="vue-avion" data-i18n="follow"></button>
+      </div>
+      <div class="ligne">
+        <label><span data-i18n="heading"></span> <input id="cap" type="number" min="0" max="360" step="1"> °</label>
+        <label><span data-i18n="length"></span> <input id="longueur" type="number" min="5" max="600" step="5"> NM</label>
+        <label><span data-i18n="speed"></span> <input id="vitesse" type="number" min="40" max="600" step="10"> kt</label>
+      </div>
+      <div class="ligne">
+        <label><span data-i18n="altitudeAmsl"></span> <input id="altitude" type="number" min="0" max="30000" step="100"> ft</label>
+        <input id="altitude-curseur" type="range" min="0" max="12000" step="50" aria-label="AMSL (ft)">
+        <button type="button" id="caler-qnh" data-i18n="setQnh"></button>
+        <button type="button" id="caler-std" data-i18n="setStd"></button>
+      </div>
+    </div>
+    <div class="boite" id="commandes-temps">
+      <div class="ligne">
+        <button type="button" id="lecture-temps"></button>
+        <label class="ligne-temps"><span data-i18n="time"></span> <strong id="temps-valeur"></strong>
+          <input id="temps" type="range" min="-36" max="36" step="0.5">
+        </label>
+        <button type="button" id="vue-france" data-i18n="france"></button>
+      </div>
+      <div class="petit"><span data-i18n="timeHint"></span> · <span data-i18n="isobars"></span></div>
+    </div>
+
+    <div id="bloc-carte" class="bloc-carte">
+      <div id="carte-monde" class="carte-monde"></div>
+      <div id="commandes-flottantes" class="commandes-flottantes boite" hidden></div>
+      <div id="tiroir" class="tiroir" hidden>
+        <button type="button" id="onglet-instruments" class="onglet-instruments" aria-expanded="false" aria-controls="tiroir-contenu" data-i18n="instruments"></button>
+        <div id="tiroir-contenu" class="tiroir-contenu" hidden></div>
+      </div>
+    </div>
+
+    <div class="boite" id="boite-coupe" data-planche="vol">
+      <h2 data-i18n="profile"></h2>
+      <svg id="coupe-vol" class="coupe" role="img" aria-label="Coupe"></svg>
+      <div class="ligne petit legende-coupe">
+        <span><i class="sol"></i><span data-i18n="terrain"></span></span>
+        <span><i class="qnh"></i><span id="legende-calage"></span></span>
+        <span><i class="std"></i><span data-i18n="lineStd"></span></span>
+        <span><i class="trajectoire"></i><span data-i18n="linePath"></span></span>
+        <span><i class="seuil"></i><span data-i18n="line3000"></span></span>
+        <span><i class="iso"></i><span data-i18n="lineIso"></span></span>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div id="alerte-vol" class="boite alerte" role="alert"></div>
+    <div id="erreur-mnt" class="petit" role="status"></div>
+    <section class="boite" id="boite-altimetre">
+      <h2 id="titre-altimetre"></h2>
+      <div id="inst-alt"></div>
+      <button type="button" id="caler-point" data-planche="carte" data-i18n="setNow"></button>
+    </section>
+    <section class="boite">
+      <h2 data-i18n="info"></h2>
+      <table class="infos"><tbody id="infos"></tbody></table>
+    </section>
+    <section class="boite" data-planche="carte">
+      <h2 data-i18n="barogram"></h2>
+      <svg id="barogramme" role="img" aria-label="QNH"></svg>
+    </section>
+  </aside>
+</main>
+
+<script src="../js/lib/leaflet/leaflet.js"></script>
+<script src="../js/lib/protomaps-leaflet/protomaps-leaflet.js"></script>
+<script src="../js/lib/geotiff/geotiff.js"></script>
+<script src="../js/instruments.js?v=3"></script>
+<script src="../js/geo.js"></script>
+<script src="../js/fond-carte.js"></script>
+<script src="../js/plein-ecran-carte.js"></script>
+<script src="js/translations.js"></script>
+<script src="js/modele.js"></script>
+<script src="js/mnt.js"></script>
+<script src="scenarios/scenarios.js"></script>
+<script src="js/coupe.js"></script>
+<script src="js/carte.js"></script>
+<script src="js/main.js"></script>
+<script src="../js/plein-ecran.js"></script>
+</body>
+</html>
