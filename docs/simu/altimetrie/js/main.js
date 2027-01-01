@@ -319,6 +319,13 @@
     $("planche-coupe").hidden = planche.vue !== "coupe";
     $("planche-carte").hidden = planche.vue !== "carte";
     $("planche-carte").classList.toggle("mode-vol", planche.id === "vol");
+    const espace = document.querySelector(".espace-carte");
+    const panneau = document.querySelector("#planche-carte aside");
+    if (planche.id === "vol") {
+      panneau.prepend($("commandes-vol"), $("commandes-temps"));
+    } else {
+      espace.prepend($("commandes-vol"), $("commandes-temps"));
+    }
     document.querySelectorAll("[data-planche]").forEach((el) => { el.hidden = el.dataset.planche !== planche.id; });
     $("description").textContent = planche.description[I18n.langue()];
     signalerRoute(null);
@@ -460,6 +467,7 @@
     creerColonnes();
     coupe.calages = calagesDeReference();
     $("qnh-jour").value = coupe.qnh;
+    $("alt-avions").min = coupe.elevationFt;
     $("alt-avions").value = coupe.altitudeFt;
     altCarte = new window.Instruments.InstrumentAlt($("inst-alt"), {
       dossier: DOSSIER,
@@ -469,6 +477,9 @@
       },
     });
     brancher();
+    new ResizeObserver(() => {
+      if (planche.id === "vol" && vol.profil) afficherVol();
+    }).observe($("coupe-vol"));
     I18n.appliquer();
     planches.forEach((p, i) => { $("planche").options[i].textContent = p.nom[I18n.langue()]; });
     $("lecture-temps").textContent = t("playTime");

@@ -83,13 +83,17 @@
   #planche-carte .bloc-carte:not(.plein-ecran) .carte-monde { height: 58vh; }
 }
 @media (min-width: 1200px) and (min-height: 800px) {
+  #planche-carte.mode-vol aside { width: 400px; gap: 5px; }
+  #planche-carte.mode-vol aside .boite { padding: 5px 8px; }
+  #planche-carte.mode-vol aside .ligne { gap: 4px 8px; margin: 2px 0; }
+  #planche-carte.mode-vol aside input[type=number] { width: 65px; }
+  #planche-carte.mode-vol #boite-altimetre .instrument { width: 180px; height: 180px; }
   #planche-carte.mode-vol .espace-carte { display: flex; flex-direction: column; height: calc(100vh - 120px); min-height: 0; gap: 4px; }
   #planche-carte.mode-vol .bloc-carte:not(.plein-ecran) { flex: 1 1 0; min-height: 250px; }
   #planche-carte.mode-vol .bloc-carte:not(.plein-ecran) .carte-monde { height: 100%; min-height: 0; }
-  #planche-carte.mode-vol #boite-coupe { flex: 0 1 30%; min-height: 220px; overflow: auto; }
-  #planche-carte.mode-vol #coupe-vol { width: auto; height: min(20vh, 205px); max-width: 100%; }
+  #planche-carte.mode-vol #boite-coupe { flex: 0 0 auto; }
+  #planche-carte.mode-vol #coupe-vol { width: 100%; height: 25vh; }
 }
-.commandes-flottantes .coupe { max-width: 600px; }
 @media (min-width: 1000px) and (min-height: 700px) {
   .bloc-carte.plein-ecran.mode-vol .carte-monde { height: 66%; }
   .bloc-carte.plein-ecran.mode-vol .commandes-flottantes {
@@ -102,6 +106,6 @@
   .bloc-carte.plein-ecran.mode-vol #erreur-route,
   .bloc-carte.plein-ecran.mode-vol #commandes-vol,
   .bloc-carte.plein-ecran.mode-vol #commandes-temps { grid-column: 1; }
-  .bloc-carte.plein-ecran.mode-vol #coupe-vol { width: auto; height: min(25vh, 260px); max-width: 100%; }
+  .bloc-carte.plein-ecran.mode-vol #coupe-vol { width: 100%; height: min(25vh, 260px); }
   .bloc-carte.plein-ecran.mode-vol #commandes-vol, .bloc-carte.plein-ecran.mode-vol #commandes-temps { margin: 0; }
 }

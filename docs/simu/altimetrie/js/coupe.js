@@ -7,8 +7,8 @@
   const texte = (x, y, contenu, classe = "", ancre = "start") =>
     `<text x="${x}" y="${y}" class="${classe}" text-anchor="${ancre}">${contenu}</text>`;
   const ligne = (x1, y1, x2, y2, classe) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${classe}"/>`;
-  const avion = (x, y, largeur) =>
-    `<image href="${AVION}" x="${x - largeur / 2}" y="${y - largeur / 4}" width="${largeur}" height="${largeur / 2}"/>`;
+  const avion = (x, y, largeur, inverse = false) =>
+    `<image href="${AVION}" x="${x - largeur / 2}" y="${y - largeur / 4}" width="${largeur}" height="${largeur / 2}"${inverse ? ` transform="translate(${2 * x} 0) scale(-1 1)"` : ""}/>`;
 
   // Cote verticale avec pointes, de y1 (référence) à y2 (avion).
   function cote(x, y1, y2, classe) {
@@ -57,7 +57,8 @@
 
   // profil : { distances (NM), sol (m ou null), qnh (hPa) } échantillonnés le long de la route.
   function vol(svg, { profil, longueur, position, altitude, sol, calage, consigne, t }) {
-    const L = 960, H = 380, G = 58, D = 44, HT = 10, B = 34;
+    const H = 380, L = svg.clientWidth && svg.clientHeight ? H * svg.clientWidth / svg.clientHeight : 960;
+    const G = 58, D = 44, HT = 10, B = 34;
     const { distances, qnh } = profil;
     const relief = profil.sol.map((m) => (m === null ? null : m / A.M_PAR_FT));
     const reference = A.pressionCalage(calage);
@@ -118,10 +119,10 @@
     const gauche = position < longueur * 0.15, droite = position > longueur * 0.85;
     h.push(texte(gauche ? xa + 36 : xa - 36, y(altitude) - (gauche ? 38 : 20), `AMSL ${ft(altitude)}`, "valeur qnh", gauche ? "start" : "end"));
     if (sol !== null) {
-      h.push(cote(xa + 30, y(sol), y(altitude), "qfe"));
+      h.push(cote(xa, y(sol), y(altitude), "qfe"));
       h.push(texte(droite ? xa - 36 : xa + 36, y(altitude) - (droite ? 38 : 20), `ASFC ${ft(altitude - sol)}`, "valeur qfe", droite ? "end" : "start"));
     }
-    h.push(avion(xa, y(altitude), 56));
+    h.push(avion(xa, y(altitude), 56, true));
     h.push("</g>");
 
     const pasFt = haut - bas > 9000 ? 2000 : 1000;

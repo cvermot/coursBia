@@ -27,6 +27,14 @@ test("l'altimètre conserve ses centres de rotation et son réglage lorsqu'il es
   instrument.cible.listeners.pointermove({ clientY: 80 });
   assert.equal(instrument.qnh, 1005);
   assert.equal(instrument.cible.attributes["aria-valuenow"], "1005");
+  instrument.maj({ altitudeFt: 4000, qnh: 1095 });
+  instrument.cible.listeners.keydown({ key: "ArrowUp", preventDefault() {} });
+  assert.equal(instrument.qnh, 1095);
+  instrument.maj({ altitudeFt: 4000, qnh: 930 });
+  instrument.cible.listeners.keydown({ key: "ArrowDown", preventDefault() {} });
+  assert.equal(instrument.qnh, 930);
+  assert.equal(instrument.cible.attributes["aria-valuemin"], "930");
+  assert.equal(instrument.cible.attributes["aria-valuemax"], "1095");
 });
 
 test("le glissement de l'OBS reste stable même près du centre et après plusieurs mouvements", () => {

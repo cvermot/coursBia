@@ -22,8 +22,8 @@
       id: "vol", vue: "carte",
       nom: { fr: "3 · En vol : « haute vers basse, attention ! »", en: "3 · In flight: high to low, look out below" },
       description: {
-        fr: "De Lyon vers Bordeaux, vers la dépression, le pilote tient 4500 ft avec le QNH du départ : il croit passer au-dessus des monts d'Auvergne, mais l'avion suit la surface isobare qui descend. Lancez le vol, puis recommencez en recalant en route.",
-        en: "From Lyon to Bordeaux, towards the low, the pilot holds 4500 ft with the departure QNH: he expects to clear the Auvergne hills, but the aircraft follows a sinking pressure surface. Start the flight, then try again, resetting on the way.",
+        fr: "De Lyon vers Bordeaux, le pilote tient 4500 ft au QNH de départ : l'avion descend vers le relief en entrant dans la dépression.",
+        en: "From Lyon to Bordeaux, the pilot holds 4500 ft at the departure QNH: the aircraft descends towards the terrain as it enters the low.",
       },
       depart: { lat: 45.73, lon: 4.95 }, cap: 257, longueurNm: 230, vitesseKt: 120, acceleration: 300, altitudeFt: 4500, t: -12,
     },

@@ -14,6 +14,7 @@ Outil BIA illustrant les calages QFE, QNH et standard (1013,25 hPa), et la varia
 
 - `indication = altitude réelle + (calage − QNH local) × 28 ft/hPa` ; le calage 1013 vaut 1013,25 hPa.
 - QFE = QNH − altitude du terrain / 28.
+- Les boutons des altimètres sont réglables de 930 à 1095 hPa. Sur la planche 1, l'altitude peut descendre jusqu'au niveau de l'aérodrome ; l'arrondi du QFE au hPa peut laisser une faible indication résiduelle au sol.
 - QNH(position, t) = 1022 hPa + deux anticyclones mobiles − une dépression secondaire mobile − une dépression gaussienne mobile (creux maximal 46 hPa à t = 0, rayon 330 km), t de −36 à +36 h. Les lettres A et D indiquent les extrema du champ résultant, lorsqu'ils existent. Ces champs sont fictifs.
 - Le facteur d'accélération du vol est réglable à partir de 0,01, initialisé par `acceleration` dans le scénario. L'emprise du MNT apparaît lors du déplacement de l'avion ou du point d'arrivée.
 - En vol, le pilote tient l'altitude indiquée : l'avion suit la surface isobare. Tourner le bouton ne déplace pas l'avion, la nouvelle indication devient la consigne.

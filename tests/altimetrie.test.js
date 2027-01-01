@@ -3,6 +3,9 @@ const assert = require("node:assert");
 const A = require("../docs/simu/altimetrie/js/modele.js");
 const { Mnt, LIMITE, EMPRISE, dansEmprise } = require("../docs/simu/altimetrie/js/mnt.js");
 const Geo = require("../docs/simu/js/geo.js");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
 
 test("altimétrie : QFE, QNH et standard pour une même altitude réelle", () => {
   const qnh = 995, terrain = 1090;
@@ -78,5 +81,22 @@ test("météo : les centres affichés se déplacent et sont des extrema du champ
     for (const [dy, dx] of [[0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]]) {
       assert.ok(signe * (c.pression - A.qnh(c.lat + dy, c.lon + dx, 0)) > 0);
     }
+  });
+
+  test("coupe de vol : cote ASFC au droit de l'avion et silhouette orientée vers la droite", () => {
+    const window = { AltModele: A, AltI18n: { langue: () => "fr" } };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../docs/simu/altimetrie/js/coupe.js"), "utf8"), { window });
+    const svg = { clientWidth: 1200, clientHeight: 300, setAttribute() {} };
+    window.Coupe.vol(svg, {
+      profil: { distances: [0, 100], sol: [0, 1000], qnh: [1013, 1013] },
+      longueur: 100, position: 50, altitude: 5000, sol: 500 / A.M_PAR_FT,
+      calage: 1013, consigne: 5000, t: () => "",
+    });
+    const cote = svg.innerHTML.match(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" class="cote qfe"\/>/);
+    const image = svg.innerHTML.match(/<image[^>]+x="([^"]+)"[^>]+width="56"[^>]+transform="translate\(([^ ]+) 0\) scale\(-1 1\)"/);
+    assert.ok(cote && image);
+    assert.strictEqual(Number(cote[1]), Number(cote[3]));
+    assert.strictEqual(Number(cote[1]), Number(image[1]) + 28);
+    assert.strictEqual(Number(image[2]), 2 * Number(cote[1]));
   });
 });

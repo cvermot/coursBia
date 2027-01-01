@@ -124,7 +124,7 @@
 
   // ---- Altimètre : aiguille longue = 1000 ft/tour, courte = 10 000 ft/tour ----
   // Disque du calage gradué à partir de 925 hPa, 2° par hPa.
-  const QNH_MIN = 925, QNH_MAX = 1050, PX_PAR_HPA = 4;
+  const QNH_MIN = 930, QNH_MAX = 1095, PX_PAR_HPA = 4;
   const TOUCHES = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 };
 
   class InstrumentAlt {
