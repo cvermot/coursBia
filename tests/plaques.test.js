@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-require("../docs/plaques/js/model.js");
+require("../docs/simu/plaques/js/model.js");
 
 const { pathsFor, palette, uniformPaletteIndex, initialPlates, defaultHoles, redistributePartialHoles, openHoles } = globalThis.PlaquesModel;
 const scenarios = require("../docs/plaques/scenarios/scenarios.js");
